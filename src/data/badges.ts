@@ -18,10 +18,10 @@ export const badges: Badge[] = [
 export const badgeSrc = (b: Badge, dark = false) => `/badges/${b.id}${dark ? '-dark' : ''}.svg`;
 
 export const embedHtml = (b: Badge) =>
-  `<a href="https://pq.info/badges/">
+  `<a href="https://pq.info/">
   <img src="https://pq.info/badges/${b.id}.svg"
        alt="${BADGE_ALT}" width="${b.width}" height="${b.height}" />
 </a>`;
 
 export const embedMarkdown = (b: Badge) =>
-  `[![${BADGE_ALT}](https://pq.info/badges/${b.id}.svg)](https://pq.info/badges/)`;
+  `[![${BADGE_ALT}](https://pq.info/badges/${b.id}.svg)](https://pq.info/)`;
