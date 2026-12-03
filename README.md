@@ -33,7 +33,9 @@ deploy/
 `functions/api/ssl-check.js` is a Cloudflare Pages Function serving
 `GET /api/ssl-check?domain=<hostname>` — it proxies the SSL Labs public API
 (cached READY results for 30 minutes) and backs the "Live SSL Check" tool on
-the audit page.
+the audit page. The tool leads with a post-quantum verdict: whether the host
+negotiates ML-KEM hybrid key exchange (e.g. X25519MLKEM768), followed by
+certificate details, per-endpoint grades and TLS versions.
 
 The five pages are generated from the original single-file prototype by
 `build.mjs` (kept out of the deploy directory): it extracts the shared CSS and
