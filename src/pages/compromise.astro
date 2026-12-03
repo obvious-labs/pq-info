@@ -17,8 +17,8 @@ const asNotes = (cards: (typeof vectors)[number]['steps']) =>
 >
   <Hero
     kicker="Chapter 05 · Failure Modes"
-    title="What breaks when a primitive fails"
-    lead="For each family of public-key cryptography: what an attacker can do if it breaks, what stays unaffected, and which change mitigates it."
+    title="What would break if a primitive failed"
+    lead="These are scenarios, not reports: nothing public says RSA or elliptic curves are broken today. For each family of public-key cryptography, this is what an attacker could do if it broke, what would stay unaffected, and which change removes the exposure. Use it to decide the order of work."
   />
 
   {vectors.map((v) => (
