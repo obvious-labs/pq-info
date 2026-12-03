@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import '../styles/global.css';
 import ChapterFooter from '../components/ChapterFooter.astro';
 import Sidebar from '../components/Sidebar.astro';
@@ -12,7 +14,10 @@ interface Props {
 }
 const { screen, title, description, readiness = null } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL('/og.png', Astro.site).href;
+// The image's URL carries a hash of its contents: social platforms cache
+// previews by URL, so a changed image needs a changed URL to be fetched again.
+const ogVersion = createHash('sha256').update(readFileSync('public/og.png')).digest('hex').slice(0, 8);
+const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
 ---
 
 <!doctype html>
