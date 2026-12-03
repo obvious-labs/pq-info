@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'fs'
+import { applyLayout, FONTS_HREF, OBVIOUS_URL, LAYOUT_CSS, LAYOUT_JS } from './layout.mjs'
 
 const SRC = '/home/user/work/site/index.html'
 const OUT = '/home/user/work/site/deploy'
@@ -44,8 +45,6 @@ function transform(sectionHtml, screenName) {
   let s = sectionHtml
   // strip editor attributes
   s = s.replace(/ data-obvious-[a-z-]+(="[^"]*")?/g, '')
-  // brand link -> Obvious
-  s = s.replace(/<a href="#priority" class="brand">/, '<a href="https://obvious.ai" class="brand">')
   // deep links into a systems blueprint tab
   s = s.replace(/href="#systems" class="quiet-link js-open-sys" data-sys="([a-z]+)"/g,
     (m, sys) => `href="/systems/#${sys}" class="quiet-link js-open-sys" data-sys="${sys}"`)
@@ -53,6 +52,9 @@ function transform(sectionHtml, screenName) {
   for (const [frag, path] of Object.entries(HREF_MAP)) {
     s = s.split(`href="${frag}"`).join(`href="${path}"`)
   }
+  // field-guide chrome: sidebar navigation (logo mark -> Obvious with UTM,
+  // "Post Quantum" -> home), chapter footer, section anchors
+  s = applyLayout(s, screenName)
   return s.trim()
 }
 
@@ -208,7 +210,7 @@ window.addEventListener('load', function () {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="${FONTS_HREF}" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css" />${extraHead}
 </head>
 <body id="app-root">
@@ -269,8 +271,8 @@ for (const name of expected) {
   mkdirSync(OUT + '/' + meta.dir, { recursive: true })
   writeFileSync(OUT + '/' + meta.dir + (meta.dir ? '/' : '') + 'index.html', page(name, transform(screens[name], name)))
 }
-writeFileSync(OUT + '/styles.css', css)
-writeFileSync(OUT + '/site.js', siteJs + '\n' + PERSIST + '\n')
+writeFileSync(OUT + '/styles.css', css + '\n' + LAYOUT_CSS)
+writeFileSync(OUT + '/site.js', siteJs + '\n' + PERSIST + '\n' + LAYOUT_JS)
 writeFileSync(OUT + '/favicon.svg', FAVICON_SVG)
 writeFileSync(OUT + '/og.png', readFileSync('/home/user/work/site/og.png'))
 writeFileSync(OUT + '/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`)
@@ -296,7 +298,7 @@ console.log('checks:')
 for (const name of expected) {
   const meta = PAGES[name]
   const out = readFileSync(OUT + '/' + meta.dir + (meta.dir ? '/' : '') + 'index.html', 'utf8')
-  const brandOk = out.includes('href="https://obvious.ai" class="brand"')
+  const brandOk = out.includes('href="' + OBVIOUS_URL + '" class="brand-mark-link"') && out.includes('<a href="/" class="brand-title">')
   const canonicalOk = out.includes('<link rel="canonical" href="' + ORIGIN + '/' + meta.path + '"')
   const ogOk = out.includes('property="og:image" content="' + ORIGIN + '/og.png"')
   console.log(' ', name, 'brand:' + brandOk, 'canonical:' + canonicalOk, 'og:' + ogOk, out.length + 'B')

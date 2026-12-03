@@ -196,3 +196,97 @@
     });
   });
 })();
+
+/* --- field guide sidebar --- */
+(function () {
+  // readiness on every page: live checkboxes win, otherwise saved state
+  function savedPct() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('pq-checklist') || 'null'); } catch (e) {}
+    if (!saved) return null;
+    var keys = Object.keys(saved);
+    if (!keys.length) return null;
+    var done = keys.filter(function (k) { return saved[k] === true; }).length;
+    return Math.round(done / keys.length * 100);
+  }
+  function syncReadiness() {
+    var boxes = document.querySelectorAll('.js-check');
+    var pct;
+    if (boxes.length) {
+      var done = 0;
+      boxes.forEach(function (b) { if (b.checked) done++; });
+      pct = Math.round(done / boxes.length * 100);
+    } else {
+      pct = savedPct();
+    }
+    // null: checklist never visited on this device
+    document.querySelectorAll('.js-pct').forEach(function (el) { el.textContent = pct === null ? '—' : pct + '%'; });
+    document.querySelectorAll('.js-pct-bar').forEach(function (el) { el.style.width = (pct || 0) + '%'; });
+  }
+  syncReadiness();
+  document.querySelectorAll('.js-check').forEach(function (b) { b.addEventListener('change', syncReadiness); });
+  ['js-mark-p0', 'js-reset-all'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', syncReadiness);
+  });
+
+  // mobile contents toggle
+  var sidebar = document.querySelector('.js-sidebar');
+  var toggle = document.querySelector('.js-sidebar-toggle');
+  function setOpen(open) {
+    if (!sidebar || !toggle) return;
+    sidebar.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.textContent = open ? 'Close' : 'Contents';
+  }
+  if (toggle) toggle.addEventListener('click', function () {
+    setOpen(!sidebar.classList.contains('is-open'));
+  });
+  document.querySelectorAll('.js-toc-link, .js-toc-sys').forEach(function (a) {
+    a.addEventListener('click', function () { setOpen(false); });
+  });
+
+  // systems: sidebar entries mirror the active blueprint tab
+  function markSys(sys) {
+    document.querySelectorAll('.js-toc-sys').forEach(function (a) {
+      a.classList.toggle('is-current', a.getAttribute('data-sys') === sys);
+    });
+  }
+  var sysLinks = document.querySelectorAll('.js-toc-sys');
+  if (sysLinks.length) {
+    var activeBtn = document.querySelector('.js-sys-btn.active');
+    markSys(location.hash.replace('#', '') || (activeBtn && activeBtn.getAttribute('data-sys')) || 'tls');
+    document.querySelectorAll('.js-sys-btn, .js-open-sys').forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        var sys = b.getAttribute('data-sys');
+        markSys(sys);
+        if (b.classList.contains('js-toc-sys')) {
+          e.preventDefault();
+          history.replaceState(null, '', '#' + sys);
+          var view = document.querySelector('[data-sys-view="' + sys + '"]');
+          var top = (view || document.querySelector('.split-layout'));
+          if (top) top.scrollIntoView({ block: 'start' });
+        }
+      });
+    });
+  }
+
+  // scroll-spy for in-page sections
+  var links = Array.prototype.slice.call(document.querySelectorAll('.js-toc-link'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  function update() {
+    var current = 0;
+    targets.forEach(function (t, i) {
+      if (t && !t.closest('[hidden]') && t.getBoundingClientRect().top < window.innerHeight * 0.35) current = i;
+    });
+    links.forEach(function (a, i) { a.classList.toggle('is-current', i === current); });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; update(); });
+  }, { passive: true });
+  update();
+})();
