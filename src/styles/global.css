@@ -346,30 +346,25 @@
   .check-guides {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 18px;
-    margin-top: 12px;
-    font-size: 13px;
-  }
-
-  .check-guides-label,
-  .check-guide-kind {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-tertiary);
+    gap: 8px;
+    margin-top: 14px;
   }
 
   .check-guide {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong, currentColor);
-    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--fg-secondary);
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
   }
 
-  .check-guide:hover { text-decoration-color: currentColor; }
-  .check-guide-kind { margin-right: 6px; display: inline-block; text-decoration: none; }
+  .check-guide:hover { color: var(--fg); border-color: var(--fg-tertiary); background: var(--code-bg); }
+  .check-guide:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 
   /* Systems Layout */
   .split-layout {
@@ -1331,7 +1326,6 @@ html[data-theme="dark"] {
   overflow-wrap: anywhere;
 }
 
-.check-guides-label { display: inline-flex; align-items: center; gap: 6px; }
 
 /* icons that sit in running interface text */
 .toc-icon { display: grid; place-items: center; height: 21px; }

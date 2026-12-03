@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { BookOpen } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import CopyButton from './CopyButton.svelte';
   import { dotClass, type Phase } from '../data/types';
@@ -59,12 +58,11 @@
           {#if item.cmd && item.cmdHtml}
             <div class="check-cmd"><pre>{@html item.cmdHtml}</pre><CopyButton text={item.cmd} label="Copy command" /></div>
           {/if}
-          <div class="check-guides">
-            <span class="check-guides-label"><BookOpen size={13} aria-hidden="true" />Guides</span>
+          <nav class="check-guides" aria-label="Guides for this item">
             {#each item.guides as g}
-              <a href={g.href} class="check-guide"><span class="check-guide-kind">{g.kind}</span>{g.label}</a>
+              <a href={g.href} class="check-guide" title="{g.kind}: {g.label}">{g.label}</a>
             {/each}
-          </div>
+          </nav>
         </div>
         <div class="p-meta">{item.owner}</div>
       </label>
