@@ -5,17 +5,22 @@ import PriorityList from '../components/PriorityList.svelte';
 import ToneIcon from '../components/ToneIcon.svelte';
 import { toneClass } from '../data/types';
 import Guide from '../layouts/Guide.astro';
+import { longDate } from '../lib/modified';
+import { pageModified } from '../lib/seo';
 import { getHome, getPriorities } from '../lib/data';
 
 const priorities = await getPriorities();
-const { principles, update, sources } = await getHome();
+const { principles, update, sources, faq } = await getHome();
+const modified = pageModified('priority');
 const asNotes = (parts: typeof update.parts) => parts.map((p) => ({ heading: p.heading, tone: p.tone, html: p.html }));
 ---
 
 <Guide
   screen="priority"
-  title="Post Quantum — Readiness Field Guide"
-  description="A post-quantum readiness field guide: the changes to make first, ranked P0 through P3, from TLS key exchange to certificates. Updated December 2026."
+  title="Post-quantum migration guide: what to change first | pq.info"
+  headline="The post-quantum readiness field guide"
+  description="Where to start moving off RSA and elliptic curves: hybrid ML-KEM key exchange first, then signatures and certificates, ranked P0 to P3, with sources."
+  faq={faq.parts.map((p) => ({ q: p.heading, a: p.text }))}
 >
   <script is:inline slot="head">
     // old hash links from the single-page build -> real pages
@@ -35,6 +40,7 @@ const asNotes = (parts: typeof update.parts) => parts.map((p) => ({ heading: p.h
     <h1>The post-quantum readiness field guide</h1>
     <HomeToc />
     <p class="lead">A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change.</p>
+    <p class="updated">Updated <time datetime={modified}>{longDate(modified)}</time></p>
   </div>
 
   <div class="axioms" id="principles">
@@ -56,6 +62,13 @@ const asNotes = (parts: typeof update.parts) => parts.map((p) => ({ heading: p.h
 
   <section class="section">
     <PriorityList client:load priorities={priorities} />
+  </section>
+
+  <section class="section" id="questions">
+    <div class="toolbar">
+      <h2 class="toolbar-title">{faq.title}</h2>
+    </div>
+    <Notes notes={asNotes(faq.parts)} />
   </section>
 
   <section class="section" id="sources">

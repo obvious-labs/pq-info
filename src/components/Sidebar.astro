@@ -3,10 +3,10 @@ import StarButton from './StarButton.svelte';
 import { ArrowUpRight, BadgeCheck, Bot, Menu, ScanSearch, X } from '@lucide/svelte';
 import { agentPages, chapters, OBVIOUS_AUTHOR_URL, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import { getChecklistIds, getDeadlines, getSystems, getVectors } from '../lib/data';
+import { toneClass } from '../data/types';
 import GitHubMark from './GitHubMark.astro';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
-import SystemsToc from './SystemsToc.svelte';
 import ThemeToggle from './ThemeToggle.svelte';
 
 interface Props {
@@ -20,6 +20,7 @@ const checklistIds = await getChecklistIds();
 const deadlineSections = (await getDeadlines()).map((d) => ({ id: d.id, label: d.title }));
 const vectorSections = (await getVectors()).map((v) => ({ id: v.id, label: v.title.replace(/^\d+\s+/, '') }));
 const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id, label, pri, tone }));
+const path = Astro.url.pathname;
 ---
 
 <aside class="sidebar" data-sidebar>
@@ -54,7 +55,20 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
                   ))}
                 </ol>
               )}
-              {active && c.screen === 'systems' && <SystemsToc client:load systems={systemsToc} />}
+              {active && c.screen === 'systems' && (
+                <ol class="toc-sub">
+                  {systemsToc.map((s) => {
+                    const here = path === `/systems/${s.id}/`;
+                    return (
+                      <li>
+                        <a href={`/systems/${s.id}/`} class:list={['toc-sys', { 'is-current': here }]} aria-current={here ? 'page' : undefined}>
+                          <span>{s.label}</span><span class={`toc-pri ${toneClass(s.tone)}`}>{s.pri}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
             </li>
           );
         })}

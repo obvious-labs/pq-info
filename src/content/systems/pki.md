@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Certificates · Start Now, Long Lead Time"
 title: "Internal mTLS and public certificates"
 codeLabel: "Internal ML-DSA-65 CA (OpenSSL 3.5+) and short-lived public certificates"
+seoTitle: "Post-quantum certificates: ML-DSA-65 CAs and public TLS"
+description: "Issue ML-DSA-65 certificates for internal mTLS with OpenSSL 3.5, and keep public sites on ECDSA with X25519MLKEM768 until CAs can issue post-quantum ones."
 ---
 
 Every certificate you hold today is an RSA or elliptic-curve signature. Internally, where you control both trust stores, you can issue `ML-DSA-65` certificates now on stacks that support them. For public sites no CA can issue a post-quantum certificate yet: keep ECDSA leaves with `X25519MLKEM768` key exchange, shorten lifetimes, and be ready to switch.

@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Application Authentication"
 title: "JWTs, Sessions & Webhooks (`RS256` → `HS256` or `ML-DSA-65`)"
 codeLabel: "Same-Boundary JWT Verification (TypeScript / Node)"
+seoTitle: "Post-quantum JWTs: from RS256 to HS256 or ML-DSA-65"
+description: "Replace RS256 and ES256 JWTs with HS256 inside your own backend, and plan for ML-DSA-65 where others verify, given its 3.3 KB signatures."
 ---
 
 An `ML-DSA-65` signature is 3,309 bytes raw (~4.4 KB Base64), which exceeds the 4 KB cookie limit on its own and crowds default 8 KB header buffers. For tokens issued and verified inside your own backend boundary, switch to 256-bit `HS256` HMAC. For tokens that others verify, plan for ML-DSA.

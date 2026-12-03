@@ -58,9 +58,6 @@ export const percent = (c: boolean[]) => Math.round((c.filter(Boolean).length / 
 
 export const readiness = derived([checks, itemIds], ([c, ids]) => (c && ids.length ? percent(ids.map((id) => c[id] === true)) : null));
 
-/** Active blueprint on the systems page. */
-export const activeSystem = writable('tls');
-
 export type Theme = 'light' | 'dark';
 
 /** The visitor's saved choice, or null if they have never picked one. */

@@ -1,5 +1,6 @@
 // Loads the Markdown collections in src/content/ and shapes them for the pages.
 // Build-time only: islands receive the results as props.
+import { lastModified } from './modified';
 import { getCollection } from 'astro:content';
 import type { Tone } from '../data/types';
 import type { AgentPrompt, CodeSample, Deadline, GuideLink, Phase, Priority, SystemBlueprint, Vector, VectorCard } from '../data/types';
@@ -17,21 +18,22 @@ function need<T>(value: T | null | undefined, what: string, id: string): T {
 export interface HomeSection {
   title: string;
   note: string;
-  parts: { heading: string; tone: Tone; html: string }[];
+  /** text: the body without Markdown, for structured data */
+  parts: { heading: string; tone: Tone; html: string; text: string }[];
 }
 
 /** The home page's own sections (src/content/home/). */
-export async function getHome(): Promise<Record<'principles' | 'update' | 'sources', HomeSection>> {
+export async function getHome(): Promise<Record<'principles' | 'update' | 'sources' | 'faq', HomeSection>> {
   const entries = await getCollection('home');
   const one = (id: string): HomeSection => {
     const e = need(entries.find((x) => x.id === id), 'the file', `home/${id}`);
     return {
       title: e.data.title,
       note: e.data.note ?? '',
-      parts: parseBody(e.body ?? '').sections.map((s) => ({ heading: s.heading, tone: s.tone, html: blocks(s.body) })),
+      parts: parseBody(e.body ?? '').sections.map((s) => ({ heading: s.heading, tone: s.tone, html: blocks(s.body), text: plainText(s.body) })),
     };
   };
-  return { principles: one('principles'), update: one('update'), sources: one('sources') };
+  return { principles: one('principles'), update: one('update'), sources: one('sources'), faq: one('faq') };
 }
 
 export async function getPriorities(): Promise<Priority[]> {
@@ -101,7 +103,7 @@ async function guideResolver(): Promise<(ref: string, from: string) => GuideLink
   return (ref, from) => {
     const [dir, id] = ref.split('/');
     if (fixedGuides[ref]) return fixedGuides[ref];
-    if (dir === 'systems' && systems.has(id)) return { kind: 'Systems', label: systems.get(id)!, href: `/systems/#${id}` };
+    if (dir === 'systems' && systems.has(id)) return { kind: 'Systems', label: systems.get(id)!, href: `/systems/${id}/` };
     if (dir === 'vectors' && vectors.has(id)) return { kind: 'Compromise', label: vectors.get(id)!, href: `/compromise/#${id}` };
     throw new Error(`src/content: ${from} names unknown guide "${ref}"`);
   };
@@ -125,6 +127,10 @@ export async function getSystems(): Promise<SystemBlueprint[]> {
       tone: e.data.tone,
       kicker: `${e.data.pri} · ${e.data.kicker}`,
       titleHtml: inline(e.data.title),
+      titleText: e.data.title.replace(/`/g, ''),
+      seoTitle: e.data.seoTitle,
+      description: e.data.description,
+      modified: lastModified(`src/content/systems/${e.id}.md`),
       leadHtml: prose(lead),
       introHtml: blocks(rest.join('\n\n')),
       code: {
@@ -201,4 +207,13 @@ export async function getPrompts(): Promise<AgentPrompt[]> {
       html: await highlight(code, parsed.lang),
     };
   }));
+}
+
+/** Markdown prose as plain text, for structured data. */
+function plainText(md: string): string {
+  return md
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[`*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }

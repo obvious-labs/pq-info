@@ -5,6 +5,8 @@ pri: "P2"
 kicker: "Private Networks"
 title: "WireGuard, Tailscale & IPsec"
 codeLabel: "WireGuard pre-shared key · strongSwan 6.0+"
+seoTitle: "Post-quantum WireGuard, Tailscale and IPsec"
+description: "Add post-quantum protection to WireGuard with a pre-shared key, and ML-KEM key exchange to IPsec IKEv2 with strongSwan 6."
 ---
 
 WireGuard's `Noise_IKpsk2` handshake includes a 256-bit `PresharedKey` slot specifically designed to add post-quantum resistance on top of Curve25519. IPsec gateways can add an ML-KEM exchange to IKEv2.

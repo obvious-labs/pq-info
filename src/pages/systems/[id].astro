@@ -1,0 +1,70 @@
+---
+// One page per system blueprint: src/content/systems/<id>.md
+import { ArrowRight } from '@lucide/svelte';
+import CodeBlock from '../../components/CodeBlock.svelte';
+import Notes from '../../components/Notes.svelte';
+import SystemIndex from '../../components/SystemIndex.astro';
+import { toneClass, type SystemBlueprint } from '../../data/types';
+import Guide from '../../layouts/Guide.astro';
+import { getSystems } from '../../lib/data';
+import { longDate } from '../../lib/modified';
+
+export async function getStaticPaths() {
+  const systems = await getSystems();
+  return systems.map((s, i) => ({ params: { id: s.id }, props: { s, systems, i } }));
+}
+
+interface Props {
+  s: SystemBlueprint;
+  systems: SystemBlueprint[];
+  i: number;
+}
+const { s, systems, i } = Astro.props;
+const link = (x?: SystemBlueprint) => (x ? { title: `${x.num} ${x.label}`, href: `/systems/${x.id}/` } : null);
+const prev = systems[i - 1];
+const next = systems[i + 1];
+const image = `og/systems/${s.id}.png`;
+const hasImage = await import('node:fs').then((fs) => fs.existsSync(`public/${image}`));
+---
+
+<Guide
+  screen="systems"
+  title={`${s.seoTitle} | pq.info`}
+  headline={s.titleText}
+  description={s.description}
+  modified={s.modified}
+  image={hasImage ? image : undefined}
+  crumbs={[{ name: s.label, href: `/systems/${s.id}/` }]}
+  source={`src/content/systems/${s.id}.md`}
+  pager={{ prev: link(prev) ?? { title: 'All systems', href: '/systems/' }, next: link(next) ?? { title: '04 Audit & Agents', href: '/audit/' } }}
+>
+  <div class="split-layout">
+    <SystemIndex systems={systems} current={s.id} />
+    <article class="system">
+      <span class={`kicker ${toneClass(s.tone)}`}>Systems · {s.num} · {s.kicker}</span>
+      <h1 class="system-title" set:html={s.titleHtml} />
+      <p class="view-lead" set:html={s.leadHtml} />
+      <p class="updated">Updated <time datetime={s.modified}>{longDate(s.modified)}</time></p>
+      {s.introHtml && <div class="view-body" set:html={s.introHtml} />}
+      <CodeBlock client:load label={s.code.label} tabs={s.code.tabs} />
+      {s.explainHtml && (
+        <div class="view-body view-explain">
+          <h2 class="view-subhead">What this example does</h2>
+          <Fragment set:html={s.explainHtml} />
+        </div>
+      )}
+      {s.notes.length > 0 && (
+        <>
+          <h2 class="view-subhead view-notes-head">What to watch for</h2>
+          <Notes notes={s.notes.map((n) => ({ heading: n.heading, tone: n.tone, html: n.bodyHtml }))} />
+        </>
+      )}
+      {next && (
+        <a class="system-next" href={`/systems/${next.id}/`}>
+          <span class="foot-dir">Next system<ArrowRight size={13} aria-hidden="true" /></span>
+          <span class="foot-title">{next.num} {next.label}</span>
+        </a>
+      )}
+    </article>
+  </div>
+</Guide>

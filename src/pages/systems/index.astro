@@ -1,0 +1,45 @@
+---
+import { ChevronRight } from '@lucide/svelte';
+import Hero from '../../components/Hero.astro';
+import { toneClass } from '../../data/types';
+import Guide from '../../layouts/Guide.astro';
+import { getSystems } from '../../lib/data';
+
+const systems = await getSystems();
+---
+
+<Guide
+  screen="systems"
+  title="Post-quantum configuration by system: TLS, SSH, cloud, PKI | pq.info"
+  description="Copy-ready post-quantum configuration for NGINX, cloud load balancers, OpenSSH, app runtimes, AWS SDKs, databases, secrets, Kubernetes, VPNs, signing, JWTs and PKI."
+>
+  <script is:inline slot="head" define:vars={{ ids: systems.map((s) => s.id) }}>
+    // links from before each system had its own page: /systems/#ssh -> /systems/ssh/
+    (function () {
+      var h = location.hash.replace('#', '');
+      if (ids.indexOf(h) !== -1) location.replace('/systems/' + h + '/');
+    })();
+  </script>
+
+  <Hero
+    kicker="Chapter 03 · Systems"
+    title="System configurations"
+    lead="The configuration change for each kind of system, in priority order. Each page has a copy-ready sample, a walk-through of it, and what to check before and after."
+  />
+
+  <ol class="sys-list">
+    {systems.map((s) => (
+      <li>
+        <a href={`/systems/${s.id}/`} class="sys-row">
+          <span class="sys-num">{s.num}</span>
+          <span class="sys-text">
+            <span class="sys-label">{s.label}</span>
+            <span class="sys-title">{s.titleText}</span>
+          </span>
+          <span class={`sys-pri ${toneClass(s.tone)}`}>{s.pri}</span>
+          <ChevronRight size={16} aria-hidden="true" class="sys-arrow" />
+        </a>
+      </li>
+    ))}
+  </ol>
+</Guide>

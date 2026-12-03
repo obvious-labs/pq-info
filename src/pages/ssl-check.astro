@@ -1,13 +1,77 @@
 ---
+import CodeBlock from '../components/CodeBlock.svelte';
 import Hero from '../components/Hero.astro';
+import Notes from '../components/Notes.svelte';
 import SslChecker from '../components/SslChecker.svelte';
 import Guide from '../layouts/Guide.astro';
+import { highlight } from '../lib/highlight';
+
+const checks = [
+  {
+    heading: 'Post-quantum key exchange',
+    tone: null,
+    html: '<p>Whether each address behind the hostname accepts a hybrid ML-KEM group such as <code>X25519MLKEM768</code> on TLS 1.3. This is what protects traffic recorded today from being decrypted later. Hybrid groups exist only in TLS 1.3.</p>',
+  },
+  {
+    heading: 'The certificate',
+    tone: null,
+    html: '<p>Issuer, expiry, key type and signature algorithm of the leaf certificate. An RSA or ECDSA certificate is expected today: no public CA can issue a post-quantum one yet, and it does not make the key exchange unsafe. See <a href="/systems/pki/" class="text-link">X.509 PKI &amp; mTLS</a>.</p>',
+  },
+  {
+    heading: 'Grade and TLS versions',
+    tone: null,
+    html: '<p>The SSL Labs grade and TLS versions of each address. The grade measures general TLS configuration, not post-quantum readiness, so an A can still be PQ NO.</p>',
+  },
+] as const;
+
+const results = [
+  {
+    heading: 'PQ YES',
+    tone: 'safe',
+    html: '<p>Every address that was tested accepts a hybrid group. Clients that offer it, which includes current versions of Chrome, Edge, Firefox and Safari, get post-quantum key exchange.</p>',
+  },
+  {
+    heading: 'PQ PARTIAL',
+    tone: 'warn',
+    html: '<p>Some addresses accept a hybrid group and some do not, usually a pool of servers or load balancers with different configurations. Treat it as a failure to fix: a visitor gets whichever address they reach.</p>',
+  },
+  {
+    heading: 'PQ NO',
+    tone: 'urgent',
+    html: '<p>No address accepted a hybrid group. Start with <a href="/systems/tls/" class="text-link">Edge &amp; Proxy TLS</a> if you run the proxy yourself, or <a href="/systems/cloud/" class="text-link">Cloud LBs &amp; CDNs</a> if a provider terminates TLS for you.</p>',
+  },
+] as const;
+
+const limits = [
+  {
+    heading: 'Supported is not negotiated',
+    tone: null,
+    html: '<p>The check reports which groups a server accepts, not what any one client ends up using. To see a negotiated group, use the probe below or the ones in the <a href="/audit/" class="text-link">Audit</a> chapter.</p>',
+  },
+  {
+    heading: 'Public hostnames on port 443',
+    tone: null,
+    html: '<p>Internal endpoints, SSH and databases cannot be reached from here. The command-line probes cover them.</p>',
+  },
+  {
+    heading: 'Cached for 30 minutes',
+    tone: null,
+    html: '<p>Scans run through the Qualys SSL Labs API, which has a shared budget. A finished result is reused for 30 minutes, so check again after that to see a change.</p>',
+  },
+];
+
+const probe = 'openssl s_client -connect example.com:443 -tls1_3 -groups X25519MLKEM768 </dev/null 2>/dev/null \\\n  | grep -E "Negotiated TLS1.3 group|Peer Temp Key"';
+const api = 'curl -s "https://pq.info/api/ssl-check?domain=example.com"';
+const tabs = [
+  { name: 'OpenSSL 3.5+', code: probe, html: await highlight(probe, 'sh') },
+  { name: 'pq.info API', code: api, html: await highlight(api, 'sh') },
+];
 ---
 
 <Guide
   screen="ssl-check"
-  title="SSL check — Post Quantum"
-  description="Check any public hostname for post-quantum readiness: ML-KEM hybrid key exchange, certificate issuer and expiry, per-endpoint grade and supported TLS versions."
+  title="Check a website for post-quantum TLS (ML-KEM) | pq.info"
+  description="Check whether a public hostname negotiates hybrid ML-KEM key exchange (X25519MLKEM768), with its certificate, per-endpoint grade and TLS versions. Free, no sign-up."
 >
   <Hero
     kicker="Utility · SSL Check"
@@ -15,4 +79,28 @@ import Guide from '../layouts/Guide.astro';
     lead="Check any public hostname for post-quantum readiness: whether it negotiates ML-KEM hybrid key exchange, certificate issuer and expiry, per-endpoint grade, and supported TLS versions. Results come from the SSL Labs API; a fresh scan can take up to a minute."
   />
   <SslChecker client:load />
+
+  <section class="section ssl-about" id="what-it-checks">
+    <div class="toolbar"><h2 class="toolbar-title">What it checks</h2></div>
+    <Notes notes={[...checks]} />
+  </section>
+
+  <section class="section" id="reading-the-result">
+    <div class="toolbar"><h2 class="toolbar-title">Reading the result</h2></div>
+    <Notes notes={[...results]} />
+  </section>
+
+  <section class="section" id="from-the-command-line">
+    <div class="toolbar">
+      <h2 class="toolbar-title">From the command line</h2>
+      <span class="toolbar-note">The probe prints the group your connection negotiated</span>
+    </div>
+    <p class="section-intro">With OpenSSL 3.5 or later, the probe prints <code>X25519MLKEM768</code> when the server accepts it and fails the handshake when it does not. The API returns the same result as this page, as JSON; it is documented in <a href="/ssl-check.md" class="text-link">ssl-check.md</a>.</p>
+    <CodeBlock client:load label="Check from a terminal" tabs={tabs} />
+  </section>
+
+  <section class="section" id="limits">
+    <div class="toolbar"><h2 class="toolbar-title">Limits</h2></div>
+    <Notes notes={limits} />
+  </section>
 </Guide>

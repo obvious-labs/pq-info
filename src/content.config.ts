@@ -53,6 +53,10 @@ export const collections = {
       kicker: z.string(),
       title: z.string(),
       codeLabel: z.string(),
+      /** the page's <title>, written for search: what someone would type */
+      seoTitle: z.string().max(70),
+      /** the meta description: one or two sentences, under 160 characters */
+      description: z.string().max(170),
     }),
   }),
   vectors: defineCollection({

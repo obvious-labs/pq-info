@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Cluster & Service-to-Service Traffic"
 title: "Kubernetes, Istio, Envoy & Linkerd"
 codeLabel: "Istio 1.27+, Envoy, SPIRE"
+seoTitle: "Post-quantum mTLS in Kubernetes, Istio, Envoy and Linkerd"
+description: "Hybrid ML-KEM key exchange for service-mesh and control-plane traffic in Istio, Envoy, Linkerd and SPIRE, and how to check both TLS stacks."
 ---
 
 East-west traffic carries the same credentials and data as north-south traffic, and a mesh makes the key exchange a single setting. The control plane and the mesh sidecars are separate TLS stacks: check both.

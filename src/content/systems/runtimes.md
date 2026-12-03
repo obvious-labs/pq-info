@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Service Egress"
 title: "Go, Rust, Python, Node.js, JVM & .NET Outbound TLS"
 codeLabel: "Minimum versions that offer X25519MLKEM768 by default"
+seoTitle: "Post-quantum TLS in Go, Rust, Python, Node.js, Java and .NET"
+description: "The runtime and base-image versions that offer X25519MLKEM768 on outbound TLS, and how to check what each service actually negotiates."
 ---
 
 Ensure your application containers offer `X25519MLKEM768` when acting as TLS clients calling external APIs (LLM providers, Stripe, AWS S3/KMS) or internal microservices. Each runtime gets its TLS stack from a different place, so each has its own minimum version.

@@ -6,6 +6,8 @@ tone: "urgent"
 kicker: "Administrative Access"
 title: "OpenSSH Bastions, Servers & Automation"
 codeLabel: "/etc/ssh/sshd_config"
+seoTitle: "Post-quantum SSH: mlkem768x25519-sha256 in OpenSSH"
+description: "Enable hybrid post-quantum key exchange in OpenSSH (mlkem768x25519-sha256, the default since 10.0), check what clients negotiate, then enforce it."
 ---
 
 OpenSSH added `mlkem768x25519-sha256` in 9.9 and made it the default in 10.0. `sntrup761x25519-sha512@openssh.com` has been available since 8.5 and the default since 9.0. CIS/STIG hardening templates routinely overwrite `KexAlgorithms` with classical curves.

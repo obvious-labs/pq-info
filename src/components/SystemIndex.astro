@@ -1,0 +1,24 @@
+---
+// The systems as a row of chips: a sticky strip under the top bar on phones.
+// Wider screens list them in the sidebar instead.
+import { toneClass, type SystemBlueprint } from '../data/types';
+
+interface Props {
+  systems: SystemBlueprint[];
+  current?: string;
+}
+const { systems, current } = Astro.props;
+---
+
+<nav class="side-index" aria-label="Systems" data-system-index>
+  {systems.map((s) => (
+    <a href={`/systems/${s.id}/`} class:list={['index-btn', { active: s.id === current }]} aria-current={s.id === current ? 'page' : undefined}>
+      <span>{s.num} {s.label}</span><span class={toneClass(s.tone)}>{s.pri}</span>
+    </a>
+  ))}
+</nav>
+
+<script>
+  // keep the current chip in view in the scrolling strip
+  document.querySelector('[data-system-index] .active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+</script>

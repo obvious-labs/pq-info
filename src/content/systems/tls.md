@@ -6,6 +6,8 @@ tone: "urgent"
 kicker: "Network Ingress & Origin Hop"
 title: "Self-Managed TLS Termination (`X25519MLKEM768`)"
 codeLabel: "nginx, HAProxy, Envoy (OpenSSL 3.5.6+ where it applies)"
+seoTitle: "Enable X25519MLKEM768 on NGINX, HAProxy and Envoy"
+description: "Turn on hybrid post-quantum key exchange (X25519MLKEM768) in NGINX, HAProxy, Envoy, Caddy and Traefik, and log what clients negotiate."
 ---
 
 Hybrid key exchange combines classical `X25519` and NIST FIPS 203 `ML-KEM-768` inside the TLS 1.3 key schedule (codepoint `0x11ec`, RFC 10024). It adds about 1.2 KB in each direction of the handshake. Clients that do not offer the group negotiate a classical one as before. Hybrid groups exist only in TLS 1.3.

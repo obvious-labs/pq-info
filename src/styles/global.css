@@ -10,9 +10,9 @@
     --urgent: #c8332b;
     --warn: #b45309;
     --safe: #157f4b;
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --font-display: "Inter Tight", "Inter", -apple-system, sans-serif;
+    --font-display: "Inter Tight Variable", "Inter Tight", "Inter Variable", -apple-system, sans-serif;
   }
 
   html[data-theme="dark"] {
@@ -1441,8 +1441,6 @@ html[data-theme="dark"] {
     white-space: nowrap;
   }
   .index-btn.active { border-color: var(--fg); }
-  #blueprints { scroll-margin-top: var(--head-h); }
-  #blueprints [role="tabpanel"] { scroll-margin-top: calc(var(--head-h) + 72px); }
 
   /* checklist scores: one compact row */
   .score-strip {
@@ -1560,3 +1558,48 @@ html[data-theme="dark"] {
 /* each theme gets its own version of an image */
 html[data-theme="dark"] .theme-light-only,
 html:not([data-theme="dark"]) .theme-dark-only { display: none; }
+
+/* "Updated 3 December 2026" under a page's lead */
+.updated {
+  margin: 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-tertiary);
+}
+
+/* a system page */
+.system-title { font-size: 32px; line-height: 1.2; margin: 0 0 16px; }
+.system .view-lead { font-size: 17px; line-height: 1.6; color: var(--fg-secondary); }
+.system .updated { margin-bottom: 28px; }
+
+/* the systems overview */
+.sys-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.sys-list li { border-bottom: 1px solid var(--hairline); }
+.sys-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  color: inherit;
+  text-decoration: none;
+}
+.sys-row:hover .sys-label { text-decoration: underline; text-underline-offset: 4px; }
+.sys-num { font-family: var(--font-mono); font-size: 12px; color: var(--fg-tertiary); }
+.sys-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sys-label { font-size: 16px; font-weight: 500; color: var(--fg); }
+.sys-title { font-size: 14px; color: var(--fg-tertiary); }
+.sys-pri { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.sys-arrow { color: var(--fg-tertiary); }
+
+@media (max-width: 960px) {
+  .system-title { font-size: 25px; }
+  .system .view-lead { font-size: 16px; }
+  .sys-row { grid-template-columns: 24px minmax(0, 1fr) auto 16px; gap: 12px; }
+}
+
+a.index-btn { text-decoration: none; }
+
+/* ssl check: the explanation below the tool */
+.ssl-about { margin-top: 72px; }
+.section-intro { margin: 20px 0 0; max-width: 70ch; font-size: 15px; color: var(--fg-secondary); }

@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Data Stores & Envelope Encryption"
 title: "PostgreSQL, MySQL, Redis & Managed Databases"
 codeLabel: "postgresql.conf (18+), redis.conf (8.12+), MySQL 26.7+"
+seoTitle: "Post-quantum TLS for PostgreSQL, MySQL, Redis and RDS"
+description: "Configure hybrid ML-KEM key exchange on PostgreSQL 18, MySQL, Redis, RDS and Aurora, and probe database connections with openssl."
 ---
 
 AES-256 disk volumes and database snapshots do not need re-encryption. Focus on the TLS handshake of every database, cache and queue connection.
