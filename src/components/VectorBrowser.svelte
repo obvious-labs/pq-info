@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import Notes from './Notes.svelte';
   import { dotClass, toneClass, type Vector } from '../data/types';
 
   let { vectors }: { vectors: Vector[] } = $props();
@@ -47,26 +48,13 @@
     <p class="vector-intro">{@html v.introHtml}</p>
 
     {#if v.steps.length}
-      <div class="steps-three">
-        {#each v.steps as s}
-          <div>
-            {#if s.kicker}<span class="kicker {toneClass(s.tone)}">{s.kicker}</span>{/if}
-            <h4 class="note-heading">{s.heading}</h4>
-            <p class="note-copy">{@html s.bodyHtml}</p>
-          </div>
-        {/each}
-      </div>
+      <h3 class="view-subhead view-notes-head">How it plays out</h3>
+      <Notes notes={v.steps.map((s) => ({ kicker: s.kicker, heading: s.heading, tone: s.tone, html: s.bodyHtml }))} />
     {/if}
 
     {#if v.notes.length}
-      <div class="notes-cols">
-        {#each v.notes as n}
-          <div>
-            <h4 class="note-heading {toneClass(n.tone)}">{n.heading}</h4>
-            <p class="note-copy">{@html n.bodyHtml}</p>
-          </div>
-        {/each}
-      </div>
+      <h3 class="view-subhead view-notes-head">What to do</h3>
+      <Notes notes={v.notes.map((n) => ({ kicker: n.kicker, heading: n.heading, tone: n.tone, html: n.bodyHtml }))} />
     {/if}
   </div>
 {/each}

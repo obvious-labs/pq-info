@@ -1,4 +1,5 @@
 ---
+import { ExternalLink } from '@lucide/svelte';
 import Hero from '../components/Hero.astro';
 import Guide from '../layouts/Guide.astro';
 import { getDeadlines } from '../lib/data';
@@ -34,7 +35,7 @@ const deadlines = await getDeadlines();
       </dl>
       <p class="deadline-source">
         {d.sourced === 'primary' ? 'Source: ' : 'As reported in secondary coverage; confirm against: '}
-        <a href={d.source.href} class="text-link">{d.source.label}</a>
+        <a href={d.source.href} class="text-link">{d.source.label}<ExternalLink size={12} aria-hidden="true" /></a>
       </p>
     </section>
   ))}

@@ -14,6 +14,8 @@ interface Props {
 }
 const { screen, title, description, readiness = null } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
+// the Markdown edition of this page (src/lib/agent-docs.ts)
+const markdown = `/${Astro.url.pathname.replace(/^\/|\/$/g, '') || 'index'}.md`;
 // The image's URL carries a hash of its contents: social platforms cache
 // previews by URL, so a changed image needs a changed URL to be fetched again.
 const ogVersion = createHash('sha256').update(readFileSync('public/og.png')).digest('hex').slice(0, 8);
@@ -41,6 +43,8 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Index of the guide for agents (llms.txt)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

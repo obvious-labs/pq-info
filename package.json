@@ -11,7 +11,9 @@
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.6",
+    "@lucide/svelte": "^1.87.0",
     "astro": "^7.4.14",
+    "fflate": "^0.8.3",
     "shiki": "^4.6.0",
     "svelte": "^5.60.0"
   },

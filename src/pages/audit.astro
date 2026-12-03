@@ -1,4 +1,5 @@
 ---
+import { Bot, ScanSearch } from '@lucide/svelte';
 import CodeBlock from '../components/CodeBlock.svelte';
 import Hero from '../components/Hero.astro';
 import Guide from '../layouts/Guide.astro';
@@ -19,30 +20,33 @@ const prompts = await getPrompts();
     lead="CLI probes for live TLS and SSH endpoints, followed by repository audit prompts for coding agents."
   />
 
-  <div class="toolbar" id="probes">
-    <h2 class="toolbar-title">1. Live Endpoint Probes</h2>
-    <span class="toolbar-note">Inspect actual negotiated handshakes</span>
-  </div>
-  <div class="notes-cols">
-    {probes.map((p) => (
-      <div>
-        <CodeBlock client:visible label={p.label} code={p.code} html={p.html} style="margin:24px 0 0; border-top:none; padding-top:0" />
+  <section class="section" id="probes">
+    <div class="toolbar">
+      <h2 class="toolbar-title">Live endpoint probes</h2>
+      <span class="toolbar-note">Inspect actual negotiated handshakes</span>
+    </div>
+    {probes.map((p) => <CodeBlock client:visible label={p.label} code={p.code} html={p.html} />)}
+    <p class="callout">
+      <ScanSearch size={17} aria-hidden="true" />
+      <span>No terminal handy? The <a href="/ssl-check/" class="text-link">SSL Check</a> utility runs the same test on any public hostname from the browser.</span>
+    </p>
+  </section>
+
+  <section class="section" id="agent-prompts">
+    <div class="toolbar">
+      <h2 class="toolbar-title">Coding-agent prompts</h2>
+      <span class="toolbar-note">Copy and run against your repos</span>
+    </div>
+    {prompts.map((p) => (
+      <div class="prompt">
+        <h3 class="p-title">{p.title}</h3>
+        <p class="p-desc" set:html={p.descHtml} />
+        <CodeBlock client:visible label={p.label} code={p.code} html={p.html} copyLabel="Copy prompt" />
       </div>
     ))}
-  </div>
-  <p class="p-desc" style="margin:32px 0 72px">
-    No terminal handy? The <a href="/ssl-check/" class="text-link">SSL Check</a> utility runs the same test on any public hostname from the browser.
-  </p>
-
-  <div class="toolbar" id="agent-prompts">
-    <h2 class="toolbar-title">2. Coding-Agent Prompts</h2>
-    <span class="toolbar-note">Copy and run against your repos</span>
-  </div>
-  {prompts.map((p, i) => (
-    <div style={`margin-top:${i === 0 ? 32 : 48}px`}>
-      <h3 class="p-title">{p.title}</h3>
-      <p class="p-desc" set:html={p.descHtml} />
-      <CodeBlock client:visible label={p.label} code={p.code} html={p.html} copyLabel="Copy Prompt" />
-    </div>
-  ))}
+    <p class="callout">
+      <Bot size={17} aria-hidden="true" />
+      <span>Running an agent regularly? The same audits are packaged as installable skills on the <a href="/agents/" class="text-link">For agents</a> page.</span>
+    </p>
+  </section>
 </Guide>

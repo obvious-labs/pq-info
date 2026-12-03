@@ -9,6 +9,10 @@ const tone = z.enum(['urgent', 'warn', 'safe']).nullish().transform((t) => t ?? 
 const md = (dir: string) => glob({ pattern: '*.md', base: `./src/content/${dir}` });
 
 export const collections = {
+  home: defineCollection({
+    loader: md('home'),
+    schema: z.object({ order: z.number(), title: z.string(), note: z.string().optional() }),
+  }),
   priorities: defineCollection({
     loader: md('priorities'),
     schema: z.object({

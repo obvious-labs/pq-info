@@ -24,26 +24,28 @@ const embeds = await Promise.all(
     lead="Badges for sites and projects that have moved to post-quantum key exchange. Each comes in a light and a dark version and links back to pq.info."
   />
 
-  <div class="toolbar" id="self-attested">
-    <h2 class="toolbar-title">Before you add one</h2>
-  </div>
-  <div class="notes-cols" style="margin:24px 0 72px">
-    <div>
-      <h3 class="note-heading">Your own statement</h3>
-      <p class="note-copy">
-        Displaying a badge is a claim you make about your own systems. pq.info does not test, verify or certify
-        the sites that display it.
-      </p>
+  <section class="section" id="before-you-add-one">
+    <div class="toolbar">
+      <h2 class="toolbar-title">Before you add one</h2>
     </div>
-    <div>
-      <h3 class="note-heading">When to use it</h3>
-      <p class="note-copy">
-        A reasonable bar: your public hostnames negotiate hybrid post-quantum key exchange
-        (the <a href="/ssl-check/" class="text-link">SSL Check</a> reports PQ YES) and you have worked
-        through the <a href="/checklist/" class="text-link">checklist</a>.
-      </p>
+    <div class="notes">
+      <div class="note">
+        <div class="note-head"><h3 class="note-heading">Your own statement</h3></div>
+        <div class="note-copy">
+          Displaying a badge is a claim you make about your own systems. pq.info does not test, verify or certify
+          the sites that display it.
+        </div>
+      </div>
+      <div class="note">
+        <div class="note-head"><h3 class="note-heading">When to use it</h3></div>
+        <div class="note-copy">
+          A reasonable bar: your public hostnames negotiate hybrid post-quantum key exchange
+          (the <a href="/ssl-check/" class="text-link">SSL Check</a> reports PQ YES) and you have worked
+          through the <a href="/checklist/" class="text-link">checklist</a>.
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
   {badges.map((b, i) => (
     <section class="badge-section" id={b.id}>
@@ -60,7 +62,7 @@ const embeds = await Promise.all(
         </div>
       </div>
       <CodeBlock client:visible label="HTML" code={embedHtml(b)} html={embeds[i].html} />
-      <CodeBlock client:visible label="Markdown" code={embedMarkdown(b)} html={embeds[i].markdown} style="margin-top:0" />
+      <CodeBlock client:visible label="Markdown" code={embedMarkdown(b)} html={embeds[i].markdown} />
       <p class="badge-hint">
         On a dark background, use <code>{b.id}-dark.svg</code> instead.
       </p>

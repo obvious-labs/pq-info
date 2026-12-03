@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { BookOpen } from '@lucide/svelte';
   import { onMount } from 'svelte';
-  import { toneClass, type Phase } from '../data/types';
+  import CopyButton from './CopyButton.svelte';
+  import { dotClass, type Phase } from '../data/types';
   import { checks, initChecks, percent, setChecks } from '../lib/stores';
 
   let { phases }: { phases: Phase[] } = $props();
@@ -45,7 +47,7 @@
 {#each phases as phase, pi}
   <div class="phase-section" id={phase.id}>
     <div class="toolbar">
-      <h2 class="toolbar-title {toneClass(phase.tone)}">{phase.title}</h2>
+      <h2 class="toolbar-title"><span class={dotClass(phase.tone)}></span>{phase.title}</h2>
       <span class="toolbar-note">{phase.note}</span>
     </div>
     {#each phase.items as item, ii}
@@ -54,9 +56,11 @@
         <div>
           <div class="check-title">{offsets[pi] + ii + 1}. {item.title}</div>
           <p class="check-desc">{@html item.descHtml}</p>
-          {#if item.cmdHtml}<pre class="check-cmd">{@html item.cmdHtml}</pre>{/if}
+          {#if item.cmd && item.cmdHtml}
+            <div class="check-cmd"><pre>{@html item.cmdHtml}</pre><CopyButton text={item.cmd} label="Copy command" /></div>
+          {/if}
           <div class="check-guides">
-            <span class="check-guides-label">Guides</span>
+            <span class="check-guides-label"><BookOpen size={13} aria-hidden="true" />Guides</span>
             {#each item.guides as g}
               <a href={g.href} class="check-guide"><span class="check-guide-kind">{g.kind}</span>{g.label}</a>
             {/each}

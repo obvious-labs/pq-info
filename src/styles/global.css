@@ -122,10 +122,11 @@
   }
 
   .axiom-label {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-family: var(--font-sans);
+    font-size: 15px;
     font-weight: 600;
-    margin-bottom: 10px;
+    letter-spacing: 0;
+    margin: 0 0 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -147,11 +148,12 @@
   .text-safe { color: var(--safe); }
 
   .axiom-body {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
     color: var(--fg-secondary);
-    margin: 0;
   }
+
+  .axiom-body p { margin: 0; }
 
   code {
     font-family: var(--font-mono);
@@ -171,11 +173,14 @@
   }
 
   .toolbar-title {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-tertiary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--fg);
     margin: 0;
   }
 
@@ -338,15 +343,6 @@
     max-width: 65ch;
   }
 
-  .check-cmd {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--fg-secondary);
-    white-space: pre-wrap;
-  }
-
   .check-guides {
     display: flex;
     flex-wrap: wrap;
@@ -414,47 +410,6 @@
   }
 
   /* Minimal Code Surface */
-  .code-surface {
-    border-top: 1px solid var(--hairline);
-    padding: 16px 0 0;
-    margin: 32px 0;
-  }
-
-  .code-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--fg-tertiary);
-  }
-
-  .copy-action {
-    appearance: none;
-    background: none;
-    border: none;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--fg);
-    cursor: pointer;
-  }
-
-  .copy-action:hover {
-    text-decoration: underline;
-  }
-
-  .code-pre {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    line-height: 1.65;
-    color: var(--fg);
-    overflow-x: auto;
-    white-space: pre-wrap;
-  }
-
   /* SSL Checker */
   .ssl-form {
     display: flex;
@@ -566,26 +521,6 @@
     color: var(--fg);
   }
 
-  .notes-cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 48px;
-    margin-top: 36px;
-  }
-
-  .note-heading {
-    font-size: 13.5px;
-    font-weight: 600;
-    margin: 0 0 8px 0;
-    color: var(--fg);
-  }
-
-  .note-copy {
-    font-size: 14px;
-    color: var(--fg-secondary);
-    margin: 0;
-  }
-
   /* Compromise Selector */
   .vector-tabs {
     display: grid;
@@ -628,16 +563,6 @@
     color: var(--fg-tertiary);
   }
 
-  .steps-three {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 48px;
-    padding: 36px 0;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
-    margin: 32px 0;
-  }
-
   /* Footer */
   .foot {
     max-width: 980px;
@@ -652,7 +577,7 @@
   }
 
   @media (max-width: 860px) {
-    .axioms, .priority-row, .split-layout, .notes-cols, .vector-tabs, .steps-three {
+    .axioms, .priority-row, .split-layout, .vector-tabs {
       grid-template-columns: 1fr;
       gap: 24px;
     }
@@ -1224,7 +1149,8 @@ h1 {
 .view-body li { margin: 0 0 10px; }
 .view-body li::marker { color: var(--fg-tertiary); }
 .view-explain { margin-top: 28px; }
-.view-subhead { font-size: 13.5px; font-weight: 600; color: var(--fg); margin: 0 0 12px; }
+.view-subhead { font-family: var(--font-sans); font-size: 15px; font-weight: 600; color: var(--fg); margin: 0 0 12px; }
+.view-notes-head { margin: 44px 0 0; padding-bottom: 14px; }
 
 /* Syntax highlighting (Shiki css-variables theme, see src/lib/highlight.ts).
    Greys carry most tokens; green and amber are the guide's highlight colours,
@@ -1252,3 +1178,196 @@ html[data-theme="dark"] {
     --shiki-token-link: #7ea6ff;
   }
 }
+
+/* ---- Shared page pieces ---- */
+
+/* a titled block of a page */
+.section { margin-bottom: 80px; }
+.section > .toolbar + .p-desc { margin-top: 24px; }
+
+/* Notes: a heading on the left, its text on the right. Used wherever a page
+   has several short, parallel pieces of prose. */
+.notes { border-top: 1px solid var(--hairline); }
+.toolbar + .notes { border-top: none; }
+
+.note {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  column-gap: 40px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.note-kicker {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-tertiary);
+}
+
+.note-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--fg);
+}
+
+.note-heading svg { flex: none; margin-top: 3px; }
+.note-heading code { font-size: 14px; }
+
+.note-copy {
+  max-width: 68ch;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--fg);
+}
+
+.note-copy p { margin: 0 0 12px; }
+.note-copy p:last-child { margin-bottom: 0; }
+.note-copy ul { margin: 0; padding: 0; list-style: none; }
+.note-copy li { padding: 3px 0; }
+.note-more { display: flex; width: fit-content; align-items: center; gap: 6px; margin-top: 8px; font-size: 13.5px; }
+
+@media (max-width: 760px) {
+  .note { grid-template-columns: 1fr; row-gap: 8px; }
+}
+
+/* a one-line pointer to another part of the guide */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 28px 0 0;
+  font-size: 15px;
+  color: var(--fg-secondary);
+}
+
+.callout svg { flex: none; margin-top: 3px; color: var(--fg-tertiary); }
+
+.text-link svg { display: inline-block; vertical-align: -1px; margin-left: 4px; }
+.note-more svg { margin-left: 0; }
+
+/* Code blocks: a tinted surface with a label and a copy button */
+.code-surface {
+  margin: 24px 0;
+  background: var(--code-bg);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 8px 6px 18px;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-secondary);
+}
+
+.code-pre {
+  margin: 0;
+  padding: 16px 18px 18px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--fg);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copy-action {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.copy-action:hover { color: var(--fg); background: var(--hairline); }
+.copy-action:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.copy-action.copied { color: var(--safe); }
+
+/* the one-line command under a checklist item */
+.check-cmd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 760px;
+  padding: 4px 6px 4px 14px;
+  background: var(--code-bg);
+  border-radius: 6px;
+}
+
+.check-cmd pre {
+  margin: 0;
+  padding: 6px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.check-guides-label { display: inline-flex; align-items: center; gap: 6px; }
+
+/* icons that sit in running interface text */
+.toc-icon { display: grid; place-items: center; height: 21px; }
+.contribute-link { display: inline-flex; align-items: center; gap: 4px; }
+.foot-dir { display: inline-flex; align-items: center; gap: 6px; }
+.colophon a { display: inline-flex; align-items: center; gap: 6px; }
+.quiet-link { display: inline-flex; align-items: center; gap: 4px; }
+.theme-switch button { display: inline-flex; align-items: center; gap: 5px; }
+.axiom-label svg { flex: none; }
+
+/* a download or other primary action */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 28px 0; }
+.actions-note { font-size: 13.5px; color: var(--fg-tertiary); }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.button:hover { opacity: 0.85; }
+.button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.prompt { margin-top: 44px; }
+.prompt .p-title { font-family: var(--font-sans); font-size: 16px; }
+
+.note-heading.text-urgent, .note-heading.text-warn, .note-heading.text-safe { color: var(--fg); }
+.note-heading.text-urgent svg { color: var(--urgent); }
+.note-heading.text-warn svg { color: var(--warn); }
+.note-heading.text-safe svg { color: var(--safe); }
+.foot-next .foot-dir { align-self: flex-end; }

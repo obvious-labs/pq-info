@@ -1,0 +1,105 @@
+---
+import { Download, FileText } from '@lucide/svelte';
+import CodeBlock from '../components/CodeBlock.svelte';
+import Hero from '../components/Hero.astro';
+import Guide from '../layouts/Guide.astro';
+import { highlight } from '../lib/highlight';
+
+const zip = '/downloads/pq-readiness-skills.zip';
+
+const skills = [
+  { name: 'pq-inventory', text: 'Finds every use of RSA and elliptic-curve cryptography in a repository and reports it as a cryptographic bill of materials, with an exposure class and a fix for each finding.' },
+  { name: 'pq-migrate', text: 'Plans and makes the changes in priority order. Carries the checklist and every system configuration from this guide as references.' },
+  { name: 'pq-verify', text: 'Confirms what live endpoints negotiate, using the command-line probes or the SSL Check API, and sets up a regression check.' },
+];
+
+const formats = [
+  { href: '/llms.txt', name: '/llms.txt', text: 'Index of every page with a one-line summary of each. Start here.' },
+  { href: '/llms-full.txt', name: '/llms-full.txt', text: 'The whole guide in one Markdown file.' },
+  { href: '/checklist.md', name: '/<page>.md', text: 'Any page as Markdown: add .md to its path. The home page is /index.md, and each system has its own file, such as /systems/tls.md.' },
+  { href: '/data/checklist.json', name: '/data/checklist.json', text: 'The checklist as data, with stable item ids, owners, commands and guide links.' },
+];
+
+const install = `curl -sSLO https://pq.info/downloads/pq-readiness-skills.zip
+unzip pq-readiness-skills.zip -d .claude/skills/`;
+const prompt = `Read https://pq.info/llms.txt, then the checklist at https://pq.info/checklist.md.
+Inventory this repository's use of RSA and elliptic-curve cryptography, and tell me which checklist items apply, in priority order, with the file and line for each. Do not change anything yet.`;
+const api = `curl -s "https://pq.info/api/ssl-check?domain=example.com"`;
+
+const code = {
+  install: await highlight(install, 'sh'),
+  api: await highlight(api, 'sh'),
+};
+---
+
+<Guide
+  screen="agents"
+  title="For agents — Post Quantum"
+  description="Agent skills for post-quantum inventory, migration and verification, plus the whole guide as Markdown, llms.txt and JSON."
+>
+  <Hero
+    kicker="For agents"
+    title="Skills and a guide agents can read"
+    lead="Installable skills that carry this guide into a coding agent, and every page in formats a program can read without a browser."
+  />
+
+  <section class="section" id="skills">
+    <div class="toolbar">
+      <h2 class="toolbar-title">Skills</h2>
+      <span class="toolbar-note">Agent Skills format · SKILL.md plus references</span>
+    </div>
+    <div class="notes">
+      {skills.map((s) => (
+        <div class="note">
+          <div class="note-head">
+            <h3 class="note-heading"><code>{s.name}</code></h3>
+          </div>
+          <div class="note-copy">
+            {s.text}
+            <a href={`/skills/${s.name}/SKILL.md`} class="text-link note-more"><FileText size={13} aria-hidden="true" />Read SKILL.md</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <p class="actions">
+      <a href={zip} class="button" download><Download size={16} aria-hidden="true" />Download the skills (.zip)</a>
+      <span class="actions-note">The usual order is inventory, migrate, verify.</span>
+    </p>
+    <CodeBlock client:visible label="Install for Claude Code, in a project" code={install} html={code.install} />
+    <p class="p-desc">
+      Other agents that support the Agent Skills format take the same folders. The references inside are a snapshot of this
+      guide from when the archive was built; the skills tell the agent to check <a href="/llms.txt" class="text-link">llms.txt</a> for
+      the current text.
+    </p>
+  </section>
+
+  <section class="section" id="formats">
+    <div class="toolbar">
+      <h2 class="toolbar-title">The guide without a browser</h2>
+      <span class="toolbar-note">Same content as the pages</span>
+    </div>
+    <div class="notes">
+      {formats.map((f) => (
+        <div class="note">
+          <div class="note-head">
+            <h3 class="note-heading"><a href={f.href} class="text-link"><code>{f.name}</code></a></h3>
+          </div>
+          <div class="note-copy">{f.text}</div>
+        </div>
+      ))}
+    </div>
+    <CodeBlock client:visible label="A prompt to start with" code={prompt} copyLabel="Copy prompt" />
+  </section>
+
+  <section class="section" id="api">
+    <div class="toolbar">
+      <h2 class="toolbar-title">Check a hostname from a program</h2>
+      <span class="toolbar-note">JSON · no key</span>
+    </div>
+    <p class="p-desc">
+      The <a href="/ssl-check/" class="text-link">SSL Check</a> utility is also an API. It reports whether a public hostname
+      supports hybrid ML-KEM key exchange. The response format and limits are in <a href="/ssl-check.md" class="text-link">ssl-check.md</a>.
+    </p>
+    <CodeBlock client:visible label="Request" code={api} html={code.api} />
+  </section>
+</Guide>

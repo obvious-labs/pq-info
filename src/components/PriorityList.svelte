@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ArrowRight } from '@lucide/svelte';
   import { toneClass, type Priority } from '../data/types';
 
   let { priorities }: { priorities: Priority[] } = $props();
@@ -27,7 +28,7 @@
       </div>
       <div class="p-meta">
         <div>{p.meta}</div>
-        <a href={p.link.href} class="quiet-link">{p.link.label}</a>
+        <a href={p.link.href} class="quiet-link">{p.link.label.replace(/\s*→$/, '')}<ArrowRight size={13} aria-hidden="true" /></a>
       </div>
     </article>
   {/each}

@@ -1,3 +1,5 @@
+# pq.info welcomes crawlers and agents, including AI ones.
+# Markdown editions of every page are listed in https://pq.info/llms.txt
 User-agent: *
 Allow: /
 

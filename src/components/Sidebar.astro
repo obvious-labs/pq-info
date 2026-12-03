@@ -1,5 +1,6 @@
 ---
-import { chapters, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
+import { ArrowUpRight, BadgeCheck, Bot, ScanSearch } from '@lucide/svelte';
+import { agentPages, chapters, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import { getChecklistIds, getDeadlines, getSystems } from '../lib/data';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
@@ -12,6 +13,7 @@ interface Props {
   readiness?: number | null;
 }
 const { screen, readiness = null } = Astro.props;
+const icons = { 'ssl-check': ScanSearch, badges: BadgeCheck, agents: Bot };
 const checklistIds = await getChecklistIds();
 const deadlineSections = (await getDeadlines()).map((d) => ({ id: d.id, label: d.title }));
 const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id, label, pri, tone }));
@@ -51,24 +53,31 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
           );
         })}
       </ol>
-      <div class="toc-label toc-label-next">Utilities</div>
-      <ul class="toc-list">
-        {utilities.map((u) => (
-          <li class:list={['toc-item', { 'is-active': u.id === screen }]}>
-            <a href={u.href} class="toc-link" aria-current={u.id === screen ? 'page' : undefined}>
-              <span class="toc-num" aria-hidden="true">↳</span>
-              <span class="toc-title">{u.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      {[{ label: 'Utilities', pages: utilities }, { label: 'For agents', pages: agentPages }].map((group) => (
+        <>
+          <div class="toc-label toc-label-next">{group.label}</div>
+          <ul class="toc-list">
+            {group.pages.map((u) => {
+              const Icon = icons[u.id];
+              return (
+                <li class:list={['toc-item', { 'is-active': u.id === screen }]}>
+                  <a href={u.href} class="toc-link" aria-current={u.id === screen ? 'page' : undefined}>
+                    <span class="toc-num toc-icon"><Icon size={15} aria-hidden="true" /></span>
+                    <span class="toc-title">{u.title}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ))}
     </nav>
     <div class="sidebar-foot">
       <div class="review">
         <span class="review-label">Reviewed by</span>
         <span class="review-name">Mythos 5.2 (Red Team)</span>
       </div>
-      <a href={REPO_URL} class="contribute-link">Contribute on GitHub <span aria-hidden="true">↗</span></a>
+      <a href={REPO_URL} class="contribute-link">Contribute on GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
       <Readiness client:load ids={checklistIds} initial={readiness} />
       <ThemeToggle client:load />
     </div>

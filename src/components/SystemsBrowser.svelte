@@ -3,6 +3,7 @@
   import { toneClass, type SystemBlueprint } from '../data/types';
   import { activeSystem } from '../lib/stores';
   import CodeBlock from './CodeBlock.svelte';
+  import Notes from './Notes.svelte';
 
   let { systems }: { systems: SystemBlueprint[] } = $props();
   const ids = $derived(new Set(systems.map((s) => s.id)));
@@ -56,14 +57,8 @@
           </div>
         {/if}
         {#if s.notes.length}
-          <div class="notes-cols">
-            {#each s.notes as n}
-              <div>
-                <h4 class="note-heading {toneClass(n.tone)}">{n.heading}</h4>
-                <p class="note-copy">{@html n.bodyHtml}</p>
-              </div>
-            {/each}
-          </div>
+          <h3 class="view-subhead view-notes-head">What to watch for</h3>
+          <Notes notes={s.notes.map((n) => ({ heading: n.heading, tone: n.tone, html: n.bodyHtml }))} />
         {/if}
       </div>
     {/each}

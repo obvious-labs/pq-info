@@ -1,0 +1,34 @@
+# Cloudflare Pages response headers.
+# Markdown, text and JSON editions are readable from any origin, and each HTML
+# page advertises its Markdown edition.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+/llms.txt
+  Access-Control-Allow-Origin: *
+/llms-full.txt
+  Access-Control-Allow-Origin: *
+/data/*
+  Access-Control-Allow-Origin: *
+/skills/*
+  Access-Control-Allow-Origin: *
+/downloads/*
+  Access-Control-Allow-Origin: *
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/checklist/
+  Link: </checklist.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/systems/
+  Link: </systems.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/audit/
+  Link: </audit.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/compromise/
+  Link: </compromise.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/deadlines/
+  Link: </deadlines.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/ssl-check/
+  Link: </ssl-check.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/badges/
+  Link: </badges.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/agents/
+  Link: </agents.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"

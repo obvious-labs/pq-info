@@ -1,6 +1,7 @@
 export type Screen = 'priority' | 'checklist' | 'systems' | 'audit' | 'compromise' | 'deadlines';
 export type UtilityId = 'ssl-check' | 'badges';
-export type PageId = Screen | UtilityId;
+export type AgentPageId = 'agents';
+export type PageId = Screen | UtilityId | AgentPageId;
 
 export interface Chapter {
   screen: Screen;
@@ -55,7 +56,7 @@ export const chapters: Chapter[] = [
 ];
 
 export interface Utility {
-  id: UtilityId;
+  id: UtilityId | AgentPageId;
   title: string;
   href: string;
   source: string;
@@ -65,4 +66,9 @@ export interface Utility {
 export const utilities: Utility[] = [
   { id: 'ssl-check', title: 'SSL Check', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
   { id: 'badges', title: 'Badges', href: '/badges/', source: 'src/pages/badges.astro' },
+];
+
+/** Pages for agents and other programs, in their own sidebar section. */
+export const agentPages: Utility[] = [
+  { id: 'agents', title: 'Skills & Markdown', href: '/agents/', source: 'src/pages/agents.astro' },
 ];

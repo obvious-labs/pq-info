@@ -1,12 +1,14 @@
 ---
-import { chapters, editUrl, REPO_URL, utilities, type PageId } from '../lib/chapters';
+import { ArrowLeft, ArrowRight, FileText, GitPullRequest, Pencil } from '@lucide/svelte';
+import { agentPages, chapters, editUrl, REPO_URL, utilities, type PageId } from '../lib/chapters';
 
 interface Props {
   screen: PageId;
 }
 const i = chapters.findIndex((c) => c.screen === Astro.props.screen);
 const chapter = chapters[i];
-const utility = utilities.find((u) => u.id === Astro.props.screen);
+const utility = [...utilities, ...agentPages].find((u) => u.id === Astro.props.screen);
+const markdown = `/${(chapter?.href ?? utility?.href ?? '/').replace(/^\/|\/$/g, '') || 'index'}.md`;
 const prev = chapters[i - 1];
 const next = chapters[i + 1];
 const total = String(chapters.length).padStart(2, '0');
@@ -18,23 +20,24 @@ const source = chapter?.source ?? utility?.source;
     <nav class="foot-nav" aria-label="Chapter">
       {prev ? (
         <a href={prev.href} class="foot-link foot-prev">
-          <span class="foot-dir">← Previous</span>
+          <span class="foot-dir"><ArrowLeft size={13} aria-hidden="true" />Previous</span>
           <span class="foot-title">{prev.num} {prev.title}</span>
         </a>
       ) : <span />}
       {next ? (
         <a href={next.href} class="foot-link foot-next">
-          <span class="foot-dir">Next →</span>
+          <span class="foot-dir">Next<ArrowRight size={13} aria-hidden="true" /></span>
           <span class="foot-title">{next.num} {next.title}</span>
         </a>
       ) : <span />}
     </nav>
   )}
   <div class="colophon">
-    <span>{`Post Quantum · Readiness field guide · ${chapter ? `Chapter ${chapter.num} of ${total}` : 'Utilities'}`}</span>
+    <span>{`Post Quantum · Readiness field guide · ${chapter ? `Chapter ${chapter.num} of ${total}` : utility?.id === 'agents' ? 'For agents' : 'Utilities'}`}</span>
     <span class="colophon-links">
-      {source && <a href={editUrl(source)}>Edit this page on GitHub</a>}
-      <a href={REPO_URL}>Contribute on GitHub</a>
+      <a href={markdown}><FileText size={13} aria-hidden="true" />View as Markdown</a>
+      {source && <a href={editUrl(source)}><Pencil size={13} aria-hidden="true" />Edit this page on GitHub</a>}
+      <a href={REPO_URL}><GitPullRequest size={13} aria-hidden="true" />Contribute on GitHub</a>
     </span>
   </div>
 </footer>

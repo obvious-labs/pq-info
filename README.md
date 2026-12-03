@@ -15,6 +15,7 @@ Chapters and utility pages:
 | `/deadlines/` | Dates set by governments and large vendors, with sources |
 | `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
 | `/badges/` | Utility: "post-quantum ready" badges with embed code |
+| `/agents/` | For agents: downloadable skills and the machine-readable editions of the guide |
 
 ## Structure
 
@@ -43,6 +44,8 @@ src/
 ├── lib/data.ts                # loads the Markdown collections for the pages
 ├── lib/markdown.ts            # body parsing and inline Markdown rendering
 ├── lib/chapters.ts            # chapter list, sidebar sections and the Utilities list
+├── lib/agent-docs.ts          # Markdown editions of the pages, llms.txt, checklist JSON, skill archive
+├── skills/                    # agent skills (SKILL.md per skill); references are generated at build
 ├── lib/highlight.ts           # build-time syntax highlighting (Shiki)
 ├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
 └── styles/global.css
@@ -76,14 +79,35 @@ npm run build    # static build to dist/
 npm run check    # type-check .astro, .svelte and .ts files
 ```
 
+## For agents
+
+Every page is also built as Markdown from the same content files, so agents
+do not need to parse the HTML:
+
+| Path | Contents |
+|------|----------|
+| `/llms.txt` | Index of every page with a one-line summary |
+| `/llms-full.txt` | The whole guide in one file |
+| `/<page>.md` | One page (`/index.md`, `/checklist.md`, `/systems/tls.md`, …) |
+| `/data/checklist.json` | The checklist as data |
+| `/downloads/pq-readiness-skills.zip` | The agent skills: `pq-inventory`, `pq-migrate`, `pq-verify` |
+| `/skills/…` | The same skill files, served individually |
+
+`src/lib/agent-docs.ts` builds all of these. The skills' instructions are in
+`src/skills/<name>/SKILL.md`; their `references/` folders are filled from the
+guide content at build time. Each HTML page links its Markdown edition in the
+`<head>`, in the footer, and in a `Link` header (`public/_headers`). When you
+add a page, add it to `getDocs()` and to `public/_headers`.
+
 ## Content
 
 All guide content is Markdown in `src/content/`, one file per item. Front
-matter holds the fields; the body holds the prose and code. Hero copy and the
-home page's update and sources sections are in the `.astro` pages.
+matter holds the fields; the body holds the prose and code. Hero copy is in the
+`.astro` pages.
 
 | Folder | One file per | Body |
 |--------|--------------|------|
+| `home/` | Section of the home page (principles, update, sources) | `## Heading` parts; sources are `- ` lists of links |
 | `priorities/` | Row on the home page | Description |
 | `phases/` | Checklist phase (`a.md` … `e.md`) | The short note shown beside the phase title |
 | `checklist/` | Checklist item; `phase:` names its phase | Description, then an optional code block for the command |

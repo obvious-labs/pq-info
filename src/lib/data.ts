@@ -1,6 +1,7 @@
 // Loads the Markdown collections in src/content/ and shapes them for the pages.
 // Build-time only: islands receive the results as props.
 import { getCollection } from 'astro:content';
+import type { Tone } from '../data/types';
 import type { AgentPrompt, CodeSample, Deadline, GuideLink, Phase, Priority, SystemBlueprint, Vector, VectorCard } from '../data/types';
 import { highlight } from './highlight';
 import { blocks, inline, parseBody, prose } from './markdown';
@@ -11,6 +12,26 @@ const pad = (n: number) => String(n).padStart(2, '0');
 function need<T>(value: T | null | undefined, what: string, id: string): T {
   if (value === null || value === undefined || value === '') throw new Error(`src/content: ${id} is missing ${what}`);
   return value;
+}
+
+export interface HomeSection {
+  title: string;
+  note: string;
+  parts: { heading: string; tone: Tone; html: string }[];
+}
+
+/** The home page's own sections (src/content/home/). */
+export async function getHome(): Promise<Record<'principles' | 'update' | 'sources', HomeSection>> {
+  const entries = await getCollection('home');
+  const one = (id: string): HomeSection => {
+    const e = need(entries.find((x) => x.id === id), 'the file', `home/${id}`);
+    return {
+      title: e.data.title,
+      note: e.data.note ?? '',
+      parts: parseBody(e.body ?? '').sections.map((s) => ({ heading: s.heading, tone: s.tone, html: blocks(s.body) })),
+    };
+  };
+  return { principles: one('principles'), update: one('update'), sources: one('sources') };
 }
 
 export async function getPriorities(): Promise<Priority[]> {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Moon, Sun } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { applyTheme, currentTheme, savedTheme, systemTheme, type Theme } from '../lib/stores';
 
@@ -26,7 +27,7 @@
 <div class="theme-row">
   <span id="theme-label">Theme</span>
   <div class="theme-switch" role="group" aria-labelledby="theme-label">
-    <button type="button" aria-pressed={theme === 'light'} onclick={() => choose('light')}>Light</button>
-    <button type="button" aria-pressed={theme === 'dark'} onclick={() => choose('dark')}>Dark</button>
+    <button type="button" aria-pressed={theme === 'light'} onclick={() => choose('light')}><Sun size={13} aria-hidden="true" />Light</button>
+    <button type="button" aria-pressed={theme === 'dark'} onclick={() => choose('dark')}><Moon size={13} aria-hidden="true" />Dark</button>
   </div>
 </div>
