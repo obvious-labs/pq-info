@@ -1,5 +1,4 @@
 import { derived, writable } from 'svelte/store';
-import { allItems } from '../data/checklist';
 
 // Shared between islands on the same page (sidebar readiness meter, checklist,
 // systems index). Checklist state persists across pages in localStorage.
@@ -7,34 +6,49 @@ import { allItems } from '../data/checklist';
 const CHECKS_KEY = 'pq-checklist';
 const THEME_KEY = 'pq-theme';
 
-export const defaultChecks = (): boolean[] => allItems.map((i) => i.checked);
+// Progress is saved by checklist item id (the file name in src/content/checklist/).
+// Saves from the original twelve-item list were keyed by position; this maps them.
+const LEGACY_ORDER = [
+  'edge-tls', 'origin-tls', 'ssh-kex', 'runtime-tls', 'vpn-psk', 'jwt-hmac',
+  'updater-dual', 'header-buffers', 'cert-automation', 'symmetric-baseline', 'inventory', 'ci-assert',
+];
 
-function loadChecks(): boolean[] | null {
+export type Checks = Record<string, boolean>;
+
+function loadChecks(): Checks | null {
   try {
     const saved = JSON.parse(localStorage.getItem(CHECKS_KEY) || 'null');
     if (!saved || typeof saved !== 'object') return null;
-    return allItems.map((item, i) => (typeof saved[i] === 'boolean' ? saved[i] : item.checked));
+    const keys = Object.keys(saved);
+    const legacy = keys.length > 0 && keys.every((k) => /^\d+$/.test(k));
+    const entries = legacy ? LEGACY_ORDER.map((id, i) => [id, saved[i]]) : Object.entries(saved);
+    return Object.fromEntries(entries.filter(([, v]) => v === true));
   } catch {
     return null;
   }
 }
 
-/** null until the visitor has a checklist on this device (never opened it). */
-export const checks = writable<boolean[] | null>(null);
+/** Ticked item ids. null until the visitor has a checklist on this device (never opened it). */
+export const checks = writable<Checks | null>(null);
+
+/** Every checklist item id, set by whichever island mounts first. */
+const itemIds = writable<string[]>([]);
 
 let loaded = false;
-export function initChecks(withDefaults: boolean) {
+export function initChecks(ids: string[], withDefaults: boolean) {
+  itemIds.set(ids);
   if (!loaded) {
     loaded = true;
     checks.set(loadChecks());
   }
-  if (withDefaults) checks.update((c) => c ?? defaultChecks());
+  // nothing is ticked until the visitor ticks it
+  if (withDefaults) checks.update((c) => c ?? {});
 }
 
-export function setChecks(next: boolean[]) {
+export function setChecks(next: Checks) {
   checks.set(next);
   try {
-    localStorage.setItem(CHECKS_KEY, JSON.stringify(Object.fromEntries(next.map((v, i) => [i, v]))));
+    localStorage.setItem(CHECKS_KEY, JSON.stringify(next));
   } catch {
     /* storage unavailable: state lives for this page only */
   }
@@ -42,7 +56,7 @@ export function setChecks(next: boolean[]) {
 
 export const percent = (c: boolean[]) => Math.round((c.filter(Boolean).length / (c.length || 1)) * 100);
 
-export const readiness = derived(checks, (c) => (c ? percent(c) : null));
+export const readiness = derived([checks, itemIds], ([c, ids]) => (c && ids.length ? percent(ids.map((id) => c[id] === true)) : null));
 
 /** Active blueprint on the systems page. */
 export const activeSystem = writable('tls');

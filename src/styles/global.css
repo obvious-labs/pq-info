@@ -558,8 +558,9 @@
   /* Compromise Selector */
   .vector-tabs {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 32px;
+    grid-template-columns: repeat(var(--tabs, 4), 1fr);
+    gap: 24px;
+    align-items: start;
     padding-bottom: 32px;
     border-bottom: 1px solid var(--hairline);
     margin-bottom: 48px;
@@ -1168,3 +1169,36 @@ h1 {
   .badge-previews { grid-template-columns: 1fr; }
   .badge-tile-dark { border-left: 1px solid var(--hairline); border-top: none; }
 }
+/* compromise scenario panel */
+.vector-headline { font-size: 26px; margin: 0 0 14px 0; letter-spacing: -0.02em; }
+.vector-intro { color: var(--fg-secondary); max-width: 70ch; margin: 0; }
+
+/* deadlines chapter */
+.deadline { margin-bottom: 72px; }
+.deadline-intro { margin: 24px 0 8px; max-width: 72ch; }
+.date-list { margin: 16px 0 0; }
+.date-row {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 32px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.date-row dt { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--fg); }
+.date-row dd { margin: 0; font-size: 14.5px; color: var(--fg-secondary); max-width: 68ch; }
+.deadline-source { margin: 14px 0 0; font-size: 12.5px; color: var(--fg-tertiary); }
+@media (max-width: 860px) {
+  .date-row { grid-template-columns: 1fr; gap: 4px; }
+  .vector-tabs { grid-template-columns: 1fr 1fr; }
+}
+
+/* systems: intro prose before the code sample and the walk-through after it */
+.view-body { max-width: 720px; font-size: 15px; color: var(--fg-secondary); }
+.view-lead { max-width: 720px; }
+.view-lead + .view-body { margin-top: 14px; }
+.view-body p { margin: 0 0 14px; }
+.view-body ul { margin: 0; padding-left: 18px; }
+.view-body li { margin: 0 0 10px; }
+.view-body li::marker { color: var(--fg-tertiary); }
+.view-explain { margin-top: 28px; }
+.view-subhead { font-size: 13.5px; font-weight: 600; color: var(--fg); margin: 0 0 12px; }

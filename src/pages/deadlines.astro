@@ -1,0 +1,41 @@
+---
+import Hero from '../components/Hero.astro';
+import Guide from '../layouts/Guide.astro';
+import { getDeadlines } from '../lib/data';
+
+const deadlines = await getDeadlines();
+---
+
+<Guide
+  screen="deadlines"
+  title="Deadlines — Post Quantum"
+  description="The post-quantum dates governments and large vendors have set: U.S. Executive Order 14412, NIST IR 8547, CNSA 2.0, the UK NCSC and EU roadmaps, and provider commitments."
+>
+  <Hero
+    kicker="Chapter 06 · Deadlines"
+    title="Dates that are already set"
+    lead="No one has published a date by which RSA or elliptic curves will fail. These are the dates by which governments and large vendors have committed to stop relying on them. Use the earliest one that applies to you or your customers as your own."
+  />
+
+  {deadlines.map((d) => (
+    <section class="deadline" id={d.id}>
+      <div class="toolbar">
+        <h2 class="toolbar-title">{d.title}</h2>
+        <span class="toolbar-note">{d.who}</span>
+      </div>
+      {d.introHtml && <p class="p-desc deadline-intro" set:html={d.introHtml} />}
+      <dl class="date-list">
+        {d.dates.map((row) => (
+          <div class="date-row">
+            <dt>{row.when}</dt>
+            <dd set:html={row.whatHtml} />
+          </div>
+        ))}
+      </dl>
+      <p class="deadline-source">
+        {d.sourced === 'primary' ? 'Source: ' : 'As reported in secondary coverage; confirm against: '}
+        <a href={d.source.href} class="text-link">{d.source.label}</a>
+      </p>
+    </section>
+  ))}
+</Guide>

@@ -2,6 +2,9 @@
 import Hero from '../components/Hero.astro';
 import SystemsBrowser from '../components/SystemsBrowser.svelte';
 import Guide from '../layouts/Guide.astro';
+import { getSystems } from '../lib/data';
+
+const systems = await getSystems();
 ---
 
 <Guide
@@ -10,5 +13,5 @@ import Guide from '../layouts/Guide.astro';
   description="Copy-ready post-quantum configurations for NGINX and AWS ALB, OpenSSH, JWT auth, app runtimes, databases, WireGuard, updaters and PKI."
 >
   <Hero kicker="Chapter 03 · Systems" title="System configurations" lead="Configuration changes by system." />
-  <SystemsBrowser client:load />
+  <SystemsBrowser client:load systems={systems} />
 </Guide>

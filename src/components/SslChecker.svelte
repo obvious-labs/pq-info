@@ -22,6 +22,7 @@
     domain: string;
     pq: boolean;
     pqGroups: string[];
+    pqPartial?: boolean;
     cert?: Cert;
     endpoints: Endpoint[];
   }
@@ -110,10 +111,10 @@
   {@const cert = result.cert || {}}
   <div class="ssl-results">
     <div class="ssl-head">
-      <span class="ssl-grade" style:color={result.pq ? 'var(--safe)' : 'var(--urgent)'}>{result.pq ? 'PQ YES' : 'PQ NO'}</span>
+      <span class="ssl-grade" style:color={result.pq && !result.pqPartial ? 'var(--safe)' : result.pq ? 'var(--warn)' : 'var(--urgent)'}>{result.pq ? (result.pqPartial ? 'PQ PARTIAL' : 'PQ YES') : 'PQ NO'}</span>
       <span class="ssl-cert">
         {#if result.pq}
-          Post-quantum key exchange: supported · {result.pqGroups.join(', ')}
+          Post-quantum key exchange: {result.pqPartial ? 'supported on some endpoints only' : 'supported'} · {result.pqGroups.join(', ')}
         {:else}
           Post-quantum key exchange: not supported · connections use classical key exchange only
         {/if}
@@ -129,7 +130,7 @@
     <p class="ssl-note">
       {#if result.pq}
         ML-KEM hybrid key exchange protects captured traffic from harvest-now-decrypt-later collection. The certificate
-        signature stays classical; ML-DSA certificates are not yet standard in the public web PKI.
+        signature is still RSA or elliptic-curve; post-quantum certificates are not yet issued by public CAs. See the PKI blueprint in the Systems chapter for how to prepare.
       {:else}
         This hostname still negotiates classical key exchange. Captured connections today can be decrypted retroactively
         once a cryptographically relevant quantum computer exists. See the <a href="/systems/" class="quiet-link" style="margin:0">Systems</a>
