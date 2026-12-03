@@ -15,20 +15,38 @@ Five pages:
 
 ## Structure
 
+An [Astro](https://astro.build) site with [Svelte](https://svelte.dev) islands
+for the interactive parts. It builds to static HTML in `dist/`.
+
 ```
-deploy/
-├── index.html          # Priorities (home)
-├── checklist/index.html
-├── systems/index.html
-├── audit/index.html
-├── compromise/index.html
-├── styles.css          # shared stylesheet
-├── site.js             # shared scripts (theme, filters, checklist, tabs, copy)
-├── og.png              # social preview image (1200×630)
-├── favicon.svg
-├── robots.txt
-└── sitemap.xml
+src/
+├── layouts/Guide.astro        # page shell: head/meta, sidebar, chapter footer
+├── pages/                     # one .astro file per chapter (index, checklist, systems, audit, compromise)
+├── components/
+│   ├── Sidebar.astro          # field-guide contents, mobile drawer, section scroll-spy
+│   ├── ChapterFooter.astro    # previous / next chapter
+│   ├── Hero.astro, ObviousMark.astro
+│   ├── PriorityList.svelte    # migration order + role filter
+│   ├── Checklist.svelte       # checklist with readiness scoring
+│   ├── SystemsBrowser.svelte  # blueprint tabs (deep-linkable: /systems/#ssh)
+│   ├── SystemsToc.svelte      # blueprint list in the sidebar, synced with the tabs
+│   ├── VectorBrowser.svelte   # compromise scenarios
+│   ├── SslChecker.svelte      # live SSL check (calls /api/ssl-check)
+│   ├── CodeBlock.svelte       # code sample with copy button
+│   ├── Readiness.svelte, ThemeToggle.svelte
+├── data/                      # page content: priorities, checklist, systems, vectors, audit prompts
+├── lib/chapters.ts            # chapter list and sidebar sections
+├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
+└── styles/global.css
+public/                        # og.png, favicon.svg, robots.txt, sitemap.xml
+functions/api/ssl-check.js     # Cloudflare Pages Function
 ```
+
+Checklist progress and theme persist in `localStorage` (`pq-checklist`,
+`pq-theme`); the sidebar readiness meter reads the same state on every page.
+
+The sidebar's logo mark links to Obvious with UTM parameters
+(`OBVIOUS_URL` in `src/lib/chapters.ts`); the "Post Quantum" name links home.
 
 `functions/api/ssl-check.js` is a Cloudflare Pages Function serving
 `GET /api/ssl-check?domain=<hostname>` — it proxies the SSL Labs public API
@@ -37,24 +55,30 @@ the audit page. The tool leads with a post-quantum verdict: whether the host
 negotiates ML-KEM hybrid key exchange (e.g. X25519MLKEM768), followed by
 certificate details, per-endpoint grades and TLS versions.
 
-The five pages are generated from the original single-file prototype by
-`build.mjs` (kept out of the deploy directory): it extracts the shared CSS and
-JS, splits the five screens into standalone pages, rewrites navigation to real
-URLs, and injects per-page titles, descriptions, canonicals and Open Graph /
-Twitter card tags.
-
 Legacy single-page hash links (`/#checklist`, `/#systems`, …) redirect to
-their new pages. Systems blueprint links deep-link to the matching
-configuration tab (`/systems/#ssh`).
+their new pages.
 
 ## Editing
 
-The source of truth for the content is the single-file prototype;
-`build.mjs` regenerates the five pages from it. To change content, edit the
-prototype, run `node build.mjs`, and deploy `deploy/`.
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # static build to dist/
+npm run check    # type-check .astro, .svelte and .ts files
+```
+
+Content lives in `src/data/` (lists, code samples, prompts) and in the
+`.astro` pages (hero copy, prose). HTML-valued fields in the data files are
+rendered as markup.
 
 ## Deployment
 
-The site deploys by direct upload to Cloudflare Pages (project `pq-info`),
-served at pq.info, www.pq.info, and pq-info.pages.dev. Custom domains and DNS
-are managed in the Cloudflare dashboard.
+The site deploys to Cloudflare Pages (project `pq-info`), served at pq.info,
+www.pq.info, and pq-info.pages.dev. Build with `npm run build` and upload
+`dist/` from the repository root so the `functions/` directory is included:
+
+```bash
+npx wrangler pages deploy dist --project-name pq-info
+```
+
+Custom domains and DNS are managed in the Cloudflare dashboard.

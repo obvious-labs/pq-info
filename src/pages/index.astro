@@ -1,0 +1,43 @@
+---
+import Hero from '../components/Hero.astro';
+import PriorityList from '../components/PriorityList.svelte';
+import Guide from '../layouts/Guide.astro';
+---
+
+<Guide
+  screen="priority"
+  title="Post Quantum — What to Migrate First"
+  description="A practical field guide for post-quantum migration: the seven changes to make first, ranked P0 through P4, from TLS key exchange to PKI hygiene."
+>
+  <script is:inline slot="head">
+    // old hash links from the single-page build -> real pages
+    (function () {
+      var map = { checklist: '/checklist/', systems: '/systems/', audit: '/audit/', compromise: '/compromise/' };
+      var h = location.hash.replace('#', '');
+      if (map[h]) location.replace(map[h]);
+    })();
+  </script>
+
+  <Hero
+    kicker="Chapter 01 · Priorities"
+    title="What to migrate first"
+    lead="Recorded TLS and SSH traffic can be decrypted later if classical key exchange breaks. Signatures only fail against live forgery. Migrate key exchange now, replace internal asymmetric tokens with HMAC, and leave AES-256 storage alone."
+  />
+
+  <div class="axioms" id="principles">
+    <div>
+      <div class="axiom-label text-urgent"><span class="dot dot-urgent"></span>1. Key exchange</div>
+      <p class="axiom-body">Enable <code>X25519MLKEM768</code> on TLS 1.3 and <code>mlkem768x25519-sha256</code> on SSH so recorded traffic cannot be decrypted later.</p>
+    </div>
+    <div>
+      <div class="axiom-label text-warn"><span class="dot dot-warn"></span>2. Tokens &amp; signatures</div>
+      <p class="axiom-body">Switch internal <code>RS256</code>/<code>ES256</code> JWTs to 256-bit <code>HS256</code> HMAC. Add dual <code>Ed25519 + ML-DSA-65</code> signatures to software updaters.</p>
+    </div>
+    <div>
+      <div class="axiom-label text-safe"><span class="dot dot-safe"></span>3. Symmetric &amp; hashes</div>
+      <p class="axiom-body"><code>AES-256</code>, <code>ChaCha20</code>, and <code>SHA-256</code> are not vulnerable to Shor's algorithm. Disks and database volumes do not need re-encryption.</p>
+    </div>
+  </div>
+
+  <PriorityList client:load />
+</Guide>

@@ -1,0 +1,100 @@
+---
+import { chapters, OBVIOUS_URL, type Screen } from '../lib/chapters';
+import ObviousMark from './ObviousMark.astro';
+import Readiness from './Readiness.svelte';
+import SystemsToc from './SystemsToc.svelte';
+import ThemeToggle from './ThemeToggle.svelte';
+
+interface Props {
+  screen: Screen;
+  /** server-rendered readiness value (the checklist page knows its defaults) */
+  readiness?: number | null;
+}
+const { screen, readiness = null } = Astro.props;
+---
+
+<aside class="sidebar" data-sidebar>
+  <div class="sidebar-head">
+    <a href={OBVIOUS_URL} class="brand-mark-link" aria-label="Obvious" title="Obvious"><ObviousMark /></a>
+    <div class="brand-block">
+      <a href="/" class="brand-title">Post Quantum</a>
+      <span class="brand-sub">A migration field guide</span>
+    </div>
+    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar-body">Contents</button>
+  </div>
+  <div class="sidebar-body" id="sidebar-body">
+    <nav class="toc" aria-label="Chapters">
+      <div class="toc-label">Contents</div>
+      <ol class="toc-list">
+        {chapters.map((c) => {
+          const active = c.screen === screen;
+          return (
+            <li class:list={['toc-item', { 'is-active': active }]}>
+              <a href={c.href} class="toc-link" aria-current={active ? 'page' : undefined}>
+                <span class="toc-num">{c.num}</span>
+                <span class="toc-text">
+                  <span class="toc-title">{c.title}</span>
+                  <span class="toc-desc">{c.sub}</span>
+                </span>
+              </a>
+              {active && c.sections.length > 0 && (
+                <ol class="toc-sub">
+                  {c.sections.map((s) => (
+                    <li><a href={`#${s.id}`} data-toc-link>{s.label}</a></li>
+                  ))}
+                </ol>
+              )}
+              {active && c.screen === 'systems' && <SystemsToc client:load />}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+    <div class="sidebar-foot">
+      <Readiness client:load initial={readiness} />
+      <ThemeToggle client:load />
+    </div>
+  </div>
+</aside>
+
+<script>
+  // mobile contents drawer
+  const sidebar = document.querySelector<HTMLElement>('[data-sidebar]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-sidebar-toggle]');
+  function setOpen(open: boolean) {
+    if (!sidebar || !toggle) return;
+    sidebar.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Contents';
+  }
+  toggle?.addEventListener('click', () => setOpen(!sidebar?.classList.contains('is-open')));
+  document.addEventListener('pq:close-sidebar', () => setOpen(false));
+
+  // scroll-spy for in-page sections
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  function update() {
+    let current = 0;
+    targets.forEach((t, i) => {
+      if (t && t.getBoundingClientRect().top < window.innerHeight * 0.35) current = i;
+    });
+    links.forEach((a, i) => a.classList.toggle('is-current', i === current));
+  }
+  if (links.length) {
+    let ticking = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

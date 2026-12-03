@@ -787,7 +787,7 @@ html[data-theme="dark"] {
 
 .toc-sub a:hover { color: var(--fg); }
 
-.toc-sub a.js-toc-sys {
+.toc-sub a.toc-sys {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -994,4 +994,23 @@ h1 {
   .check-row .p-meta { grid-column: 2; text-align: left; }
   .check-cmd { overflow-wrap: anywhere; }
   .split-layout { grid-template-columns: 1fr; }
+}
+
+.dot-neutral { background: var(--fg-tertiary); }
+
+.toolbar-note {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-tertiary);
+}
+
+.view-title {
+  font-size: 24px;
+  margin: 0 0 12px 0;
+  letter-spacing: -0.02em;
+}
+
+.view-lead {
+  color: var(--fg-secondary);
+  margin: 0;
 }
