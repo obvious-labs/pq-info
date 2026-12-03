@@ -1,4 +1,5 @@
 ---
+import StarButton from './StarButton.svelte';
 import { ArrowUpRight, BadgeCheck, Bot, ScanSearch } from '@lucide/svelte';
 import { agentPages, chapters, OBVIOUS_AUTHOR_URL, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import { getChecklistIds, getDeadlines, getSystems, getVectors } from '../lib/data';
@@ -84,6 +85,7 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
         <span class="review-name">Mythos 5.2 (Red Team Level)</span>
       </div>
       <a href={REPO_URL} class="contribute-link"><GitHubMark size={15} />Contribute on GitHub</a>
+      <StarButton client:idle repo={REPO_URL.replace('https://github.com/', '')} />
       <Readiness client:load ids={checklistIds} initial={readiness} />
       <ThemeToggle client:load />
     </div>
