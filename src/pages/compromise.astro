@@ -1,10 +1,13 @@
 ---
 import Hero from '../components/Hero.astro';
-import VectorBrowser from '../components/VectorBrowser.svelte';
+import Notes from '../components/Notes.svelte';
+import { dotClass, toneClass } from '../data/types';
 import Guide from '../layouts/Guide.astro';
 import { getVectors } from '../lib/data';
 
 const vectors = await getVectors();
+const asNotes = (cards: (typeof vectors)[number]['steps']) =>
+  cards.map((c) => ({ kicker: c.kicker, heading: c.heading, tone: c.tone, html: c.bodyHtml }));
 ---
 
 <Guide
@@ -15,7 +18,31 @@ const vectors = await getVectors();
   <Hero
     kicker="Chapter 05 · Failure Modes"
     title="What breaks when a primitive fails"
-    lead="Select a primitive family to see what an attacker can do if it breaks, what stays unaffected, and which change mitigates it."
+    lead="For each family of public-key cryptography: what an attacker can do if it breaks, what stays unaffected, and which change mitigates it."
   />
-  <VectorBrowser client:load vectors={vectors} />
+
+  {vectors.map((v) => (
+    <section class="section vector" id={v.id}>
+      <div class="toolbar">
+        <h2 class="toolbar-title">{v.title}</h2>
+        <span class:list={['vector-tag', toneClass(v.tone)]}><span class={dotClass(v.tone)} />{v.tag}</span>
+      </div>
+      <p class="vector-algs">{v.sub}</p>
+      <h3 class="vector-headline">{v.headline}</h3>
+      <p class="vector-intro" set:html={v.introHtml} />
+
+      {v.steps.length > 0 && (
+        <>
+          <h4 class="view-subhead view-notes-head">How it plays out</h4>
+          <Notes notes={asNotes(v.steps)} />
+        </>
+      )}
+      {v.notes.length > 0 && (
+        <>
+          <h4 class="view-subhead view-notes-head">What to do</h4>
+          <Notes notes={asNotes(v.notes)} />
+        </>
+      )}
+    </section>
+  ))}
 </Guide>

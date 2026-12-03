@@ -50,7 +50,7 @@ export const chapters: Chapter[] = [
       { id: 'agent-prompts', label: 'Coding-agent prompts' },
     ],
   },
-  { screen: 'compromise', num: '05', title: 'Compromise Vectors', href: '/compromise/', source: 'src/content/vectors/', sections: [] },
+  { screen: 'compromise', num: '05', title: 'Compromise Vectors', href: '/compromise/', source: 'src/content/vectors/', sections: [] }, // sections come from the content files
   // deadlines lists its sections from the content files (see pages/deadlines.astro)
   { screen: 'deadlines', num: '06', title: 'Deadlines', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
 ];

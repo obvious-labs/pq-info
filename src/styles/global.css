@@ -516,48 +516,6 @@
     color: var(--fg);
   }
 
-  /* Compromise Selector */
-  .vector-tabs {
-    display: grid;
-    grid-template-columns: repeat(var(--tabs, 4), 1fr);
-    gap: 24px;
-    align-items: start;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--hairline);
-    margin-bottom: 48px;
-  }
-
-  .vector-tab {
-    appearance: none;
-    background: none;
-    border: none;
-    padding: 0;
-    text-align: left;
-    cursor: pointer;
-    color: var(--fg-tertiary);
-  }
-
-  .vector-tab:hover {
-    color: var(--fg-secondary);
-  }
-
-  .vector-tab.active {
-    color: var(--fg);
-  }
-
-  .vector-tab-title {
-    font-size: 15px;
-    font-weight: 600;
-    margin: 6px 0 4px 0;
-    color: inherit;
-  }
-
-  .vector-tab-sub {
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: var(--fg-tertiary);
-  }
-
   /* Footer */
   .foot {
     max-width: 980px;
@@ -572,7 +530,7 @@
   }
 
   @media (max-width: 860px) {
-    .axioms, .priority-row, .split-layout, .vector-tabs {
+    .axioms, .priority-row, .split-layout {
       grid-template-columns: 1fr;
       gap: 24px;
     }
@@ -1113,7 +1071,10 @@ h1 {
   .badge-tile-dark { border-left: 1px solid var(--hairline); border-top: none; }
 }
 /* compromise scenario panel */
-.vector-headline { font-size: 26px; margin: 0 0 14px 0; letter-spacing: -0.02em; }
+.vector-headline { font-size: 22px; font-weight: 600; margin: 0 0 12px 0; letter-spacing: -0.02em; line-height: 1.3; }
+.vector-algs { margin: 14px 0 28px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-tertiary); }
+.vector-tag { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.vector { scroll-margin-top: 32px; }
 .vector-intro { color: var(--fg-secondary); max-width: 70ch; margin: 0; }
 
 /* deadlines chapter */
@@ -1132,7 +1093,6 @@ h1 {
 .deadline-source { margin: 14px 0 0; font-size: 12.5px; color: var(--fg-tertiary); }
 @media (max-width: 860px) {
   .date-row { grid-template-columns: 1fr; gap: 4px; }
-  .vector-tabs { grid-template-columns: 1fr 1fr; }
 }
 
 /* systems: intro prose before the code sample and the walk-through after it */

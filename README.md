@@ -34,7 +34,6 @@ src/
 │   ├── Checklist.svelte       # checklist with readiness scoring
 │   ├── SystemsBrowser.svelte  # blueprint tabs (deep-linkable: /systems/#ssh)
 │   ├── SystemsToc.svelte      # blueprint list in the sidebar, synced with the tabs
-│   ├── VectorBrowser.svelte   # compromise scenarios
 │   ├── SslChecker.svelte      # live SSL check (calls /api/ssl-check)
 │   ├── CodeBlock.svelte       # code sample with copy button
 │   ├── Readiness.svelte, ThemeToggle.svelte

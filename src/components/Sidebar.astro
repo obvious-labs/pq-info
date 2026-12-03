@@ -1,7 +1,7 @@
 ---
 import { ArrowUpRight, BadgeCheck, Bot, ScanSearch } from '@lucide/svelte';
 import { agentPages, chapters, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
-import { getChecklistIds, getDeadlines, getSystems } from '../lib/data';
+import { getChecklistIds, getDeadlines, getSystems, getVectors } from '../lib/data';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
 import SystemsToc from './SystemsToc.svelte';
@@ -16,6 +16,7 @@ const { screen, readiness = null } = Astro.props;
 const icons = { 'ssl-check': ScanSearch, badges: BadgeCheck, agents: Bot };
 const checklistIds = await getChecklistIds();
 const deadlineSections = (await getDeadlines()).map((d) => ({ id: d.id, label: d.title }));
+const vectorSections = (await getVectors()).map((v) => ({ id: v.id, label: v.title.replace(/^\d+\s+/, '') }));
 const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id, label, pri, tone }));
 ---
 
@@ -34,7 +35,7 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
       <ol class="toc-list">
         {chapters.map((c) => {
           const active = c.screen === screen;
-          const sections = c.screen === 'deadlines' ? deadlineSections : c.sections;
+          const sections = c.screen === 'deadlines' ? deadlineSections : c.screen === 'compromise' ? vectorSections : c.sections;
           return (
             <li class:list={['toc-item', { 'is-active': active }]}>
               <a href={c.href} class="toc-link" aria-current={active ? 'page' : undefined}>
