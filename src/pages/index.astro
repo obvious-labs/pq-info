@@ -6,7 +6,7 @@ import Guide from '../layouts/Guide.astro';
 
 <Guide
   screen="priority"
-  title="Post Quantum — What to Migrate First"
+  title="Post Quantum — Readiness Field Guide"
   description="A post-quantum readiness field guide: the seven changes to make first, ranked P0 through P4, from TLS key exchange to PKI hygiene."
 >
   <script is:inline slot="head">
@@ -19,8 +19,7 @@ import Guide from '../layouts/Guide.astro';
   </script>
 
   <Hero
-    kicker="Chapter 01 · Priorities"
-    title="What to migrate first"
+    title="The post-quantum readiness field guide"
     lead="Recorded TLS and SSH traffic can be decrypted later if classical key exchange breaks. Signatures only fail against live forgery. Migrate key exchange now, replace internal asymmetric tokens with HMAC, and leave AES-256 storage alone."
   />
 

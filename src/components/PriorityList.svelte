@@ -7,7 +7,7 @@
 </script>
 
 <div class="toolbar" id="migration-order">
-  <h2 class="toolbar-title">Migration Order</h2>
+  <h2 class="toolbar-title">What to migrate first</h2>
   <div class="text-filters" role="group" aria-label="Filter by role">
     {#each roles as r}
       <button type="button" class="filter-link" class:active={role === r} aria-pressed={role === r} onclick={() => (role = r)}>{r}</button>

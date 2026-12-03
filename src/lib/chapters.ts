@@ -25,7 +25,7 @@ export const chapters: Chapter[] = [
     screen: 'priority', num: '01', title: 'Priorities', sub: 'What to migrate first', href: '/', source: 'src/pages/index.astro',
     sections: [
       { id: 'principles', label: 'Three principles' },
-      { id: 'migration-order', label: 'Migration order' },
+      { id: 'migration-order', label: 'What to migrate first' },
     ],
   },
   {
