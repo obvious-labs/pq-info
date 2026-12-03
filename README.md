@@ -13,6 +13,7 @@ Five chapters and a utility page:
 | `/audit/` | CLI endpoint probes and coding-agent audit prompts |
 | `/compromise/` | How five real compromise scenarios play out |
 | `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
+| `/badges/` | Utility: "post-quantum ready" badges with embed code |
 
 ## Structure
 
@@ -40,6 +41,7 @@ src/
 ├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
 └── styles/global.css
 public/                        # og.png, favicon.svg, robots.txt, sitemap.xml
+public/badges/                 # badge SVGs (regenerate with scripts/make-badges.py)
 functions/api/ssl-check.js     # Cloudflare Pages Function
 ```
 
