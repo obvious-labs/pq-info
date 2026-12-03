@@ -5,6 +5,10 @@ cryptography. It is only useful if it is right, and the details it depends on
 (version numbers, policy names, dates) change every few weeks. Corrections are
 the most valuable thing you can send.
 
+By contributing, you agree that your contribution is licensed under the same
+terms as the part of the repository it changes: [CC BY 4.0](LICENSE-CONTENT)
+for content and [MIT](LICENSE) for code.
+
 ## Ways to help
 
 - **Report something wrong or out of date.** Open an issue with the page, what

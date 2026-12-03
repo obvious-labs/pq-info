@@ -371,7 +371,8 @@ ${mdUrl('ssl-check')} documents a JSON API that reports whether a public hostnam
 - Version numbers and identifiers here were checked against each project's own documentation on the review date above. They move quickly; confirm a version against the vendor's release notes before you depend on it.
 - Dates in ${mdUrl('deadlines')} are marked as read from the issuing body's own page or as reported in secondary coverage.
 - The guide recommends hybrid schemes with a classical fallback. Removing the fallback is a separate, deliberate step.
-- Corrections are welcome at https://github.com/obvious-labs/pq-info.`;
+- Corrections are welcome at https://github.com/obvious-labs/pq-info.
+- The content is licensed under CC BY 4.0: reuse it with credit to pq.info. The code is MIT. See https://github.com/obvious-labs/pq-info/blob/main/LICENSE-CONTENT.`;
 
 /** One page as a complete Markdown document. */
 export function render(doc: Doc): string {

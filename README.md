@@ -94,6 +94,14 @@ A few things that are not obvious from the tree:
   with UTM parameters (`src/lib/chapters.ts`). Old single-page links such as
   `/#checklist` redirect to the right page.
 
+## License
+
+The guide's content (`src/content/`, `src/skills/`, page text, badges and
+images, and the editions built from them) is licensed under
+[CC BY 4.0](LICENSE-CONTENT): reuse it, including commercially, with credit to
+pq.info. The code is under the [MIT License](LICENSE). The Obvious name and
+logo are not covered by either license.
+
 ## Deployment
 
 For maintainers. The site is served from Cloudflare Pages (project `pq-info`)
