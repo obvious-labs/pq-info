@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+    <meta name="description" content="Post Quantum: a practical field guide for migrating engineering teams to post-quantum cryptography — priorities, checklists, system configs, diagnostics, and compromise scenarios.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Post Quantum — Migration Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script type="application/json" id="obvious-containers">
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "appearance-panel",
+      "label": "Appearance & Filters",
+      "surface": "panel",
+      "blocks": [
+        {
+          "type": "controls",
+          "controls": [
+            { "id": "theme", "as": "segmented" },
+            { "id": "role-filter", "as": "segmented" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "systems-frame-ctrl",
+      "label": "Active System Layer",
+      "surface": "frame",
+      "anchor": "systems",
+      "blocks": [
+        {
+          "type": "controls",
+          "controls": [{ "id": "system-tab", "as": "scenario" }]
+        }
+      ]
+    },
+    {
+      "id": "risk-frame-ctrl",
+      "label": "Active Compromise Vector",
+      "surface": "frame",
+      "anchor": "compromise",
+      "blocks": [
+        {
+          "type": "controls",
+          "controls": [{ "id": "compromise-scenario", "as": "scenario" }]
+        }
+      ]
+    }
+  ],
+  "frameSizes": {}
+}
+</script>
+<style>
+  :root,
+  html[data-theme="light"] {
+    --bg: #fbfbf9;
+    --surface: #f3f3ef;
+    --code-bg: #f4f4f0;
+    --fg: #111110;
+    --fg-secondary: #575753;
+    --fg-tertiary: #8c8c85;
+    --hairline: rgba(17, 17, 16, 0.08);
+    --urgent: #c8332b;
+    --warn: #b45309;
+    --safe: #157f4b;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-display: "Inter Tight", "Inter", -apple-system, sans-serif;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b0b0c;
+    --surface: #141416;
+    --code-bg: #131315;
+    --fg: #ededec;
+    --fg-secondary: #9b9b97;
+    --fg-tertiary: #63635e;
+    --hairline: rgba(255, 255, 255, 0.08);
+    --urgent: #f25f58;
+    --warn: #e59934;
+    --safe: #34b371;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  [hidden] { display: none !important; }
+
+  .screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  /* Minimal Top Header */
+  .top-nav {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 40px 32px 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-mark {
+    flex: none;
+    display: block;
+  }
+
+  .brand-sep {
+    color: var(--fg-tertiary);
+    font-weight: 400;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .nav-item {
+    font-size: 13.5px;
+    color: var(--fg-tertiary);
+    text-decoration: none;
+    transition: color 0.15s ease;
+    padding-bottom: 4px;
+  }
+
+  .nav-item:hover {
+    color: var(--fg);
+  }
+
+  .nav-item.active {
+    color: var(--fg);
+    font-weight: 500;
+    border-bottom: 1.5px solid var(--fg);
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+  }
+
+  .theme-toggle {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-secondary);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    color: var(--fg);
+  }
+
+  /* Content Spine */
+  .page {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 48px 32px 112px;
+    flex: 1;
+  }
+
+  /* Hero & Typography */
+  .hero {
+    max-width: 720px;
+    margin-bottom: 72px;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-tertiary);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+  }
+
+  h1 {
+    font-size: 38px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin: 0 0 22px 0;
+    color: var(--fg);
+  }
+
+  .lead {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--fg-secondary);
+    margin: 0;
+    font-weight: 400;
+  }
+
+  /* Three Axioms Strip — Whitespace separated, no boxes */
+  .axioms {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    padding: 40px 0 64px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .axiom-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-urgent { background: var(--urgent); }
+  .dot-warn { background: var(--warn); }
+  .dot-safe { background: var(--safe); }
+
+  .text-urgent { color: var(--urgent); }
+  .text-warn { color: var(--warn); }
+  .text-safe { color: var(--safe); }
+
+  .axiom-body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--fg-secondary);
+    margin: 0;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--fg);
+  }
+
+  /* Section Toolbar */
+  .toolbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--hairline);
+    flex-wrap: wrap;
+  }
+
+  .toolbar-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fg-tertiary);
+    margin: 0;
+  }
+
+  .text-filters {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .filter-link {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+    cursor: pointer;
+  }
+
+  .filter-link:hover {
+    color: var(--fg-secondary);
+  }
+
+  .filter-link.active {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  /* Priority Rows — Pure Typographic Hierarchy */
+  .priority-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 200px;
+    gap: 40px;
+    padding: 36px 0;
+    border-bottom: 1px solid var(--hairline);
+    align-items: baseline;
+  }
+
+  .p-tag {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .p-window {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+    display: block;
+    margin-top: 4px;
+  }
+
+  .p-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0 0 8px 0;
+    color: var(--fg);
+  }
+
+  .p-desc {
+    font-size: 14.5px;
+    color: var(--fg-secondary);
+    margin: 0 0 14px 0;
+    max-width: 62ch;
+  }
+
+  .p-delta {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--fg-secondary);
+  }
+
+  .p-meta {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+  }
+
+  .quiet-link {
+    color: var(--fg);
+    text-decoration: none;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  .quiet-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Checklist Layout */
+  .score-strip {
+    display: flex;
+    gap: 64px;
+    padding: 8px 0 56px;
+    flex-wrap: wrap;
+  }
+
+  .score-item-val {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--fg);
+  }
+
+  .score-item-label {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-tertiary);
+    margin-top: 6px;
+  }
+
+  .phase-section {
+    margin-bottom: 56px;
+  }
+
+  .check-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 110px;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--hairline);
+    align-items: start;
+    cursor: pointer;
+  }
+
+  .check-input {
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    accent-color: var(--fg);
+    cursor: pointer;
+  }
+
+  .check-title {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--fg);
+    margin: 0 0 6px 0;
+  }
+
+  .check-row.done .check-title {
+    color: var(--fg-tertiary);
+    text-decoration: line-through;
+  }
+
+  .check-desc {
+    font-size: 14px;
+    color: var(--fg-secondary);
+    margin: 0 0 10px 0;
+    max-width: 65ch;
+  }
+
+  .check-cmd {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+  }
+
+  /* Systems Layout */
+  .split-layout {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .side-index {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .index-btn {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--fg-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .index-btn:hover {
+    color: var(--fg-secondary);
+  }
+
+  .index-btn.active {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  /* Minimal Code Surface */
+  .code-surface {
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 24px 28px;
+    margin: 28px 0;
+  }
+
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-tertiary);
+  }
+
+  .copy-action {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+
+  .copy-action:hover {
+    text-decoration: underline;
+  }
+
+  .code-pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--fg);
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  .notes-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    margin-top: 36px;
+  }
+
+  .note-heading {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 8px 0;
+    color: var(--fg);
+  }
+
+  .note-copy {
+    font-size: 14px;
+    color: var(--fg-secondary);
+    margin: 0;
+  }
+
+  /* Compromise Selector */
+  .vector-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 48px;
+  }
+
+  .vector-tab {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    color: var(--fg-tertiary);
+  }
+
+  .vector-tab:hover {
+    color: var(--fg-secondary);
+  }
+
+  .vector-tab.active {
+    color: var(--fg);
+  }
+
+  .vector-tab-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 6px 0 4px 0;
+    color: inherit;
+  }
+
+  .vector-tab-sub {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-tertiary);
+  }
+
+  .steps-three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    padding: 36px 0;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    margin: 32px 0;
+  }
+
+  /* Footer */
+  .foot {
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-tertiary);
+  }
+
+  @media (max-width: 860px) {
+    .axioms, .priority-row, .split-layout, .notes-cols, .vector-tabs, .steps-three {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    .p-meta { text-align: left; }
+  }
+</style>
+</head>
+<body id="app-root" data-obvious-id="app-root">
+
+<!-- SCREEN 1: PRIORITY STACK RANK -->
+<section data-obvious-screen="priority" data-obvious-start data-obvious-title="1. Priority Stack Rank" data-obvious-width="1280" data-obvious-height="920" data-obvious-id="screen-priority" class="screen">
+  <header class="top-nav">
+    <a href="#priority" data-obvious-target="priority" class="brand"><svg class="brand-mark" viewBox="0 0 26 24" width="16" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.45326 0.866703C8.52047 -0.321899 10.9714 -0.248765 12.9071 0.846198C14.8426 -0.247932 17.293 -0.320672 19.3597 0.867635C21.4258 2.0557 22.5874 4.2048 22.6041 6.42063C24.5256 7.54229 25.8159 9.62032 25.8159 11.9986L25.8153 12.0822C25.7855 14.4248 24.5037 16.4665 22.6058 17.5753C22.5905 19.7926 21.4287 21.9436 19.3612 23.1324L19.2882 23.1737C17.2365 24.3191 14.8204 24.2345 12.9074 23.1524C10.9714 24.2485 8.51944 24.3225 6.45149 23.1335L6.37922 23.091C4.35631 21.8936 3.22155 19.7661 3.20713 17.5739C1.28826 16.4516 0 14.375 0 11.9986C3.12297e-05 9.62168 1.2888 7.5445 3.20838 6.42239C3.22421 4.20555 4.38617 2.05525 6.45326 0.866703ZM9.6293 17.6527C8.69846 18.1667 7.62757 18.4599 6.48778 18.4599L6.40397 18.4593C5.97175 18.4538 5.54969 18.4061 5.14179 18.3204C5.36759 19.6193 6.14908 20.8127 7.38497 21.5233C8.62067 22.2338 10.0489 22.3111 11.2911 21.8567C10.9953 21.5283 10.7289 21.1647 10.4986 20.7674L10.4572 20.6948C9.91487 19.7313 9.64697 18.687 9.6293 17.6527ZM16.1832 17.6513C16.1655 18.7125 15.8846 19.7842 15.314 20.7685C15.084 21.1651 14.8181 21.5282 14.5229 21.8562C15.7648 22.3101 17.1925 22.2326 18.4278 21.5223C19.6631 20.812 20.4442 19.6194 20.6704 18.3212C20.2373 18.412 19.7883 18.4599 19.3281 18.4599L19.2442 18.4593C18.1345 18.4453 17.0919 18.1538 16.1832 17.6513ZM12.9058 14.2265C11.4142 15.6596 11.0323 17.9696 12.1154 19.8379C12.3364 20.2192 12.604 20.557 12.9068 20.8484C13.2093 20.5572 13.4766 20.2197 13.6974 19.8388C14.7807 17.9701 14.3983 15.6595 12.9058 14.2265ZM10.9718 13.1139C8.97883 12.542 6.77723 13.3674 5.69354 15.2367C5.47285 15.6174 5.31299 16.0165 5.21094 16.4227C5.61647 16.5385 6.04485 16.6008 6.48778 16.6008C8.65366 16.6008 10.4711 15.1166 10.9718 13.1139ZM20.1192 15.2358C19.0359 13.3673 16.8358 12.5416 14.8436 13.1121C15.3435 15.1157 17.1615 16.6008 19.3281 16.6008C19.77 16.6008 20.1975 16.5388 20.6022 16.4234C20.5002 16.0166 20.3402 15.617 20.1192 15.2358ZM22.2861 8.46304C22.1484 8.88324 21.9651 9.29566 21.7343 9.69375C21.1646 10.6765 20.3747 11.4537 19.4626 11.9995C20.3754 12.5453 21.1658 13.3229 21.7358 14.3062C21.966 14.7032 22.1489 15.1146 22.2866 15.5336C23.3024 14.6894 23.9491 13.4193 23.9491 11.9986C23.949 10.5776 23.3024 9.30723 22.2861 8.46304ZM3.52751 8.4648C2.51254 9.309 1.86668 10.5787 1.86665 11.9986C1.86665 13.4182 2.51231 14.6875 3.52689 15.5317C3.66444 15.1137 3.84711 14.7033 4.07676 14.3071L4.11919 14.2351C4.68614 13.2851 5.46083 12.5317 6.35197 11.9992C5.43921 11.4534 4.64859 10.6762 4.07853 9.69292L4.03704 9.62033C3.82612 9.24562 3.65683 8.8586 3.52751 8.4648ZM19.3281 7.39648C17.1605 7.39651 15.3418 8.88299 14.8428 10.8881C16.8348 11.4581 19.0345 10.6325 20.1176 8.7643C20.3392 8.38212 20.4994 7.98133 20.6014 7.57346C20.1969 7.45825 19.7697 7.39648 19.3281 7.39648ZM6.48778 7.39648C6.04518 7.39648 5.61703 7.45848 5.21177 7.57419C5.31379 7.98148 5.47385 8.38171 5.6951 8.76337C6.77862 10.6324 8.97971 11.4576 10.9724 10.8862C10.4728 8.88208 8.65468 7.3965 6.48778 7.39648ZM12.9068 3.15C12.6033 3.4418 12.3352 3.78022 12.1137 4.16219C11.0303 6.03106 11.4129 8.34197 12.9058 9.77494C14.3996 8.34204 14.7828 6.03049 13.6991 4.16116C13.4779 3.7796 13.2099 3.44158 12.9068 3.15ZM18.4262 2.47758C17.1917 1.76777 15.765 1.68989 14.5236 2.14287C14.8192 2.47113 15.0855 2.83455 15.3157 3.2316C15.8856 4.21476 16.1664 5.28514 16.1848 6.34514C17.1159 5.83053 18.1876 5.53748 19.3281 5.53747C19.7875 5.53747 20.2359 5.58516 20.6683 5.67562C20.4414 4.37866 19.6605 3.18731 18.4262 2.47758ZM11.2903 2.14225C10.0486 1.68884 8.62139 1.76663 7.38653 2.47665C6.15166 3.18669 5.3704 4.37872 5.14387 5.67634C5.57744 5.58539 6.02704 5.53747 6.48778 5.53747C7.62701 5.53748 8.69763 5.82997 9.62815 6.34358C9.64687 5.28441 9.92755 4.21492 10.4971 3.23253L10.5395 3.16056C10.7601 2.79091 11.0121 2.45094 11.2903 2.14225Z"/></svg><span class="brand-sep">/</span><span>Post Quantum</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#priority" data-obvious-target="priority" class="nav-item active">01 Priorities</a>
+      <a href="#checklist" data-obvious-target="checklist" class="nav-item">02 Checklist</a>
+      <a href="#systems" data-obvious-target="systems" class="nav-item">03 Systems</a>
+      <a href="#audit" data-obvious-target="audit" class="nav-item">04 Audit &amp; Agents</a>
+      <a href="#compromise" data-obvious-target="compromise" class="nav-item">05 Compromise Vectors</a>
+    </nav>
+    <div class="nav-controls">
+      <span>Readiness <strong class="js-pct" style="color:var(--fg)">25%</strong></span>
+      <button type="button" class="theme-toggle js-theme-toggle">Light / Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero" data-obvious-id="hero-priority">
+      <span class="kicker">01 · Priorities</span>
+      <h1 data-obvious-id="hero-headline">What to migrate first</h1>
+      <p class="lead" data-obvious-id="hero-summary">
+        Recorded TLS and SSH traffic can be decrypted later if classical key exchange breaks. Signatures only fail against live forgery. Migrate key exchange now, replace internal asymmetric tokens with HMAC, and leave AES-256 storage alone.
+      </p>
+    </div>
+
+    <div class="axioms" data-obvious-id="three-axioms">
+      <div>
+        <div class="axiom-label text-urgent"><span class="dot dot-urgent"></span>1. Key exchange</div>
+        <p class="axiom-body">Enable <code>X25519MLKEM768</code> on TLS 1.3 and <code>mlkem768x25519-sha256</code> on SSH so recorded traffic cannot be decrypted later.</p>
+      </div>
+      <div>
+        <div class="axiom-label text-warn"><span class="dot dot-warn"></span>2. Tokens &amp; signatures</div>
+        <p class="axiom-body">Switch internal <code>RS256</code>/<code>ES256</code> JWTs to 256-bit <code>HS256</code> HMAC. Add dual <code>Ed25519 + ML-DSA-65</code> signatures to software updaters.</p>
+      </div>
+      <div>
+        <div class="axiom-label text-safe"><span class="dot dot-safe"></span>3. Symmetric &amp; hashes</div>
+        <p class="axiom-body"><code>AES-256</code>, <code>ChaCha20</code>, and <code>SHA-256</code> are not vulnerable to Shor's algorithm. Disks and database volumes do not need re-encryption.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <h2 class="toolbar-title">Migration Order</h2>
+      <div class="text-filters" role="group" aria-label="Filter by role">
+        <button type="button" class="filter-link active js-role-filter" data-role="All">All</button>
+        <button type="button" class="filter-link js-role-filter" data-role="Infra">Infra</button>
+        <button type="button" class="filter-link js-role-filter" data-role="Backend">Backend</button>
+        <button type="button" class="filter-link js-role-filter" data-role="Client">Client</button>
+        <button type="button" class="filter-link js-role-filter" data-role="Security">Security</button>
+      </div>
+    </div>
+
+    <div id="stack-container">
+      <article class="priority-row js-priority-row" data-role="Infra" data-obvious-id="row-p0-tls">
+        <div>
+          <span class="p-tag text-urgent"><span class="dot dot-urgent"></span>P0 · Rank 01</span>
+          <span class="p-window">Days 1–3</span>
+        </div>
+        <div>
+          <h3 class="p-title">Edge CDN &amp; Origin Load Balancer TLS Key Exchange</h3>
+          <p class="p-desc">Enable hybrid post-quantum key agreement on public domains and origin cloud load balancers (AWS ALB, GCP, NGINX/Envoy). Close the CDN-to-origin public internet gap.</p>
+          <div class="p-delta">ECDHE X25519 → <code>X25519MLKEM768</code> (0x11ec)</div>
+        </div>
+        <div class="p-meta">
+          <div>Infra · Config Toggle</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="tls">TLS blueprint →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Infra" data-obvious-id="row-p0-ssh">
+        <div>
+          <span class="p-tag text-urgent"><span class="dot dot-urgent"></span>P0 · Rank 02</span>
+          <span class="p-window">Days 1–7</span>
+        </div>
+        <div>
+          <h3 class="p-title">OpenSSH Bastions, Production Hosts &amp; CI Runners</h3>
+          <p class="p-desc">Pin post-quantum hybrid key exchange in <code>sshd_config</code> across bastions, production hosts, and CI runners.</p>
+          <div class="p-delta">curve25519-sha256 → <code>mlkem768x25519-sha256</code></div>
+        </div>
+        <div class="p-meta">
+          <div>Infra · 1-Line Config</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="ssh">SSH blueprint →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Backend" data-obvious-id="row-p1-runtimes">
+        <div>
+          <span class="p-tag text-warn"><span class="dot dot-warn"></span>P1 · Rank 03</span>
+          <span class="p-window">Days 7–21</span>
+        </div>
+        <div>
+          <h3 class="p-title">Outbound Application Runtimes &amp; Database Wire TLS</h3>
+          <p class="p-desc">Upgrade service runtimes so outbound HTTPS requests (Stripe, LLM APIs, AWS KMS) and Postgres/Redis connections offer <code>X25519MLKEM768</code> in their <code>ClientHello</code>.</p>
+          <div class="p-delta">Go 1.24+ · Rustls (aws-lc-rs) · OpenSSL 3.5+</div>
+        </div>
+        <div class="p-meta">
+          <div>Backend · Base Images</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="runtimes">Runtime guide →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Backend" data-obvious-id="row-p1-jwt">
+        <div>
+          <span class="p-tag text-warn"><span class="dot dot-warn"></span>P1 · Rank 04</span>
+          <span class="p-window">Days 14–30</span>
+        </div>
+        <div>
+          <h3 class="p-title">Internal Same-Boundary JWTs &amp; Signed URLs</h3>
+          <p class="p-desc">Where your backend both issues and verifies tokens, replace <code>RS256</code> / <code>ES256</code> with 256-bit <code>HS256</code> HMAC. Removes public keys and avoids 4.4 KB post-quantum signature headers.</p>
+          <div class="p-delta">RS256 / ES256 → <code>HS256</code> (256-bit secret)</div>
+        </div>
+        <div class="p-meta">
+          <div>Backend · Code Change</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="jwt">JWT blueprint →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Infra" data-obvious-id="row-p2-vpn">
+        <div>
+          <span class="p-tag"><span class="dot" style="background:var(--fg-tertiary)"></span>P2 · Rank 05</span>
+          <span class="p-window">Days 30–60</span>
+        </div>
+        <div>
+          <h3 class="p-title">WireGuard Mesh Overlays &amp; Site-to-Site IPsec</h3>
+          <p class="p-desc">Standard WireGuard uses classical Curve25519. Mix a 256-bit <code>PresharedKey</code> rotated via Rosenpass, and enforce PQ-TLS inside the tunnel.</p>
+          <div class="p-delta">Curve25519 Noise → <code>PSK + Rosenpass ML-KEM</code></div>
+        </div>
+        <div class="p-meta">
+          <div>Infra · Mesh Config</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="vpns">VPN blueprint →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Client" data-obvious-id="row-p3-signing">
+        <div>
+          <span class="p-tag"><span class="dot" style="background:var(--fg-tertiary)"></span>P3 · Rank 06</span>
+          <span class="p-window">Days 45–90</span>
+        </div>
+        <div>
+          <h3 class="p-title">Desktop/CLI Auto-Updaters &amp; Container Signing</h3>
+          <p class="p-desc">Require dual signature verification (classical <code>Ed25519</code> + post-quantum <code>ML-DSA-65</code>) in update manifests before executing downloaded binaries.</p>
+          <div class="p-delta">Ed25519 → <code>Ed25519 + ML-DSA-65</code> (Composite)</div>
+        </div>
+        <div class="p-meta">
+          <div>Client · Release Pipeline</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="signing">Updater spec →</a>
+        </div>
+      </article>
+
+      <article class="priority-row js-priority-row" data-role="Security" data-obvious-id="row-p4-pki">
+        <div>
+          <span class="p-tag text-safe"><span class="dot dot-safe"></span>P4 · Rank 07</span>
+          <span class="p-window">Days 60–180+</span>
+        </div>
+        <div>
+          <h3 class="p-title">Short-Lived WebPKI Certs, Internal mTLS &amp; Storage Audit</h3>
+          <p class="p-desc">Automate 7-day ACME leaf certificates while browsers adopt Merkle Tree Certificates. TLS 1.3 certificates authenticate live handshakes; they do not encrypt recorded traffic.</p>
+          <div class="p-delta">7-Day ACME · Internal <code>ML-DSA-65</code> mTLS · <code>AES-256</code></div>
+        </div>
+        <div class="p-meta">
+          <div>Security · PKI Hygiene</div>
+          <a href="#systems" data-obvious-target="systems" class="quiet-link js-open-sys" data-sys="pki">PKI blueprint →</a>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Post Quantum</span>
+    <a href="#checklist" data-obvious-target="checklist" class="quiet-link" style="margin:0">02 Company Checklist →</a>
+  </footer>
+</section>
+
+<!-- SCREEN 2: COMPANY CHECKLIST -->
+<section data-obvious-screen="checklist" data-obvious-title="2. Company Checklist" data-obvious-width="1280" data-obvious-height="920" data-obvious-id="screen-checklist" class="screen">
+  <header class="top-nav">
+    <a href="#priority" data-obvious-target="priority" class="brand"><svg class="brand-mark" viewBox="0 0 26 24" width="16" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.45326 0.866703C8.52047 -0.321899 10.9714 -0.248765 12.9071 0.846198C14.8426 -0.247932 17.293 -0.320672 19.3597 0.867635C21.4258 2.0557 22.5874 4.2048 22.6041 6.42063C24.5256 7.54229 25.8159 9.62032 25.8159 11.9986L25.8153 12.0822C25.7855 14.4248 24.5037 16.4665 22.6058 17.5753C22.5905 19.7926 21.4287 21.9436 19.3612 23.1324L19.2882 23.1737C17.2365 24.3191 14.8204 24.2345 12.9074 23.1524C10.9714 24.2485 8.51944 24.3225 6.45149 23.1335L6.37922 23.091C4.35631 21.8936 3.22155 19.7661 3.20713 17.5739C1.28826 16.4516 0 14.375 0 11.9986C3.12297e-05 9.62168 1.2888 7.5445 3.20838 6.42239C3.22421 4.20555 4.38617 2.05525 6.45326 0.866703ZM9.6293 17.6527C8.69846 18.1667 7.62757 18.4599 6.48778 18.4599L6.40397 18.4593C5.97175 18.4538 5.54969 18.4061 5.14179 18.3204C5.36759 19.6193 6.14908 20.8127 7.38497 21.5233C8.62067 22.2338 10.0489 22.3111 11.2911 21.8567C10.9953 21.5283 10.7289 21.1647 10.4986 20.7674L10.4572 20.6948C9.91487 19.7313 9.64697 18.687 9.6293 17.6527ZM16.1832 17.6513C16.1655 18.7125 15.8846 19.7842 15.314 20.7685C15.084 21.1651 14.8181 21.5282 14.5229 21.8562C15.7648 22.3101 17.1925 22.2326 18.4278 21.5223C19.6631 20.812 20.4442 19.6194 20.6704 18.3212C20.2373 18.412 19.7883 18.4599 19.3281 18.4599L19.2442 18.4593C18.1345 18.4453 17.0919 18.1538 16.1832 17.6513ZM12.9058 14.2265C11.4142 15.6596 11.0323 17.9696 12.1154 19.8379C12.3364 20.2192 12.604 20.557 12.9068 20.8484C13.2093 20.5572 13.4766 20.2197 13.6974 19.8388C14.7807 17.9701 14.3983 15.6595 12.9058 14.2265ZM10.9718 13.1139C8.97883 12.542 6.77723 13.3674 5.69354 15.2367C5.47285 15.6174 5.31299 16.0165 5.21094 16.4227C5.61647 16.5385 6.04485 16.6008 6.48778 16.6008C8.65366 16.6008 10.4711 15.1166 10.9718 13.1139ZM20.1192 15.2358C19.0359 13.3673 16.8358 12.5416 14.8436 13.1121C15.3435 15.1157 17.1615 16.6008 19.3281 16.6008C19.77 16.6008 20.1975 16.5388 20.6022 16.4234C20.5002 16.0166 20.3402 15.617 20.1192 15.2358ZM22.2861 8.46304C22.1484 8.88324 21.9651 9.29566 21.7343 9.69375C21.1646 10.6765 20.3747 11.4537 19.4626 11.9995C20.3754 12.5453 21.1658 13.3229 21.7358 14.3062C21.966 14.7032 22.1489 15.1146 22.2866 15.5336C23.3024 14.6894 23.9491 13.4193 23.9491 11.9986C23.949 10.5776 23.3024 9.30723 22.2861 8.46304ZM3.52751 8.4648C2.51254 9.309 1.86668 10.5787 1.86665 11.9986C1.86665 13.4182 2.51231 14.6875 3.52689 15.5317C3.66444 15.1137 3.84711 14.7033 4.07676 14.3071L4.11919 14.2351C4.68614 13.2851 5.46083 12.5317 6.35197 11.9992C5.43921 11.4534 4.64859 10.6762 4.07853 9.69292L4.03704 9.62033C3.82612 9.24562 3.65683 8.8586 3.52751 8.4648ZM19.3281 7.39648C17.1605 7.39651 15.3418 8.88299 14.8428 10.8881C16.8348 11.4581 19.0345 10.6325 20.1176 8.7643C20.3392 8.38212 20.4994 7.98133 20.6014 7.57346C20.1969 7.45825 19.7697 7.39648 19.3281 7.39648ZM6.48778 7.39648C6.04518 7.39648 5.61703 7.45848 5.21177 7.57419C5.31379 7.98148 5.47385 8.38171 5.6951 8.76337C6.77862 10.6324 8.97971 11.4576 10.9724 10.8862C10.4728 8.88208 8.65468 7.3965 6.48778 7.39648ZM12.9068 3.15C12.6033 3.4418 12.3352 3.78022 12.1137 4.16219C11.0303 6.03106 11.4129 8.34197 12.9058 9.77494C14.3996 8.34204 14.7828 6.03049 13.6991 4.16116C13.4779 3.7796 13.2099 3.44158 12.9068 3.15ZM18.4262 2.47758C17.1917 1.76777 15.765 1.68989 14.5236 2.14287C14.8192 2.47113 15.0855 2.83455 15.3157 3.2316C15.8856 4.21476 16.1664 5.28514 16.1848 6.34514C17.1159 5.83053 18.1876 5.53748 19.3281 5.53747C19.7875 5.53747 20.2359 5.58516 20.6683 5.67562C20.4414 4.37866 19.6605 3.18731 18.4262 2.47758ZM11.2903 2.14225C10.0486 1.68884 8.62139 1.76663 7.38653 2.47665C6.15166 3.18669 5.3704 4.37872 5.14387 5.67634C5.57744 5.58539 6.02704 5.53747 6.48778 5.53747C7.62701 5.53748 8.69763 5.82997 9.62815 6.34358C9.64687 5.28441 9.92755 4.21492 10.4971 3.23253L10.5395 3.16056C10.7601 2.79091 11.0121 2.45094 11.2903 2.14225Z"/></svg><span class="brand-sep">/</span><span>Post Quantum</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#priority" data-obvious-target="priority" class="nav-item">01 Priorities</a>
+      <a href="#checklist" data-obvious-target="checklist" class="nav-item active">02 Checklist</a>
+      <a href="#systems" data-obvious-target="systems" class="nav-item">03 Systems</a>
+      <a href="#audit" data-obvious-target="audit" class="nav-item">04 Audit &amp; Agents</a>
+      <a href="#compromise" data-obvious-target="compromise" class="nav-item">05 Compromise Vectors</a>
+    </nav>
+    <div class="nav-controls">
+      <span>Readiness <strong class="js-pct" style="color:var(--fg)">25%</strong></span>
+      <button type="button" class="theme-toggle js-theme-toggle">Light / Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <span class="kicker">02 · Checklist</span>
+      <h1>Migration checklist</h1>
+      <p class="lead">Twelve changes across network transit, tokens and signatures, and storage.</p>
+    </div>
+
+    <div class="score-strip" data-obvious-id="checklist-metrics">
+      <div>
+        <div class="score-item-val js-pct">25%</div>
+        <div class="score-item-label">Overall Readiness (<span id="js-done-count">3</span>/12)</div>
+      </div>
+      <div>
+        <div class="score-item-val" id="js-hndl-score">20%</div>
+        <div class="score-item-label">Transit HNDL Defense</div>
+      </div>
+      <div>
+        <div class="score-item-val" id="js-auth-score">25%</div>
+        <div class="score-item-label">Signature &amp; Token Resilience</div>
+      </div>
+      <div style="margin-left:auto; align-self:flex-end">
+        <button type="button" class="filter-link" id="js-mark-p0" style="margin-right:16px">Simulate P0/P1 Done</button>
+        <button type="button" class="filter-link" id="js-reset-all">Reset</button>
+      </div>
+    </div>
+
+    <div class="phase-section">
+      <div class="toolbar">
+        <h2 class="toolbar-title text-urgent">Phase A · Transit Key Exchange (Days 1–30)</h2>
+        <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-tertiary)">Stops Harvest-Now, Decrypt-Later</span>
+      </div>
+
+      <label class="check-row done">
+        <input type="checkbox" class="check-input js-check" data-group="hndl" checked />
+        <div>
+          <div class="check-title">1. Enable hybrid X25519MLKEM768 on all public CDN zones and edge proxies</div>
+          <p class="check-desc">Negotiate IANA group <code>0x11ec</code> on TLS 1.3 across all customer-facing domains and API gateways.</p>
+          <div class="check-cmd">openssl s_client -connect yourdomain.com:443 -tls1_3 -groups X25519MLKEM768</div>
+        </div>
+        <div class="p-meta">Infra</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="hndl" />
+        <div>
+          <div class="check-title">2. Upgrade CDN-to-Origin load balancers (AWS ALB/NLB, GCP, Ingress) to PQ-TLS</div>
+          <p class="check-desc">Close the origin gap where traffic between the CDN edge and cloud load balancer falls back to classical <code>X25519</code>.</p>
+          <div class="check-cmd">ssl_policy = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"</div>
+        </div>
+        <div class="p-meta">Infra</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="hndl" />
+        <div>
+          <div class="check-title">3. Enforce post-quantum KexAlgorithms on all OpenSSH servers and bastions</div>
+          <p class="check-desc">Require <code>mlkem768x25519-sha256</code> (OpenSSH 9.9+) or <code>sntrup761x25519-sha512@openssh.com</code> in <code>/etc/ssh/sshd_config</code>.</p>
+          <div class="check-cmd">ssh -vvv bastion.yourdomain.com 2&gt;&amp;1 | grep "kex: algorithm"</div>
+        </div>
+        <div class="p-meta">Infra</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="hndl" />
+        <div>
+          <div class="check-title">4. Upgrade backend runtime TLS clients (Go 1.24+, Rustls aws-lc-rs, OpenSSL 3.5+)</div>
+          <p class="check-desc">Ensure outbound HTTPS requests and internal database/Redis TLS connections advertise <code>X25519MLKEM768</code>.</p>
+          <div class="check-cmd">Remove custom Go CurvePreferences arrays that omit tls.X25519MLKEM768</div>
+        </div>
+        <div class="p-meta">Backend</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="hndl" />
+        <div>
+          <div class="check-title">5. Mix a 256-bit PresharedKey (or Rosenpass) into WireGuard and IPsec tunnels</div>
+          <p class="check-desc">Protect private mesh overlays against passive capture and run PQ-TLS on all traffic inside the tunnel.</p>
+          <div class="check-cmd">wg show all preshared-keys</div>
+        </div>
+        <div class="p-meta">Infra</div>
+      </label>
+    </div>
+
+    <div class="phase-section">
+      <div class="toolbar">
+        <h2 class="toolbar-title text-warn">Phase B · Tokens, Signatures &amp; PKI (Days 15–90)</h2>
+        <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-tertiary)">Stops Real-Time Token &amp; Binary Forgery</span>
+      </div>
+
+      <label class="check-row done">
+        <input type="checkbox" class="check-input js-check" data-group="auth" checked />
+        <div>
+          <div class="check-title">6. Migrate internal same-boundary JWTs from RS256/ES256 to 256-bit HS256 HMAC</div>
+          <p class="check-desc">Where the same backend mints and verifies session tokens, switch to symmetric HMAC with strict <code>algorithms: ['HS256']</code> pinning.</p>
+          <div class="check-cmd">jwt.verify(token, secret32Bytes, { algorithms: ['HS256'] })</div>
+        </div>
+        <div class="p-meta">Backend</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="auth" />
+        <div>
+          <div class="check-title">7. Require dual signatures (Ed25519 + ML-DSA-65) on desktop and CLI auto-updaters</div>
+          <p class="check-desc">Verify both a classical and a FIPS 204 post-quantum signature before executing any downloaded release binary.</p>
+          <div class="check-cmd">ED25519_PUB.verify(manifest) &amp;&amp; MLDSA65_PUB.verify(manifest)</div>
+        </div>
+        <div class="p-meta">Client</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="auth" />
+        <div>
+          <div class="check-title">8. Version webhook signature headers and raise proxy header buffers to 16 KB</div>
+          <p class="check-desc">Ensure NGINX/Envoy gateways do not reject 4.4 KB Base64 post-quantum signatures when external tokens cross headers.</p>
+          <div class="check-cmd">large_client_header_buffers 4 16k;</div>
+        </div>
+        <div class="p-meta">Backend</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="auth" />
+        <div>
+          <div class="check-title">9. Automate short-lived ACME TLS leaf certificates and cap OIDC token TTLs to 15m</div>
+          <p class="check-desc">Shrink the live forgery exposure window while public CAs roll out Merkle Tree Certificates.</p>
+          <div class="check-cmd">ACME renewal &lt;= 30 days · access_token exp - iat &lt;= 900s</div>
+        </div>
+        <div class="p-meta">Security</div>
+      </label>
+    </div>
+
+    <div class="phase-section">
+      <div class="toolbar">
+        <h2 class="toolbar-title text-safe">Phase C · At-Rest Baseline &amp; Continuous CI Gates</h2>
+        <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-tertiary)">Inventory &amp; Regression Prevention</span>
+      </div>
+
+      <label class="check-row done">
+        <input type="checkbox" class="check-input js-check" data-group="base" checked />
+        <div>
+          <div class="check-title">10. Verify AES-256 at rest, SHA-256+ hashing, and zero static RSA key wrapping</div>
+          <p class="check-desc">Confirm disks, S3, and database snapshots use AES-256, and replace any client-side <code>RSA-OAEP</code> DEK wrapping with symmetric KMS.</p>
+          <div class="check-cmd">KMS KeySpec = SYMMETRIC_DEFAULT (AES-256-GCM)</div>
+        </div>
+        <div class="p-meta">Security</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="base" />
+        <div>
+          <div class="check-title">11. Generate an automated Cryptographic Bill of Materials (CBOM) across all repos</div>
+          <p class="check-desc">Catalog every TLS config, SSH library, JWT call, and hardcoded elliptic curve across application and IaC repositories.</p>
+          <div class="check-cmd">See Section 04 for copy-ready coding-agent CBOM prompts</div>
+        </div>
+        <div class="p-meta">Security</div>
+      </label>
+
+      <label class="check-row">
+        <input type="checkbox" class="check-input js-check" data-group="base" />
+        <div>
+          <div class="check-title">12. Enforce a daily CI handshake assertion against production TLS and SSH endpoints</div>
+          <p class="check-desc">Fail CI if any public domain drops back to classical <code>0x001d</code> (X25519) or <code>curve25519-sha256</code>.</p>
+          <div class="check-cmd">scripts/verify-pqc-handshakes.sh</div>
+        </div>
+        <div class="p-meta">Infra</div>
+      </label>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Post Quantum</span>
+    <a href="#systems" data-obvious-target="systems" class="quiet-link" style="margin:0">03 System Blueprints →</a>
+  </footer>
+</section>
+
+<!-- SCREEN 3: SYSTEM BLUEPRINTS -->
+<section data-obvious-screen="systems" data-obvious-title="3. System Guides" data-obvious-width="1280" data-obvious-height="920" data-obvious-id="screen-systems" class="screen">
+  <header class="top-nav">
+    <a href="#priority" data-obvious-target="priority" class="brand"><svg class="brand-mark" viewBox="0 0 26 24" width="16" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.45326 0.866703C8.52047 -0.321899 10.9714 -0.248765 12.9071 0.846198C14.8426 -0.247932 17.293 -0.320672 19.3597 0.867635C21.4258 2.0557 22.5874 4.2048 22.6041 6.42063C24.5256 7.54229 25.8159 9.62032 25.8159 11.9986L25.8153 12.0822C25.7855 14.4248 24.5037 16.4665 22.6058 17.5753C22.5905 19.7926 21.4287 21.9436 19.3612 23.1324L19.2882 23.1737C17.2365 24.3191 14.8204 24.2345 12.9074 23.1524C10.9714 24.2485 8.51944 24.3225 6.45149 23.1335L6.37922 23.091C4.35631 21.8936 3.22155 19.7661 3.20713 17.5739C1.28826 16.4516 0 14.375 0 11.9986C3.12297e-05 9.62168 1.2888 7.5445 3.20838 6.42239C3.22421 4.20555 4.38617 2.05525 6.45326 0.866703ZM9.6293 17.6527C8.69846 18.1667 7.62757 18.4599 6.48778 18.4599L6.40397 18.4593C5.97175 18.4538 5.54969 18.4061 5.14179 18.3204C5.36759 19.6193 6.14908 20.8127 7.38497 21.5233C8.62067 22.2338 10.0489 22.3111 11.2911 21.8567C10.9953 21.5283 10.7289 21.1647 10.4986 20.7674L10.4572 20.6948C9.91487 19.7313 9.64697 18.687 9.6293 17.6527ZM16.1832 17.6513C16.1655 18.7125 15.8846 19.7842 15.314 20.7685C15.084 21.1651 14.8181 21.5282 14.5229 21.8562C15.7648 22.3101 17.1925 22.2326 18.4278 21.5223C19.6631 20.812 20.4442 19.6194 20.6704 18.3212C20.2373 18.412 19.7883 18.4599 19.3281 18.4599L19.2442 18.4593C18.1345 18.4453 17.0919 18.1538 16.1832 17.6513ZM12.9058 14.2265C11.4142 15.6596 11.0323 17.9696 12.1154 19.8379C12.3364 20.2192 12.604 20.557 12.9068 20.8484C13.2093 20.5572 13.4766 20.2197 13.6974 19.8388C14.7807 17.9701 14.3983 15.6595 12.9058 14.2265ZM10.9718 13.1139C8.97883 12.542 6.77723 13.3674 5.69354 15.2367C5.47285 15.6174 5.31299 16.0165 5.21094 16.4227C5.61647 16.5385 6.04485 16.6008 6.48778 16.6008C8.65366 16.6008 10.4711 15.1166 10.9718 13.1139ZM20.1192 15.2358C19.0359 13.3673 16.8358 12.5416 14.8436 13.1121C15.3435 15.1157 17.1615 16.6008 19.3281 16.6008C19.77 16.6008 20.1975 16.5388 20.6022 16.4234C20.5002 16.0166 20.3402 15.617 20.1192 15.2358ZM22.2861 8.46304C22.1484 8.88324 21.9651 9.29566 21.7343 9.69375C21.1646 10.6765 20.3747 11.4537 19.4626 11.9995C20.3754 12.5453 21.1658 13.3229 21.7358 14.3062C21.966 14.7032 22.1489 15.1146 22.2866 15.5336C23.3024 14.6894 23.9491 13.4193 23.9491 11.9986C23.949 10.5776 23.3024 9.30723 22.2861 8.46304ZM3.52751 8.4648C2.51254 9.309 1.86668 10.5787 1.86665 11.9986C1.86665 13.4182 2.51231 14.6875 3.52689 15.5317C3.66444 15.1137 3.84711 14.7033 4.07676 14.3071L4.11919 14.2351C4.68614 13.2851 5.46083 12.5317 6.35197 11.9992C5.43921 11.4534 4.64859 10.6762 4.07853 9.69292L4.03704 9.62033C3.82612 9.24562 3.65683 8.8586 3.52751 8.4648ZM19.3281 7.39648C17.1605 7.39651 15.3418 8.88299 14.8428 10.8881C16.8348 11.4581 19.0345 10.6325 20.1176 8.7643C20.3392 8.38212 20.4994 7.98133 20.6014 7.57346C20.1969 7.45825 19.7697 7.39648 19.3281 7.39648ZM6.48778 7.39648C6.04518 7.39648 5.61703 7.45848 5.21177 7.57419C5.31379 7.98148 5.47385 8.38171 5.6951 8.76337C6.77862 10.6324 8.97971 11.4576 10.9724 10.8862C10.4728 8.88208 8.65468 7.3965 6.48778 7.39648ZM12.9068 3.15C12.6033 3.4418 12.3352 3.78022 12.1137 4.16219C11.0303 6.03106 11.4129 8.34197 12.9058 9.77494C14.3996 8.34204 14.7828 6.03049 13.6991 4.16116C13.4779 3.7796 13.2099 3.44158 12.9068 3.15ZM18.4262 2.47758C17.1917 1.76777 15.765 1.68989 14.5236 2.14287C14.8192 2.47113 15.0855 2.83455 15.3157 3.2316C15.8856 4.21476 16.1664 5.28514 16.1848 6.34514C17.1159 5.83053 18.1876 5.53748 19.3281 5.53747C19.7875 5.53747 20.2359 5.58516 20.6683 5.67562C20.4414 4.37866 19.6605 3.18731 18.4262 2.47758ZM11.2903 2.14225C10.0486 1.68884 8.62139 1.76663 7.38653 2.47665C6.15166 3.18669 5.3704 4.37872 5.14387 5.67634C5.57744 5.58539 6.02704 5.53747 6.48778 5.53747C7.62701 5.53748 8.69763 5.82997 9.62815 6.34358C9.64687 5.28441 9.92755 4.21492 10.4971 3.23253L10.5395 3.16056C10.7601 2.79091 11.0121 2.45094 11.2903 2.14225Z"/></svg><span class="brand-sep">/</span><span>Post Quantum</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#priority" data-obvious-target="priority" class="nav-item">01 Priorities</a>
+      <a href="#checklist" data-obvious-target="checklist" class="nav-item">02 Checklist</a>
+      <a href="#systems" data-obvious-target="systems" class="nav-item active">03 Systems</a>
+      <a href="#audit" data-obvious-target="audit" class="nav-item">04 Audit &amp; Agents</a>
+      <a href="#compromise" data-obvious-target="compromise" class="nav-item">05 Compromise Vectors</a>
+    </nav>
+    <div class="nav-controls">
+      <span>Readiness <strong class="js-pct" style="color:var(--fg)">25%</strong></span>
+      <button type="button" class="theme-toggle js-theme-toggle">Light / Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <span class="kicker">03 · Systems</span>
+      <h1>System configurations</h1>
+      <p class="lead">Configuration changes by system.</p>
+    </div>
+
+    <div class="split-layout">
+      <aside class="side-index" role="tablist" aria-label="System layers">
+        <button type="button" class="index-btn active js-sys-btn" data-sys="tls"><span>01 Edge &amp; ALB TLS</span><span class="text-urgent">P0</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="ssh"><span>02 OpenSSH</span><span class="text-urgent">P0</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="jwt"><span>03 JWTs &amp; Auth</span><span class="text-warn">P1</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="runtimes"><span>04 App Runtimes</span><span class="text-warn">P1</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="databases"><span>05 Databases &amp; KMS</span><span class="text-warn">P1</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="vpns"><span>06 WireGuard &amp; VPN</span><span>P2</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="signing"><span>07 Auto-Updaters</span><span>P3</span></button>
+        <button type="button" class="index-btn js-sys-btn" data-sys="pki"><span>08 X.509 PKI &amp; mTLS</span><span class="text-safe">P4</span></button>
+      </aside>
+
+      <div>
+        <!-- TLS -->
+        <div class="js-sys-view" data-sys-view="tls" data-obvious-id="view-tls">
+          <span class="kicker text-urgent">P0 · Network Ingress &amp; Origin Hop</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">Edge CDN &amp; Load Balancer TLS (`X25519MLKEM768`)</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            Hybrid key exchange combines classical <code>X25519</code> and NIST FIPS 203 <code>ML-KEM-768</code> inside the TLS 1.3 key schedule (codepoint <code>0x11ec</code>). Handshake size grows by ~1.2 KB and remains backward-compatible with older clients.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>nginx.conf (OpenSSL 3.5+) &amp; AWS ALB Terraform</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre"># NGINX / Ingress Controller
+ssl_protocols TLSv1.3;
+ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+
+# AWS Application Load Balancer (closes CDN-to-Origin gap)
+resource "aws_lb_listener" "https" {
+  port            = 443
+  protocol        = "HTTPS"
+  ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-PQ-2025-09"
+  certificate_arn = aws_acm_certificate.default.arn
+}</pre>
+          </div>
+          <div class="notes-cols">
+            <div>
+              <h4 class="note-heading text-urgent">CDN-to-origin traffic</h4>
+              <p class="note-copy">Enabling PQ-TLS at Cloudflare only protects the browser-to-CDN leg. Unless your AWS ALB or origin ingress also enables <code>X25519MLKEM768</code>, traffic between the CDN and your cloud VPC crosses public peering links over classical <code>X25519</code>.</p>
+            </div>
+            <div>
+              <h4 class="note-heading text-safe">Classical certificates in TLS 1.3</h4>
+              <p class="note-copy">In TLS 1.3, the certificate signs the live handshake transcript; it does not encrypt the session key. Pairing <code>X25519MLKEM768</code> with an existing ECDSA certificate protects recorded traffic.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SSH -->
+        <div class="js-sys-view" data-sys-view="ssh" hidden data-obvious-id="view-ssh">
+          <span class="kicker text-urgent">P0 · Administrative Access</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">OpenSSH Bastions, Servers &amp; Automation</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            OpenSSH 9.9+ defaults to NIST <code>mlkem768x25519-sha256</code> (and 9.0+ supports <code>sntrup761x25519-sha512@openssh.com</code>), but CIS/STIG hardening templates routinely overwrite <code>KexAlgorithms</code> with classical curves.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>/etc/ssh/sshd_config</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre"># Enforce hybrid post-quantum key exchange only
+KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com
+
+# 256-bit symmetric ciphers (already post-quantum safe)
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com</pre>
+          </div>
+          <div class="notes-cols">
+            <div>
+              <h4 class="note-heading text-warn">Go and Python SSH clients</h4>
+              <p class="note-copy">Before removing <code>curve25519-sha256</code>, verify CI workers using <code>golang.org/x/crypto/ssh</code> or Python Paramiko have been updated to releases supporting <code>mlkem768x25519-sha256</code>.</p>
+            </div>
+            <div>
+              <h4 class="note-heading">Verify active sshd config</h4>
+              <p class="note-copy">Run <code>sudo sshd -T | grep kexalgorithms</code> on every host to confirm no drop-in file under <code>/etc/ssh/sshd_config.d/</code> re-enables classical Diffie-Hellman.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- JWT -->
+        <div class="js-sys-view" data-sys-view="jwt" hidden data-obvious-id="view-jwt">
+          <span class="kicker text-warn">P1 · Application Authentication</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">JWTs, Sessions &amp; Webhooks (`RS256` → `HS256`)</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            An <code>ML-DSA-65</code> signature is 3,309 bytes raw (~4.4 KB Base64), breaking 4 KB cookie and 8 KB HTTP header limits. For tokens issued and verified inside your own backend boundary, switch to 256-bit <code>HS256</code> HMAC.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>Same-Boundary JWT Verification (TypeScript / Node)</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">const HMAC_SECRET = Buffer.from(process.env.JWT_HMAC_256_HEX!, 'hex'); // 32 bytes
+
+export function signSession(payload: object): string {
+  return jwt.sign(payload, HMAC_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: '15m'
+  });
+}
+
+export function verifySession(token: string) {
+  // Pin algorithms: ['HS256'] to block alg:none and RSA key-confusion attacks
+  return jwt.verify(token, HMAC_SECRET, { algorithms: ['HS256'] });
+}</pre>
+          </div>
+          <div class="notes-cols">
+            <div>
+              <h4 class="note-heading text-safe">Internal HMAC properties</h4>
+              <p class="note-copy">Symmetric 256-bit HMAC exposes no public key in JWKS to invert, adds only 32 bytes to the token, verifies in sub-microsecond time, and is immune to Shor's algorithm.</p>
+            </div>
+            <div>
+              <h4 class="note-heading">External OIDC (Okta / Google / Entra)</h4>
+              <p class="note-copy">Where third-party public keys are required, cap external ID token lifetimes to 15 minutes and exchange them immediately for an internal <code>HS256</code> session cookie.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Runtimes -->
+        <div class="js-sys-view" data-sys-view="runtimes" hidden data-obvious-id="view-runtimes">
+          <span class="kicker text-warn">P1 · Service Egress</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">Go, Rust, Node.js &amp; Python Outbound TLS</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            Ensure your application containers offer <code>X25519MLKEM768</code> when acting as TLS clients calling external APIs (LLM providers, Stripe, AWS S3/KMS) or internal microservices.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>Go 1.24+, Rustls 0.23+, and OpenSSL 3.5+</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">// Go 1.24+: X25519MLKEM768 is enabled by default unless CurvePreferences is overridden
+tlsCfg := &amp;tls.Config{
+    MinVersion: tls.VersionTLS13,
+    CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},
+}
+
+// Rust: Cargo.toml -&gt; rustls = { version = "0.23", features = ["aws-lc-rs", "prefer-post-quantum"] }
+
+# Node / Python / JVM containers (/etc/ssl/openssl.cnf on OpenSSL 3.5+)
+MinProtocol = TLSv1.3
+Groups = X25519MLKEM768:X25519:P-256</pre>
+          </div>
+        </div>
+
+        <!-- Databases -->
+        <div class="js-sys-view" data-sys-view="databases" hidden data-obvious-id="view-databases">
+          <span class="kicker text-warn">P1 · Data Stores &amp; Envelope Encryption</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">PostgreSQL, Redis, S3 &amp; Cloud KMS</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            AES-256 disk volumes and database snapshots require zero re-encryption. Focus on database wire TLS handshakes and eliminating client-side static RSA envelope key wrapping.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>postgresql.conf (PostgreSQL 17+ / OpenSSL 3.5+)</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">ssl = on
+ssl_min_protocol_version = 'TLSv1.3'
+ssl_groups = 'X25519MLKEM768:X25519:prime256v1'</pre>
+          </div>
+        </div>
+
+        <!-- VPNs -->
+        <div class="js-sys-view" data-sys-view="vpns" hidden data-obvious-id="view-vpns">
+          <span class="kicker">P2 · Private Networks</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">WireGuard Mesh Overlays &amp; IPsec</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            WireGuard's <code>Noise_IKpsk2</code> handshake includes a 256-bit <code>PresharedKey</code> slot specifically designed to add post-quantum resistance on top of Curve25519.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>WireGuard PQ Pre-Shared Key / Rosenpass</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">wg genpsk &gt; /etc/wireguard/pq.psk
+# In /etc/wireguard/wg0.conf under [Peer]:
+PresharedKey = /etc/wireguard/pq.psk</pre>
+          </div>
+        </div>
+
+        <!-- Signing -->
+        <div class="js-sys-view" data-sys-view="signing" hidden data-obvious-id="view-signing">
+          <span class="kicker">P3 · Software Supply Chain</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">Auto-Updaters &amp; Binary Signing (`Ed25519 + ML-DSA-65`)</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            Protect desktop apps (Tauri, Electron) and CLI self-updaters against real-time signature forgery by requiring both classical <code>Ed25519</code> and FIPS 204 <code>ML-DSA-65</code> signatures to pass.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>Composite Updater Verification (Rust)</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">pub fn verify_update_manifest(payload: &amp;[u8], sigs: &amp;Sigs) -&gt; Result&lt;(), Error&gt; {
+    ED25519_ROOT.verify_strict(payload, &amp;sigs.ed25519)?;
+    MLDSA65_ROOT.verify(payload, &amp;sigs.mldsa65)?;
+    Ok(())
+}</pre>
+          </div>
+        </div>
+
+        <!-- PKI -->
+        <div class="js-sys-view" data-sys-view="pki" hidden data-obvious-id="view-pki">
+          <span class="kicker text-safe">P4 · Certificates</span>
+          <h2 style="font-size:24px; margin:0 0 12px 0; letter-spacing:-0.02em">Internal mTLS and public certificates</h2>
+          <p style="color:var(--fg-secondary); margin:0">
+            Use <code>ML-DSA-65</code> certificates today for internal service-mesh mTLS where you control both trust stores. For public browsers, keep ECDSA leaf certificates paired with <code>X25519MLKEM768</code> key exchange and 7-day ACME renewal.
+          </p>
+          <div class="code-surface">
+            <div class="code-bar">
+              <span>Internal ML-DSA-65 Root CA (OpenSSL 3.5+)</span>
+              <button type="button" class="copy-action js-copy">Copy</button>
+            </div>
+            <pre class="code-pre">openssl req -x509 -new -newkey mldsa65 -keyout internal-ca.key -out internal-ca.crt \
+  -nodes -subj "/CN=Internal Post-Quantum mTLS CA" -days 365</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Post Quantum</span>
+    <a href="#audit" data-obvious-target="audit" class="quiet-link" style="margin:0">04 Audit &amp; Agent Prompts →</a>
+  </footer>
+</section>
+
+<!-- SCREEN 4: AUDIT & AGENT PROMPTS -->
+<section data-obvious-screen="audit" data-obvious-title="4. Audit & Agents" data-obvious-width="1280" data-obvious-height="920" data-obvious-id="screen-audit" class="screen">
+  <header class="top-nav">
+    <a href="#priority" data-obvious-target="priority" class="brand"><svg class="brand-mark" viewBox="0 0 26 24" width="16" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.45326 0.866703C8.52047 -0.321899 10.9714 -0.248765 12.9071 0.846198C14.8426 -0.247932 17.293 -0.320672 19.3597 0.867635C21.4258 2.0557 22.5874 4.2048 22.6041 6.42063C24.5256 7.54229 25.8159 9.62032 25.8159 11.9986L25.8153 12.0822C25.7855 14.4248 24.5037 16.4665 22.6058 17.5753C22.5905 19.7926 21.4287 21.9436 19.3612 23.1324L19.2882 23.1737C17.2365 24.3191 14.8204 24.2345 12.9074 23.1524C10.9714 24.2485 8.51944 24.3225 6.45149 23.1335L6.37922 23.091C4.35631 21.8936 3.22155 19.7661 3.20713 17.5739C1.28826 16.4516 0 14.375 0 11.9986C3.12297e-05 9.62168 1.2888 7.5445 3.20838 6.42239C3.22421 4.20555 4.38617 2.05525 6.45326 0.866703ZM9.6293 17.6527C8.69846 18.1667 7.62757 18.4599 6.48778 18.4599L6.40397 18.4593C5.97175 18.4538 5.54969 18.4061 5.14179 18.3204C5.36759 19.6193 6.14908 20.8127 7.38497 21.5233C8.62067 22.2338 10.0489 22.3111 11.2911 21.8567C10.9953 21.5283 10.7289 21.1647 10.4986 20.7674L10.4572 20.6948C9.91487 19.7313 9.64697 18.687 9.6293 17.6527ZM16.1832 17.6513C16.1655 18.7125 15.8846 19.7842 15.314 20.7685C15.084 21.1651 14.8181 21.5282 14.5229 21.8562C15.7648 22.3101 17.1925 22.2326 18.4278 21.5223C19.6631 20.812 20.4442 19.6194 20.6704 18.3212C20.2373 18.412 19.7883 18.4599 19.3281 18.4599L19.2442 18.4593C18.1345 18.4453 17.0919 18.1538 16.1832 17.6513ZM12.9058 14.2265C11.4142 15.6596 11.0323 17.9696 12.1154 19.8379C12.3364 20.2192 12.604 20.557 12.9068 20.8484C13.2093 20.5572 13.4766 20.2197 13.6974 19.8388C14.7807 17.9701 14.3983 15.6595 12.9058 14.2265ZM10.9718 13.1139C8.97883 12.542 6.77723 13.3674 5.69354 15.2367C5.47285 15.6174 5.31299 16.0165 5.21094 16.4227C5.61647 16.5385 6.04485 16.6008 6.48778 16.6008C8.65366 16.6008 10.4711 15.1166 10.9718 13.1139ZM20.1192 15.2358C19.0359 13.3673 16.8358 12.5416 14.8436 13.1121C15.3435 15.1157 17.1615 16.6008 19.3281 16.6008C19.77 16.6008 20.1975 16.5388 20.6022 16.4234C20.5002 16.0166 20.3402 15.617 20.1192 15.2358ZM22.2861 8.46304C22.1484 8.88324 21.9651 9.29566 21.7343 9.69375C21.1646 10.6765 20.3747 11.4537 19.4626 11.9995C20.3754 12.5453 21.1658 13.3229 21.7358 14.3062C21.966 14.7032 22.1489 15.1146 22.2866 15.5336C23.3024 14.6894 23.9491 13.4193 23.9491 11.9986C23.949 10.5776 23.3024 9.30723 22.2861 8.46304ZM3.52751 8.4648C2.51254 9.309 1.86668 10.5787 1.86665 11.9986C1.86665 13.4182 2.51231 14.6875 3.52689 15.5317C3.66444 15.1137 3.84711 14.7033 4.07676 14.3071L4.11919 14.2351C4.68614 13.2851 5.46083 12.5317 6.35197 11.9992C5.43921 11.4534 4.64859 10.6762 4.07853 9.69292L4.03704 9.62033C3.82612 9.24562 3.65683 8.8586 3.52751 8.4648ZM19.3281 7.39648C17.1605 7.39651 15.3418 8.88299 14.8428 10.8881C16.8348 11.4581 19.0345 10.6325 20.1176 8.7643C20.3392 8.38212 20.4994 7.98133 20.6014 7.57346C20.1969 7.45825 19.7697 7.39648 19.3281 7.39648ZM6.48778 7.39648C6.04518 7.39648 5.61703 7.45848 5.21177 7.57419C5.31379 7.98148 5.47385 8.38171 5.6951 8.76337C6.77862 10.6324 8.97971 11.4576 10.9724 10.8862C10.4728 8.88208 8.65468 7.3965 6.48778 7.39648ZM12.9068 3.15C12.6033 3.4418 12.3352 3.78022 12.1137 4.16219C11.0303 6.03106 11.4129 8.34197 12.9058 9.77494C14.3996 8.34204 14.7828 6.03049 13.6991 4.16116C13.4779 3.7796 13.2099 3.44158 12.9068 3.15ZM18.4262 2.47758C17.1917 1.76777 15.765 1.68989 14.5236 2.14287C14.8192 2.47113 15.0855 2.83455 15.3157 3.2316C15.8856 4.21476 16.1664 5.28514 16.1848 6.34514C17.1159 5.83053 18.1876 5.53748 19.3281 5.53747C19.7875 5.53747 20.2359 5.58516 20.6683 5.67562C20.4414 4.37866 19.6605 3.18731 18.4262 2.47758ZM11.2903 2.14225C10.0486 1.68884 8.62139 1.76663 7.38653 2.47665C6.15166 3.18669 5.3704 4.37872 5.14387 5.67634C5.57744 5.58539 6.02704 5.53747 6.48778 5.53747C7.62701 5.53748 8.69763 5.82997 9.62815 6.34358C9.64687 5.28441 9.92755 4.21492 10.4971 3.23253L10.5395 3.16056C10.7601 2.79091 11.0121 2.45094 11.2903 2.14225Z"/></svg><span class="brand-sep">/</span><span>Post Quantum</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#priority" data-obvious-target="priority" class="nav-item">01 Priorities</a>
+      <a href="#checklist" data-obvious-target="checklist" class="nav-item">02 Checklist</a>
+      <a href="#systems" data-obvious-target="systems" class="nav-item">03 Systems</a>
+      <a href="#audit" data-obvious-target="audit" class="nav-item active">04 Audit &amp; Agents</a>
+      <a href="#compromise" data-obvious-target="compromise" class="nav-item">05 Compromise Vectors</a>
+    </nav>
+    <div class="nav-controls">
+      <span>Readiness <strong class="js-pct" style="color:var(--fg)">25%</strong></span>
+      <button type="button" class="theme-toggle js-theme-toggle">Light / Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <span class="kicker">04 · Audit &amp; Agents</span>
+      <h1>Check your systems</h1>
+      <p class="lead">CLI probes for live TLS and SSH endpoints, followed by repository audit prompts for coding agents.</p>
+    </div>
+
+    <div class="toolbar">
+      <h2 class="toolbar-title">1. Live Endpoint Probes</h2>
+      <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-tertiary)">Inspect actual negotiated handshakes</span>
+    </div>
+
+    <div class="notes-cols" style="margin-bottom:72px">
+      <div>
+        <div class="code-surface" style="margin:16px 0">
+          <div class="code-bar">
+            <span>1. Probe Public HTTPS &amp; Origin ALB</span>
+            <button type="button" class="copy-action js-copy">Copy</button>
+          </div>
+          <pre class="code-pre">openssl s_client -connect api.yourdomain.com:443 -tls1_3 \
+  -groups X25519MLKEM768:X25519 &lt;/dev/null 2&gt;/dev/null \
+  | grep -E "Negotiated TLS1.3 group|Server Temp Key"
+
+# Pass: Negotiated TLS1.3 group: X25519MLKEM768
+# Fail: Server Temp Key: X25519, 253 bits</pre>
+        </div>
+      </div>
+      <div>
+        <div class="code-surface" style="margin:16px 0">
+          <div class="code-bar">
+            <span>2. Probe Production SSH Bastions</span>
+            <button type="button" class="copy-action js-copy">Copy</button>
+          </div>
+          <pre class="code-pre">ssh -vvv -o BatchMode=yes -o ConnectTimeout=5 \
+  bastion.yourdomain.com 2&gt;&amp;1 | grep "kex: algorithm:"
+
+# Pass: kex: algorithm: mlkem768x25519-sha256
+# Fail: kex: algorithm: curve25519-sha256</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <h2 class="toolbar-title">2. Coding-Agent Prompts</h2>
+      <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--fg-tertiary)">Copy and run against your repos</span>
+    </div>
+
+    <div style="margin-top:32px">
+      <h3 class="p-title">01 · Repository cryptographic inventory</h3>
+      <p class="p-desc">Locates every TLS config, SSH client, JWT verifier, and key-wrapping call across your application monorepo.</p>
+      <div class="code-surface">
+        <div class="code-bar">
+          <span>Paste into coding agent in application repo</span>
+          <button type="button" class="copy-action js-copy">Copy Prompt</button>
+        </div>
+        <pre class="code-pre">Build a Cryptographic Bill of Materials (CBOM) for this repository to assess our Post-Quantum Cryptography readiness. Inspect actual source files, lockfiles, and Dockerfiles:
+
+1. TLS &amp; Runtimes: Check our Go version (go.mod), Rust TLS crates (Cargo.lock), and container base images (OpenSSL version). Flag any TLS config that hardcodes classical curves (`CurvePreferences`, `ecdhCurve`, `ssl_ecdh_curve`) and blocks `X25519MLKEM768`.
+2. JWTs &amp; Sessions: Find every JWT sign/verify call (`jsonwebtoken`, `jose`, `golang-jwt`, `PyJWT`) and custom signature check. Record the algorithm (`RS256`, `ES256`, `EdDSA`, `HS256`) and whether the issuer and verifier share the same trust boundary.
+3. SSH Clients: Find programmatic SSH usage (`x/crypto/ssh`, `paramiko`, `ssh2`, `russh`) and check supported `KexAlgorithms`.
+4. Key Wrapping &amp; At-Rest: Find all KMS calls and envelope encryption; flag any static `RSA-OAEP` or `RSAES_PKCS1_V1_5` wrapping.
+
+Output a markdown table: [File:Line] | [Component] | [Current Primitive] | [Exposure: HNDL vs Live Forgery vs Safe] | [Exact Fix].</pre>
+      </div>
+    </div>
+
+    <div style="margin-top:48px">
+      <h3 class="p-title">02 · Terraform, ingress, and SSH config audit</h3>
+      <p class="p-desc">Audits cloud load balancers, CDN origin hops, ingress controllers, and bastion configs for classical key-exchange gaps.</p>
+      <div class="code-surface">
+        <div class="code-bar">
+          <span>Paste into coding agent in infrastructure / IaC repo</span>
+          <button type="button" class="copy-action js-copy">Copy Prompt</button>
+        </div>
+        <pre class="code-pre">Audit all Terraform (`.tf`), Helm charts, Kubernetes manifests, and server provisioning scripts in this repo for Post-Quantum Key Exchange:
+
+1. Cloud Load Balancers: Find every `aws_lb_listener`, `aws_alb_listener`, or GCP/Azure SSL policy. Flag any listener not using a PQ TLS 1.3 policy (`ELBSecurityPolicy-TLS13-1-2-PQ-2025-09`).
+2. Ingress &amp; CDN Origin: Inspect NGINX/Envoy/Istio configs and Cloudflare origin settings for missing `X25519MLKEM768` key exchange.
+3. OpenSSH: Inspect all `sshd_config` templates and cloud-init scripts; ensure `KexAlgorithms` prioritizes `mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com`.
+4. Produce a P0-P3 patch plan with exact file diffs.</pre>
+      </div>
+    </div>
+
+    <div style="margin-top:48px">
+      <h3 class="p-title">03 · Internal JWTs and updater signatures</h3>
+      <p class="p-desc">Migrates internal tokens away from asymmetric public keys and designs composite `Ed25519 + ML-DSA-65` release verification.</p>
+      <div class="code-surface">
+        <div class="code-bar">
+          <span>Paste into coding agent for auth &amp; release pipelines</span>
+          <button type="button" class="copy-action js-copy">Copy Prompt</button>
+        </div>
+        <pre class="code-pre">Audit all token authentication and binary update verification flows in this codebase:
+
+1. Same-Boundary JWTs: Find every JWT or signed cookie where our backend is both issuer and verifier. Draft a zero-downtime migration from `RS256`/`ES256`/`EdDSA` to 256-bit `HS256` HMAC with strict `algorithms: ['HS256']` verification.
+2. Auto-Updaters: Inspect our desktop/CLI self-updater verification logic and design a dual-signature check requiring BOTH classical `Ed25519` and NIST FIPS 204 `ML-DSA-65` signatures to pass before executing an update.</pre>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Post Quantum</span>
+    <a href="#compromise" data-obvious-target="compromise" class="quiet-link" style="margin:0">05 Compromise Vectors →</a>
+  </footer>
+</section>
+
+<!-- SCREEN 5: COMPROMISE SCENARIOS -->
+<section data-obvious-screen="compromise" data-obvious-title="5. Compromise Vectors" data-obvious-width="1280" data-obvious-height="920" data-obvious-id="screen-compromise" class="screen">
+  <header class="top-nav">
+    <a href="#priority" data-obvious-target="priority" class="brand"><svg class="brand-mark" viewBox="0 0 26 24" width="16" height="15" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.45326 0.866703C8.52047 -0.321899 10.9714 -0.248765 12.9071 0.846198C14.8426 -0.247932 17.293 -0.320672 19.3597 0.867635C21.4258 2.0557 22.5874 4.2048 22.6041 6.42063C24.5256 7.54229 25.8159 9.62032 25.8159 11.9986L25.8153 12.0822C25.7855 14.4248 24.5037 16.4665 22.6058 17.5753C22.5905 19.7926 21.4287 21.9436 19.3612 23.1324L19.2882 23.1737C17.2365 24.3191 14.8204 24.2345 12.9074 23.1524C10.9714 24.2485 8.51944 24.3225 6.45149 23.1335L6.37922 23.091C4.35631 21.8936 3.22155 19.7661 3.20713 17.5739C1.28826 16.4516 0 14.375 0 11.9986C3.12297e-05 9.62168 1.2888 7.5445 3.20838 6.42239C3.22421 4.20555 4.38617 2.05525 6.45326 0.866703ZM9.6293 17.6527C8.69846 18.1667 7.62757 18.4599 6.48778 18.4599L6.40397 18.4593C5.97175 18.4538 5.54969 18.4061 5.14179 18.3204C5.36759 19.6193 6.14908 20.8127 7.38497 21.5233C8.62067 22.2338 10.0489 22.3111 11.2911 21.8567C10.9953 21.5283 10.7289 21.1647 10.4986 20.7674L10.4572 20.6948C9.91487 19.7313 9.64697 18.687 9.6293 17.6527ZM16.1832 17.6513C16.1655 18.7125 15.8846 19.7842 15.314 20.7685C15.084 21.1651 14.8181 21.5282 14.5229 21.8562C15.7648 22.3101 17.1925 22.2326 18.4278 21.5223C19.6631 20.812 20.4442 19.6194 20.6704 18.3212C20.2373 18.412 19.7883 18.4599 19.3281 18.4599L19.2442 18.4593C18.1345 18.4453 17.0919 18.1538 16.1832 17.6513ZM12.9058 14.2265C11.4142 15.6596 11.0323 17.9696 12.1154 19.8379C12.3364 20.2192 12.604 20.557 12.9068 20.8484C13.2093 20.5572 13.4766 20.2197 13.6974 19.8388C14.7807 17.9701 14.3983 15.6595 12.9058 14.2265ZM10.9718 13.1139C8.97883 12.542 6.77723 13.3674 5.69354 15.2367C5.47285 15.6174 5.31299 16.0165 5.21094 16.4227C5.61647 16.5385 6.04485 16.6008 6.48778 16.6008C8.65366 16.6008 10.4711 15.1166 10.9718 13.1139ZM20.1192 15.2358C19.0359 13.3673 16.8358 12.5416 14.8436 13.1121C15.3435 15.1157 17.1615 16.6008 19.3281 16.6008C19.77 16.6008 20.1975 16.5388 20.6022 16.4234C20.5002 16.0166 20.3402 15.617 20.1192 15.2358ZM22.2861 8.46304C22.1484 8.88324 21.9651 9.29566 21.7343 9.69375C21.1646 10.6765 20.3747 11.4537 19.4626 11.9995C20.3754 12.5453 21.1658 13.3229 21.7358 14.3062C21.966 14.7032 22.1489 15.1146 22.2866 15.5336C23.3024 14.6894 23.9491 13.4193 23.9491 11.9986C23.949 10.5776 23.3024 9.30723 22.2861 8.46304ZM3.52751 8.4648C2.51254 9.309 1.86668 10.5787 1.86665 11.9986C1.86665 13.4182 2.51231 14.6875 3.52689 15.5317C3.66444 15.1137 3.84711 14.7033 4.07676 14.3071L4.11919 14.2351C4.68614 13.2851 5.46083 12.5317 6.35197 11.9992C5.43921 11.4534 4.64859 10.6762 4.07853 9.69292L4.03704 9.62033C3.82612 9.24562 3.65683 8.8586 3.52751 8.4648ZM19.3281 7.39648C17.1605 7.39651 15.3418 8.88299 14.8428 10.8881C16.8348 11.4581 19.0345 10.6325 20.1176 8.7643C20.3392 8.38212 20.4994 7.98133 20.6014 7.57346C20.1969 7.45825 19.7697 7.39648 19.3281 7.39648ZM6.48778 7.39648C6.04518 7.39648 5.61703 7.45848 5.21177 7.57419C5.31379 7.98148 5.47385 8.38171 5.6951 8.76337C6.77862 10.6324 8.97971 11.4576 10.9724 10.8862C10.4728 8.88208 8.65468 7.3965 6.48778 7.39648ZM12.9068 3.15C12.6033 3.4418 12.3352 3.78022 12.1137 4.16219C11.0303 6.03106 11.4129 8.34197 12.9058 9.77494C14.3996 8.34204 14.7828 6.03049 13.6991 4.16116C13.4779 3.7796 13.2099 3.44158 12.9068 3.15ZM18.4262 2.47758C17.1917 1.76777 15.765 1.68989 14.5236 2.14287C14.8192 2.47113 15.0855 2.83455 15.3157 3.2316C15.8856 4.21476 16.1664 5.28514 16.1848 6.34514C17.1159 5.83053 18.1876 5.53748 19.3281 5.53747C19.7875 5.53747 20.2359 5.58516 20.6683 5.67562C20.4414 4.37866 19.6605 3.18731 18.4262 2.47758ZM11.2903 2.14225C10.0486 1.68884 8.62139 1.76663 7.38653 2.47665C6.15166 3.18669 5.3704 4.37872 5.14387 5.67634C5.57744 5.58539 6.02704 5.53747 6.48778 5.53747C7.62701 5.53748 8.69763 5.82997 9.62815 6.34358C9.64687 5.28441 9.92755 4.21492 10.4971 3.23253L10.5395 3.16056C10.7601 2.79091 11.0121 2.45094 11.2903 2.14225Z"/></svg><span class="brand-sep">/</span><span>Post Quantum</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#priority" data-obvious-target="priority" class="nav-item">01 Priorities</a>
+      <a href="#checklist" data-obvious-target="checklist" class="nav-item">02 Checklist</a>
+      <a href="#systems" data-obvious-target="systems" class="nav-item">03 Systems</a>
+      <a href="#audit" data-obvious-target="audit" class="nav-item">04 Audit &amp; Agents</a>
+      <a href="#compromise" data-obvious-target="compromise" class="nav-item active">05 Compromise Vectors</a>
+    </nav>
+    <div class="nav-controls">
+      <span>Readiness <strong class="js-pct" style="color:var(--fg)">25%</strong></span>
+      <button type="button" class="theme-toggle js-theme-toggle">Light / Dark</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="hero">
+      <span class="kicker">05 · Failure Modes</span>
+      <h1>What breaks when a primitive fails</h1>
+      <p class="lead">Select a primitive family to see what an attacker can do if it breaks, what stays unaffected, and which change mitigates it.</p>
+    </div>
+
+    <div class="vector-tabs" role="tablist">
+      <button type="button" class="vector-tab active js-vec-btn" data-vec="ecdh">
+        <span class="p-tag text-urgent"><span class="dot dot-urgent"></span>Retroactive</span>
+        <div class="vector-tab-title">01 ECDH / DH Falls</div>
+        <div class="vector-tab-sub">X25519 · P-256 · DH</div>
+      </button>
+      <button type="button" class="vector-tab js-vec-btn" data-vec="signatures">
+        <span class="p-tag text-warn"><span class="dot dot-warn"></span>Real-Time Forgery</span>
+        <div class="vector-tab-title">02 Signatures Fall</div>
+        <div class="vector-tab-sub">RSA · ECDSA · Ed25519</div>
+      </button>
+      <button type="button" class="vector-tab js-vec-btn" data-vec="rsa">
+        <span class="p-tag text-urgent"><span class="dot dot-urgent"></span>No Forward Secrecy</span>
+        <div class="vector-tab-title">03 Static RSA Falls</div>
+        <div class="vector-tab-sub">RSA-OAEP · TLS 1.2 RSA</div>
+      </button>
+      <button type="button" class="vector-tab js-vec-btn" data-vec="symmetric">
+        <span class="p-tag text-safe"><span class="dot dot-safe"></span>Unbroken</span>
+        <div class="vector-tab-title">04 Symmetric &amp; Hash</div>
+        <div class="vector-tab-sub">AES-256 · SHA-256 · HMAC</div>
+      </button>
+    </div>
+
+    <!-- Scenario 1: ECDH -->
+    <div class="js-vec-view" data-vec-view="ecdh" data-obvious-id="vec-ecdh">
+      <span class="kicker text-urgent">Scenario 01 · Elliptic-Curve &amp; Finite-Field Diffie-Hellman Breaks</span>
+      <h2 style="font-size:26px; margin:0 0 14px 0; letter-spacing:-0.02em">Recorded sessions are decrypted offline</h2>
+      <p style="color:var(--fg-secondary); max-width:70ch; margin:0">
+        An attacker with saved packet captures (<code>.pcap</code>) recovers the ephemeral private key from the recorded handshake, derives the session key, and decrypts the archived payload offline.
+      </p>
+
+      <div class="steps-three">
+        <div>
+          <span class="kicker">Step 1</span>
+          <h4 class="note-heading">Traffic capture</h4>
+          <p class="note-copy">During a classical <code>X25519</code> TLS 1.3 or SSH handshake, ephemeral public keys <code>g^a</code> and <code>g^b</code> cross the wire in plaintext before encrypting the session with AES-256.</p>
+        </div>
+        <div>
+          <span class="kicker">Step 2</span>
+          <h4 class="note-heading">Key recovery</h4>
+          <p class="note-copy">The adversary computes the private scalar <code>a</code> from the archived plaintext <code>g^a</code>, reconstructs the shared secret <code>g^(ab)</code>, and derives the exact AES-256 session key offline.</p>
+        </div>
+        <div>
+          <span class="kicker">Step 3</span>
+          <h4 class="note-heading">Exposed data</h4>
+          <p class="note-copy">Decrypting old SSH and HTTPS sessions exposes every unrotated credential sent inside them: production DB passwords, <code>.env</code> files, API keys, and customer PII.</p>
+        </div>
+      </div>
+
+      <div class="notes-cols">
+        <div>
+          <h4 class="note-heading text-safe">Mitigation: hybrid key exchange</h4>
+          <p class="note-copy">TLS 1.3 derives the session key from <code>HKDF(SharedSecret_X25519 || SharedSecret_MLKEM768)</code>. Even if <code>X25519</code> is completely broken later, the attacker cannot recover the <code>ML-KEM-768</code> secret from the recorded ciphertext.</p>
+        </div>
+        <div>
+          <h4 class="note-heading">Action</h4>
+          <p class="note-copy">Enable <code>X25519MLKEM768</code> on all ingress/origin TLS and <code>mlkem768x25519-sha256</code> on OpenSSH, then rotate any long-lived secrets that previously traversed classical channels.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario 2: Signatures -->
+    <div class="js-vec-view" data-vec-view="signatures" hidden data-obvious-id="vec-signatures">
+      <span class="kicker text-warn">Scenario 02 · RSA, ECDSA &amp; Ed25519 Signatures Break</span>
+      <h2 style="font-size:26px; margin:0 0 14px 0; letter-spacing:-0.02em">Private signing keys are derived from public keys</h2>
+      <p style="color:var(--fg-secondary); max-width:70ch; margin:0">
+        A signature break does not decrypt recorded traffic that used post-quantum key exchange. It lets an attacker compute a private signing key from a published public key and forge signatures on live requests.
+      </p>
+
+      <div class="steps-three">
+        <div>
+          <span class="kicker text-urgent">Vector A · No MITM Needed</span>
+          <h4 class="note-heading">JWT forgery from JWKS</h4>
+          <p class="note-copy">The attacker downloads your public key from <code>/.well-known/jwks.json</code>, computes the private key offline, and mints valid <code>RS256</code>/<code>ES256</code> admin session tokens directly against your API.</p>
+        </div>
+        <div>
+          <span class="kicker text-urgent">Vector B · Supply Chain</span>
+          <h4 class="note-heading">Signed update forgery</h4>
+          <p class="note-copy">The attacker extracts the hardcoded <code>Ed25519</code> public key from your desktop/CLI binary, derives the private signing key, and signs a malicious update manifest served via DNS/CDN hijack.</p>
+        </div>
+        <div>
+          <span class="kicker text-warn">Vector C · Active Network MITM</span>
+          <h4 class="note-heading">Live TLS / SSH interception</h4>
+          <p class="note-copy">The attacker derives your TLS leaf certificate's private key from the public certificate and actively intercepts live connections to impersonate your origin server.</p>
+        </div>
+      </div>
+
+      <div class="notes-cols">
+        <div>
+          <h4 class="note-heading text-safe">Recorded PQ-TLS traffic stays encrypted</h4>
+          <p class="note-copy">Even if an attacker recovers your classical ECDSA certificate private key tomorrow, they still cannot decrypt yesterday's recorded <code>X25519MLKEM768</code> TLS session—the certificate key only signed the transcript; it never encrypted the traffic.</p>
+        </div>
+        <div>
+          <h4 class="note-heading">Action</h4>
+          <p class="note-copy">Switch internal JWTs from <code>RS256</code>/<code>ES256</code> to 256-bit <code>HS256</code> HMAC (no public key exists to invert) and add dual <code>Ed25519 + ML-DSA-65</code> signatures to software updaters.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario 3: Static RSA -->
+    <div class="js-vec-view" data-vec-view="rsa" hidden data-obvious-id="vec-rsa">
+      <span class="kicker text-urgent">Scenario 03 · Static RSA Key Transport &amp; Envelope Wrapping Breaks</span>
+      <h2 style="font-size:26px; margin:0 0 14px 0; letter-spacing:-0.02em">One static private key decrypts every wrapped key</h2>
+      <p style="color:var(--fg-secondary); max-width:70ch; margin:0">
+        Encrypting symmetric keys directly under a long-lived <code>RSA-2048</code> public key (legacy TLS 1.2 <code>TLS_RSA_*</code> cipher suites or client-side <code>RSA-OAEP</code> database field wrapping) collapses all historical sessions and stored ciphertexts the moment that single RSA public key is inverted.
+      </p>
+
+      <div class="steps-three">
+        <div>
+          <span class="kicker">Failure 01</span>
+          <h4 class="note-heading">Legacy TLS 1.2 RSA Suites</h4>
+          <p class="note-copy">Each session encrypts its pre-master secret under the server's static RSA key. Recovering that key decrypts every recorded session.</p>
+        </div>
+        <div>
+          <span class="kicker">Failure 02</span>
+          <h4 class="note-heading">Client-Side RSA-OAEP Wrapping</h4>
+          <p class="note-copy">Database rows storing AES-256 Data Encryption Keys wrapped under a public RSA key can be decrypted offline from any leaked backup.</p>
+        </div>
+        <div>
+          <span class="kicker text-safe">Fix</span>
+          <h4 class="note-heading">Symmetric KMS &amp; TLS 1.3</h4>
+          <p class="note-copy">Disable all non-ECDHE TLS 1.2 suites and wrap Data Encryption Keys using symmetric AES-256-GCM inside AWS/GCP KMS or hybrid <code>ML-KEM-768</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scenario 4: Symmetric -->
+    <div class="js-vec-view" data-vec-view="symmetric" hidden data-obvious-id="vec-symmetric">
+      <span class="kicker text-safe">Scenario 04 · AES-256, ChaCha20, SHA-256 &amp; HMAC</span>
+      <h2 style="font-size:26px; margin:0 0 14px 0; letter-spacing:-0.02em">256-bit symmetric ciphers and hashes remain intact</h2>
+      <p style="color:var(--fg-secondary); max-width:70ch; margin:0">
+        Shor's algorithm and lattice/number-theory attacks rely on hidden periodic group structure. Symmetric ciphers (<code>AES-256-GCM</code>) and cryptographic hashes (<code>SHA-256</code>, <code>HMAC-SHA256</code>) have no algebraic group structure to invert.
+      </p>
+
+      <div class="steps-three">
+        <div>
+          <span class="kicker text-safe">Grover's Bound</span>
+          <h4 class="note-heading">2^256 → 2^128 Serial Steps</h4>
+          <p class="note-copy">Unstructured quantum search achieves at most a quadratic speedup and requires <code>2^128</code> strictly sequential quantum evaluations—physically infeasible on any timescale.</p>
+        </div>
+        <div>
+          <span class="kicker text-safe">Hashes &amp; HMAC</span>
+          <h4 class="note-heading">SHA-256 and HMAC</h4>
+          <p class="note-copy">Quantum collision search is bottlenecked by massive quantum memory (QRAM) and serial depth. NIST confirms SHA-256 and 256-bit HMAC need no post-quantum replacement.</p>
+        </div>
+        <div>
+          <span class="kicker text-safe">Engineering Call</span>
+          <h4 class="note-heading">No storage re-encryption needed</h4>
+          <p class="note-copy">AES-256 databases, S3 buckets, and disk volumes do not need re-encryption. Focus migration work on asymmetric key exchange and signatures.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Post Quantum</span>
+    <a href="#priority" data-obvious-target="priority" class="quiet-link" style="margin:0">← Back to 01 Priorities</a>
+  </footer>
+</section>
+
+<script>
+(function() {
+  var rootHtml = document.documentElement;
+
+  function setTheme(mode) {
+    var next = (mode === 'dark') ? 'dark' : 'light';
+    rootHtml.setAttribute('data-theme', next);
+    document.querySelectorAll('.js-theme-toggle').forEach(function(btn) {
+      btn.textContent = (next === 'dark') ? 'Theme: Dark' : 'Theme: Light';
+    });
+  }
+
+  document.querySelectorAll('.js-theme-toggle').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var cur = rootHtml.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      setTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+  });
+
+  function filterRole(role) {
+    document.querySelectorAll('.js-priority-row').forEach(function(row) {
+      var r = row.getAttribute('data-role');
+      row.hidden = !(role === 'All' || r === role);
+    });
+    document.querySelectorAll('.js-role-filter').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-role') === role);
+    });
+  }
+
+  document.querySelectorAll('.js-role-filter').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      filterRole(btn.getAttribute('data-role') || 'All');
+    });
+  });
+
+  function updateScores() {
+    var boxes = document.querySelectorAll('.js-check');
+    var total = boxes.length || 1;
+    var done = 0;
+    var gTotal = { hndl: 0, auth: 0, base: 0 };
+    var gDone = { hndl: 0, auth: 0, base: 0 };
+
+    boxes.forEach(function(b) {
+      var g = b.getAttribute('data-group') || 'base';
+      gTotal[g] = (gTotal[g] || 0) + 1;
+      var row = b.closest('.check-row');
+      if (b.checked) {
+        done++;
+        gDone[g] = (gDone[g] || 0) + 1;
+        if (row) row.classList.add('done');
+      } else {
+        if (row) row.classList.remove('done');
+      }
+    });
+
+    var pct = Math.round((done / total) * 100) + '%';
+    document.querySelectorAll('.js-pct').forEach(function(el) { el.textContent = pct; });
+    var cnt = document.getElementById('js-done-count');
+    if (cnt) cnt.textContent = String(done);
+    var hEl = document.getElementById('js-hndl-score');
+    if (hEl) hEl.textContent = Math.round((gDone.hndl / (gTotal.hndl || 1)) * 100) + '%';
+    var aEl = document.getElementById('js-auth-score');
+    if (aEl) aEl.textContent = Math.round((gDone.auth / (gTotal.auth || 1)) * 100) + '%';
+  }
+
+  document.querySelectorAll('.js-check').forEach(function(b) {
+    b.addEventListener('change', updateScores);
+  });
+
+  var btnP0 = document.getElementById('js-mark-p0');
+  if (btnP0) {
+    btnP0.addEventListener('click', function() {
+      document.querySelectorAll('.js-check').forEach(function(b, i) {
+        b.checked = (i < 6 || i === 9);
+      });
+      updateScores();
+    });
+  }
+
+  var btnReset = document.getElementById('js-reset-all');
+  if (btnReset) {
+    btnReset.addEventListener('click', function() {
+      document.querySelectorAll('.js-check').forEach(function(b) { b.checked = false; });
+      updateScores();
+    });
+  }
+
+  function showSystem(sys) {
+    document.querySelectorAll('.js-sys-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-sys') === sys);
+    });
+    document.querySelectorAll('.js-sys-view').forEach(function(v) {
+      v.hidden = v.getAttribute('data-sys-view') !== sys;
+    });
+  }
+
+  document.querySelectorAll('.js-sys-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      showSystem(b.getAttribute('data-sys') || 'tls');
+    });
+  });
+
+  document.querySelectorAll('.js-open-sys').forEach(function(a) {
+    a.addEventListener('click', function() {
+      var s = a.getAttribute('data-sys');
+      if (s) showSystem(s);
+    });
+  });
+
+  function showVector(vec) {
+    document.querySelectorAll('.js-vec-btn').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-vec') === vec);
+    });
+    document.querySelectorAll('.js-vec-view').forEach(function(v) {
+      v.hidden = v.getAttribute('data-vec-view') !== vec;
+    });
+  }
+
+  document.querySelectorAll('.js-vec-btn').forEach(function(b) {
+    b.addEventListener('click', function() {
+      showVector(b.getAttribute('data-vec') || 'ecdh');
+    });
+  });
+
+  document.querySelectorAll('.js-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var box = btn.closest('.code-surface');
+      var pre = box ? box.querySelector('.code-pre') : null;
+      var txt = pre ? pre.textContent : '';
+      var prev = btn.textContent;
+      if (navigator.clipboard && txt) {
+        navigator.clipboard.writeText(txt).catch(function() {});
+      }
+      btn.textContent = 'Copied';
+      setTimeout(function() { btn.textContent = prev; }, 1400);
+    });
+  });
+
+  document.addEventListener('obvious-controls', function(e) {
+    var v = (e && e.detail && e.detail.values) ? e.detail.values : {};
+    if (v.theme) setTheme(String(v.theme));
+    if (v['role-filter']) filterRole(String(v['role-filter']));
+    if (v['system-tab']) showSystem(String(v['system-tab']));
+    if (v['compromise-scenario']) showVector(String(v['compromise-scenario']));
+  });
+
+  document.addEventListener('obvious-state', function(e) {
+    if (!e || !e.detail) return;
+    if (e.detail.key === 'theme') setTheme(String(e.detail.value));
+    if (e.detail.key === 'role-filter') filterRole(String(e.detail.value));
+    if (e.detail.key === 'system-tab') showSystem(String(e.detail.value));
+    if (e.detail.key === 'compromise-scenario') showVector(String(e.detail.value));
+  });
+
+  setTheme('light');
+  updateScores();
+  document.dispatchEvent(new Event('obvious-controls-ready'));
+})();
+</script>
+</body>
+</html>
