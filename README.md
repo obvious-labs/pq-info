@@ -13,7 +13,7 @@ Five chapters and a utility page:
 | `/audit/` | CLI endpoint probes and coding-agent audit prompts |
 | `/compromise/` | How five real compromise scenarios play out |
 | `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
-| `/badges/` | Utility: self-attested "post-quantum ready" badges with embed code |
+| `/badges/` | Utility: "post-quantum ready" badges with embed code |
 
 ## Structure
 

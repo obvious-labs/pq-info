@@ -6,13 +6,13 @@ export interface Badge {
   height: number;
 }
 
-export const BADGE_ALT = 'Post-quantum ready (self-attested)';
+export const BADGE_ALT = 'Post-quantum ready';
 
 /** SVGs live in public/badges/ as `<id>.svg` and `<id>-dark.svg` (see scripts/make-badges.py). */
 export const badges: Badge[] = [
-  { id: 'pq-ready-strip', name: 'Strip', use: 'Footers, status bars and READMEs.', width: 272, height: 28 },
-  { id: 'pq-ready-seal', name: 'Seal', use: 'Security and trust pages, next to other seals.', width: 96, height: 96 },
-  { id: 'pq-ready-card', name: 'Card', use: 'Docs and about pages, where there is room for the full statement.', width: 232, height: 64 },
+  { id: 'pq-ready-strip', name: 'Strip', use: 'Footers, status bars and READMEs.', width: 264, height: 32 },
+  { id: 'pq-ready-seal', name: 'Seal', use: 'Security and trust pages, next to other seals.', width: 128, height: 128 },
+  { id: 'pq-ready-card', name: 'Card', use: 'Docs and about pages, where there is room for the full statement.', width: 276, height: 80 },
 ];
 
 export const badgeSrc = (b: Badge, dark = false) => `/badges/${b.id}${dark ? '-dark' : ''}.svg`;

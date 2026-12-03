@@ -59,5 +59,5 @@ export interface Utility {
 /** Standalone tools, listed in their own sidebar section. */
 export const utilities: Utility[] = [
   { id: 'ssl-check', title: 'SSL Check', sub: 'Test a live hostname', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
-  { id: 'badges', title: 'Badges', sub: 'Self-attested marks', href: '/badges/', source: 'src/pages/badges.astro' },
+  { id: 'badges', title: 'Badges', sub: 'PQ-ready marks to embed', href: '/badges/', source: 'src/pages/badges.astro' },
 ];
