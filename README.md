@@ -1,7 +1,53 @@
-# pq.info
+# pq.info — Post Quantum
 
-Post Quantum — a practical, interactive field guide for engineering teams migrating to post-quantum cryptography.
+A practical field guide for migrating engineering teams to post-quantum
+cryptography. Live at https://pq.info.
 
-Five sections: migration priorities, a company readiness checklist, system-by-system configuration blueprints (TLS, SSH, tokens/JWT, runtimes, databases, VPNs, updaters, PKI), CLI diagnostics and coding-agent audit prompts, and compromise-scenario walkthroughs.
+Five pages:
 
-Static single-page site. Published to Cloudflare Pages (pq.info). Changes deploy from `main`.
+| Path | Contents |
+|------|----------|
+| `/` | The seven changes to make first, ranked P0–P4 |
+| `/checklist/` | Twelve-item migration checklist with readiness scoring |
+| `/systems/` | Copy-ready configurations by system (TLS, SSH, JWTs, runtimes, databases, VPNs, updaters, PKI) |
+| `/audit/` | CLI endpoint probes and coding-agent audit prompts |
+| `/compromise/` | How five real compromise scenarios play out |
+
+## Structure
+
+```
+deploy/
+├── index.html          # Priorities (home)
+├── checklist/index.html
+├── systems/index.html
+├── audit/index.html
+├── compromise/index.html
+├── styles.css          # shared stylesheet
+├── site.js             # shared scripts (theme, filters, checklist, tabs, copy)
+├── og.png              # social preview image (1200×630)
+├── favicon.svg
+├── robots.txt
+└── sitemap.xml
+```
+
+The five pages are generated from the original single-file prototype by
+`build.mjs` (kept out of the deploy directory): it extracts the shared CSS and
+JS, splits the five screens into standalone pages, rewrites navigation to real
+URLs, and injects per-page titles, descriptions, canonicals and Open Graph /
+Twitter card tags.
+
+Legacy single-page hash links (`/#checklist`, `/#systems`, …) redirect to
+their new pages. Systems blueprint links deep-link to the matching
+configuration tab (`/systems/#ssh`).
+
+## Editing
+
+The source of truth for the content is the single-file prototype;
+`build.mjs` regenerates the five pages from it. To change content, edit the
+prototype, run `node build.mjs`, and deploy `deploy/`.
+
+## Deployment
+
+The site deploys by direct upload to Cloudflare Pages (project `pq-info`),
+served at pq.info, www.pq.info, and pq-info.pages.dev. Custom domains and DNS
+are managed in the Cloudflare dashboard.
