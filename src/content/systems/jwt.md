@@ -1,0 +1,54 @@
+---
+order: 11
+label: "JWTs & Auth"
+pri: "P2"
+tone: "warn"
+kicker: "Application Authentication"
+title: "JWTs, Sessions & Webhooks (`RS256` → `HS256` or `ML-DSA-65`)"
+codeLabel: "Same-Boundary JWT Verification (TypeScript / Node)"
+---
+
+An `ML-DSA-65` signature is 3,309 bytes raw (~4.4 KB Base64), which exceeds the 4 KB cookie limit on its own and crowds default 8 KB header buffers. For tokens issued and verified inside your own backend boundary, switch to 256-bit `HS256` HMAC. For tokens that others verify, plan for ML-DSA.
+
+Tokens are short-lived, so there is nothing stored to decrypt later. The risk is forgery, once a signing key can be recovered from the public key you publish. There are two cases with different answers. For tokens your own services both issue and verify, move to symmetric signing now. For tokens that third parties verify, you need a public-key signature, which means waiting for ML-DSA support and making room for its size. The sample is the first case.
+
+```ts
+const HMAC_SECRET = Buffer.from(process.env.JWT_HMAC_256_HEX!, 'hex'); // 32 bytes
+
+export function signSession(payload: object): string {
+  return jwt.sign(payload, HMAC_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: '15m'
+  });
+}
+
+export function verifySession(token: string) {
+  // Pin algorithms: ['HS256'] to block alg:none and RSA key-confusion attacks
+  return jwt.verify(token, HMAC_SECRET, { algorithms: ['HS256'] });
+}
+```
+
+- `HMAC_SECRET` is 32 random bytes read from the environment as hex (`openssl rand -hex 32` makes one). There is no public half for anyone to attack.
+- `signSession` signs with `HS256` and a 15-minute expiry, which limits how long a stolen token is useful.
+- `verifySession` passes `algorithms: ['HS256']`, so the verifier decides the algorithm and the token's own header does not.
+- The same secret signs and verifies. That is why this only suits services inside one trust boundary, as the second note below explains.
+
+## Internal HMAC properties {safe}
+
+Symmetric 256-bit HMAC exposes no public key in JWKS to invert, adds only a 32-byte tag to the token, verifies in about a microsecond, and is not affected by Shor's algorithm.
+
+## Every verifier can also sign {warn}
+
+With HMAC, any service holding the secret can mint tokens. Use it only where issuer and verifier are the same service or the same trust boundary. If many services verify, have them call the issuer or use per-service secrets; do not spread one signing secret across the fleet.
+
+## Tokens that others verify {warn}
+
+ML-DSA for JWTs is standardized in RFC 9964: `alg` values `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87`, with JWK key type `AKP`. Library support is uneven: panva `jose` has it from 6.1.0, while `jsonwebtoken`, `golang-jwt` and PyJWT do not list it. If you issue tokens to third parties, publish a second JWKS key with the new algorithm, let verifiers opt in, and keep the token out of cookies.
+
+## Make room for larger tokens
+
+Raise proxy header buffers (`large_client_header_buffers 4 16k;` in NGINX), and add an algorithm or version field to webhook signature headers now so a second signature can be introduced without breaking receivers.
+
+## External OIDC (Okta / Google / Entra)
+
+No major identity provider has announced post-quantum token signing. Exchange the external ID token immediately for an internal `HS256` session. A short token lifetime does not stop forgery if the provider's signing key itself is recovered, so ask each provider for its signing-key rotation schedule and its post-quantum plan.

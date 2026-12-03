@@ -2,3 +2,101 @@ export type Tone = 'urgent' | 'warn' | 'safe' | null;
 
 export const toneClass = (t: Tone) => (t ? 'text-' + t : '');
 export const dotClass = (t: Tone) => (t ? 'dot dot-' + t : 'dot dot-neutral');
+
+// Shapes the pages and islands render. Built from src/content/ by src/lib/data.ts.
+// Fields ending in "Html" are rendered from Markdown at build time.
+
+export interface Priority {
+  role: 'Infra' | 'Backend' | 'Client' | 'Security';
+  pri: string;
+  tone: Tone;
+  title: string;
+  descHtml: string;
+  deltaHtml: string;
+  meta: string;
+  link: { href: string; label: string };
+}
+
+export interface CheckItem {
+  /** File name in src/content/checklist/. Saved progress is keyed by it. */
+  id: string;
+  title: string;
+  descHtml: string;
+  cmd: string | null;
+  owner: string;
+  group: 'base' | 'hndl' | 'auth';
+  /** P0/P1 work: the items to finish first. */
+  core: boolean;
+}
+
+export interface Phase {
+  id: string;
+  title: string;
+  tone: Tone;
+  note: string;
+  items: CheckItem[];
+}
+
+export interface SystemNote {
+  heading: string;
+  tone: Tone;
+  bodyHtml: string;
+}
+
+export interface SystemBlueprint {
+  id: string;
+  num: string;
+  label: string;
+  pri: string;
+  tone: Tone;
+  kicker: string;
+  titleHtml: string;
+  /** First paragraph, shown large. */
+  leadHtml: string;
+  /** Remaining intro paragraphs before the code. */
+  introHtml: string;
+  code: { label: string; text: string };
+  /** Walk-through of the code sample. */
+  explainHtml: string;
+  notes: SystemNote[];
+}
+
+export interface VectorCard {
+  kicker: string | null;
+  heading: string;
+  tone: Tone;
+  bodyHtml: string;
+}
+
+export interface Vector {
+  id: string;
+  tag: string;
+  tone: Tone;
+  title: string;
+  sub: string;
+  kicker: string;
+  headline: string;
+  introHtml: string;
+  steps: VectorCard[];
+  notes: VectorCard[];
+}
+
+export interface Deadline {
+  id: string;
+  title: string;
+  who: string;
+  sourced: 'primary' | 'reported';
+  source: { label: string; href: string };
+  introHtml: string;
+  dates: { when: string; whatHtml: string }[];
+}
+
+export interface CodeSample {
+  label: string;
+  code: string;
+}
+
+export interface AgentPrompt extends CodeSample {
+  title: string;
+  descHtml: string;
+}

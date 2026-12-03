@@ -3,15 +3,16 @@
 A post-quantum readiness field guide for engineering teams migrating to
 post-quantum cryptography. Live at https://pq.info.
 
-Five chapters and a utility page:
+Six chapters and a utility page:
 
 | Path | Contents |
 |------|----------|
-| `/` | The seven changes to make first, ranked P0–P4 |
-| `/checklist/` | Twelve-item migration checklist with readiness scoring |
-| `/systems/` | Copy-ready configurations by system (TLS, SSH, JWTs, runtimes, databases, VPNs, updaters, PKI) |
+| `/` | The nine changes to make first, ranked P0–P3, and what changed in December 2026 |
+| `/checklist/` | Twenty-item migration checklist in five phases, with readiness scoring |
+| `/systems/` | Copy-ready configurations by system (proxies, cloud load balancers, SSH, runtimes, cloud SDKs, databases, secrets, Kubernetes, VPNs, signing, JWTs, PKI) |
 | `/audit/` | CLI endpoint probes and coding-agent audit prompts |
-| `/compromise/` | How five real compromise scenarios play out |
+| `/compromise/` | How five compromise scenarios would play out |
+| `/deadlines/` | Dates set by governments and large vendors, with sources |
 | `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
 | `/badges/` | Utility: "post-quantum ready" badges with embed code |
 
@@ -23,7 +24,7 @@ for the interactive parts. It builds to static HTML in `dist/`.
 ```
 src/
 ├── layouts/Guide.astro        # page shell: head/meta, sidebar, chapter footer
-├── pages/                     # one .astro file per chapter (index, checklist, systems, audit, compromise) plus ssl-check
+├── pages/                     # one .astro file per chapter (index, checklist, systems, audit, compromise, deadlines) plus ssl-check
 ├── components/
 │   ├── Sidebar.astro          # field-guide contents, mobile drawer, section scroll-spy
 │   ├── ChapterFooter.astro    # previous / next chapter
@@ -36,7 +37,11 @@ src/
 │   ├── SslChecker.svelte      # live SSL check (calls /api/ssl-check)
 │   ├── CodeBlock.svelte       # code sample with copy button
 │   ├── Readiness.svelte, ThemeToggle.svelte
-├── data/                      # page content: priorities, checklist, systems, vectors, audit prompts
+├── content/                   # the guide's content, as Markdown (see "Content" below)
+├── content.config.ts          # collection schemas: a typo in front matter fails the build
+├── data/types.ts              # shapes the pages render
+├── lib/data.ts                # loads the Markdown collections for the pages
+├── lib/markdown.ts            # body parsing and inline Markdown rendering
 ├── lib/chapters.ts            # chapter list, sidebar sections and the Utilities list
 ├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
 └── styles/global.css
@@ -45,8 +50,8 @@ public/badges/                 # badge SVGs (regenerate with scripts/make-badges
 functions/api/ssl-check.js     # Cloudflare Pages Function
 ```
 
-Checklist progress and theme persist in `localStorage` (`pq-checklist`,
-`pq-theme`); the sidebar readiness meter reads the same state on every page.
+Checklist progress (by item id) and theme persist in `localStorage`
+(`pq-checklist`, `pq-theme`); the sidebar readiness meter reads the same state on every page.
 
 The sidebar's logo mark links to Obvious with UTM parameters
 (`OBVIOUS_URL` in `src/lib/chapters.ts`); the "Post Quantum" name links home.
@@ -70,9 +75,35 @@ npm run build    # static build to dist/
 npm run check    # type-check .astro, .svelte and .ts files
 ```
 
-Content lives in `src/data/` (lists, code samples, prompts) and in the
-`.astro` pages (hero copy, prose). HTML-valued fields in the data files are
-rendered as markup.
+## Content
+
+All guide content is Markdown in `src/content/`, one file per item. Front
+matter holds the fields; the body holds the prose and code. Hero copy and the
+home page's update and sources sections are in the `.astro` pages.
+
+| Folder | One file per | Body |
+|--------|--------------|------|
+| `priorities/` | Row on the home page | Description |
+| `phases/` | Checklist phase (`a.md` … `e.md`) | The short note shown beside the phase title |
+| `checklist/` | Checklist item; `phase:` names its phase | Description, then an optional code block for the command |
+| `systems/` | Blueprint on the Systems page | Lead paragraph, intro paragraph(s), one code block, a `- ` bullet walk-through of that code, then `## Heading` notes |
+| `vectors/` | Compromise scenario | Intro, `## Kicker :: Heading` step cards, `### Heading` note cards |
+| `deadlines/` | Authority or group of dates | Intro, then one `## Date` section per milestone |
+| `probes/` | CLI probe on the Audit page | One code block |
+| `prompts/` | Coding-agent prompt | Description, then the prompt in a code block |
+
+Conventions:
+
+- `order:` sets the position within a collection. Blueprint and scenario
+  numbers are derived from it.
+- A heading can carry a tone: `## Heading {urgent}`, `{warn}` or `{safe}`.
+- Prose supports `` `code` ``, `**bold**`, `*emphasis*` and `[links](url)`.
+- A checklist item's file name is its id. Visitors' saved progress is keyed by
+  it, so do not rename a checklist file; add a new one instead.
+- `deadlines/` entries set `sourced: primary` only when the dates were read on
+  the issuing body's own page; otherwise `reported`.
+- When you change a version number or identifier, check it against the
+  project's own release notes and update the "verified" date on the home page.
 
 ## Deployment
 

@@ -1,4 +1,4 @@
-export type Screen = 'priority' | 'checklist' | 'systems' | 'audit' | 'compromise';
+export type Screen = 'priority' | 'checklist' | 'systems' | 'audit' | 'compromise' | 'deadlines';
 export type UtilityId = 'ssl-check' | 'badges';
 export type PageId = Screen | UtilityId;
 
@@ -18,26 +18,31 @@ export const OBVIOUS_URL =
   'https://obvious.ai/?utm_source=pq.info&utm_medium=referral&utm_campaign=pq_field_guide&utm_content=logo';
 
 export const REPO_URL = 'https://github.com/obvious-labs/pq-info';
-export const editUrl = (path: string) => `${REPO_URL}/edit/main/${path}`;
+/** Files open in GitHub's editor; content folders open as a file list. */
+export const editUrl = (path: string) => `${REPO_URL}/${path.endsWith('/') ? 'tree' : 'edit'}/main/${path}`;
 
 export const chapters: Chapter[] = [
   {
     screen: 'priority', num: '01', title: 'Priorities', sub: 'What to migrate first', href: '/', source: 'src/pages/index.astro',
     sections: [
       { id: 'principles', label: 'Three principles' },
+      { id: 'december-2026', label: 'December 2026 update' },
       { id: 'migration-order', label: 'What to migrate first' },
+      { id: 'sources', label: 'Sources' },
     ],
   },
   {
-    screen: 'checklist', num: '02', title: 'Checklist', sub: 'Twelve changes, scored', href: '/checklist/', source: 'src/data/checklist.ts',
+    screen: 'checklist', num: '02', title: 'Checklist', sub: 'Twenty changes, scored', href: '/checklist/', source: 'src/content/checklist/',
     sections: [
-      { id: 'phase-a', label: 'A · Transit key exchange' },
-      { id: 'phase-b', label: 'B · Tokens & signatures' },
-      { id: 'phase-c', label: 'C · At-rest & CI gates' },
+      { id: 'phase-a', label: 'A · Inventory' },
+      { id: 'phase-b', label: 'B · Transit key exchange' },
+      { id: 'phase-c', label: 'C · Public-key-encrypted data' },
+      { id: 'phase-d', label: 'D · Tokens, signatures & certificates' },
+      { id: 'phase-e', label: 'E · Baseline & regression gates' },
     ],
   },
   // systems lists its blueprints through the SystemsToc island instead
-  { screen: 'systems', num: '03', title: 'Systems', sub: 'Copy-ready configurations', href: '/systems/', source: 'src/data/systems.ts', sections: [] },
+  { screen: 'systems', num: '03', title: 'Systems', sub: 'Copy-ready configurations', href: '/systems/', source: 'src/content/systems/', sections: [] },
   {
     screen: 'audit', num: '04', title: 'Audit & Agents', sub: 'Check live endpoints', href: '/audit/', source: 'src/pages/audit.astro',
     sections: [
@@ -45,7 +50,9 @@ export const chapters: Chapter[] = [
       { id: 'agent-prompts', label: 'Coding-agent prompts' },
     ],
   },
-  { screen: 'compromise', num: '05', title: 'Compromise Vectors', sub: 'How failures play out', href: '/compromise/', source: 'src/data/vectors.ts', sections: [] },
+  { screen: 'compromise', num: '05', title: 'Compromise Vectors', sub: 'How failures play out', href: '/compromise/', source: 'src/content/vectors/', sections: [] },
+  // deadlines lists its sections from the content files (see pages/deadlines.astro)
+  { screen: 'deadlines', num: '06', title: 'Deadlines', sub: 'Dates set by governments and vendors', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
 ];
 
 export interface Utility {

@@ -1,49 +1,43 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { allItems, phases } from '../data/checklist';
-  import { toneClass } from '../data/types';
-  import { checks, defaultChecks, initChecks, percent, setChecks } from '../lib/stores';
+  import { toneClass, type Phase } from '../data/types';
+  import { checks, initChecks, percent, setChecks } from '../lib/stores';
 
-  onMount(() => initChecks(true));
+  let { phases }: { phases: Phase[] } = $props();
+  const allItems = $derived(phases.flatMap((p) => p.items));
 
-  // Before hydration (and during SSR) show the first-visit defaults.
-  const state = $derived($checks ?? defaultChecks());
-  const done = $derived(state.filter(Boolean).length);
+  onMount(() => initChecks(allItems.map((i) => i.id), true));
 
-  function groupPct(group: string) {
-    const idx = allItems.map((it, i) => (it.group === group ? i : -1)).filter((i) => i >= 0);
-    return percent(idx.map((i) => state[i]));
-  }
+  // Before hydration (and during SSR) nothing is ticked.
+  const state = $derived($checks ?? {});
+  const isDone = (id: string) => state[id] === true;
+  const done = $derived(allItems.filter((i) => isDone(i.id)).length);
 
-  // global index of each item, phase by phase
-  const offsets = phases.map((_, pi) => phases.slice(0, pi).reduce((n, p) => n + p.items.length, 0));
+  const groupPct = (group: string) => percent(allItems.filter((i) => i.group === group).map((i) => isDone(i.id)));
 
-  function toggle(i: number, value: boolean) {
-    const next = [...state];
-    next[i] = value;
-    setChecks(next);
-  }
+  // number of each phase's first item, counting through the whole list
+  const offsets = $derived(phases.map((_, pi) => phases.slice(0, pi).reduce((n, p) => n + p.items.length, 0)));
 
-  // P0/P1 = all transit items plus the first token/signature items
-  const markP0 = () => setChecks(allItems.map((_, i) => i < 6 || i === 9));
-  const reset = () => setChecks(allItems.map(() => false));
+  const toggle = (id: string, value: boolean) => setChecks({ ...state, [id]: value });
+  const markCore = () => setChecks({ ...state, ...Object.fromEntries(allItems.filter((i) => i.core).map((i) => [i.id, true])) });
+  const reset = () => setChecks({});
 </script>
 
 <div class="score-strip">
   <div>
-    <div class="score-item-val">{percent(state)}%</div>
+    <div class="score-item-val">{percent(allItems.map((i) => isDone(i.id)))}%</div>
     <div class="score-item-label">Overall Readiness ({done}/{allItems.length})</div>
   </div>
   <div>
     <div class="score-item-val">{groupPct('hndl')}%</div>
-    <div class="score-item-label">Transit HNDL Defense</div>
+    <div class="score-item-label">Harvest-Now Defense</div>
   </div>
   <div>
     <div class="score-item-val">{groupPct('auth')}%</div>
-    <div class="score-item-label">Signature &amp; Token Resilience</div>
+    <div class="score-item-label">Signatures, Tokens &amp; Certificates</div>
   </div>
   <div style="margin-left:auto; align-self:flex-end">
-    <button type="button" class="filter-link" style="margin-right:16px" onclick={markP0}>Simulate P0/P1 Done</button>
+    <button type="button" class="filter-link" style="margin-right:16px" onclick={markCore}>Mark P0/P1 Done</button>
     <button type="button" class="filter-link" onclick={reset}>Reset</button>
   </div>
 </div>
@@ -55,12 +49,11 @@
       <span class="toolbar-note">{phase.note}</span>
     </div>
     {#each phase.items as item, ii}
-      {@const i = offsets[pi] + ii}
-      <label class="check-row" class:done={state[i]}>
-        <input type="checkbox" class="check-input" checked={state[i]} onchange={(e) => toggle(i, e.currentTarget.checked)} />
+      <label class="check-row" class:done={isDone(item.id)}>
+        <input type="checkbox" class="check-input" checked={isDone(item.id)} onchange={(e) => toggle(item.id, e.currentTarget.checked)} />
         <div>
-          <div class="check-title">{item.title}</div>
-          <p class="check-desc">{@html item.desc}</p>
+          <div class="check-title">{offsets[pi] + ii + 1}. {item.title}</div>
+          <p class="check-desc">{@html item.descHtml}</p>
           {#if item.cmd}<div class="check-cmd">{item.cmd}</div>{/if}
         </div>
         <div class="p-meta">{item.owner}</div>

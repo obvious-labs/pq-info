@@ -1,8 +1,11 @@
 ---
 import CodeBlock from '../components/CodeBlock.svelte';
 import Hero from '../components/Hero.astro';
-import { probes, prompts } from '../data/audit';
 import Guide from '../layouts/Guide.astro';
+import { getProbes, getPrompts } from '../lib/data';
+
+const probes = await getProbes();
+const prompts = await getPrompts();
 ---
 
 <Guide
@@ -38,8 +41,8 @@ import Guide from '../layouts/Guide.astro';
   {prompts.map((p, i) => (
     <div style={`margin-top:${i === 0 ? 32 : 48}px`}>
       <h3 class="p-title">{p.title}</h3>
-      <p class="p-desc" set:html={p.desc} />
-      <CodeBlock client:visible label={p.label} code={p.code} copyLabel={p.copy} />
+      <p class="p-desc" set:html={p.descHtml} />
+      <CodeBlock client:visible label={p.label} code={p.code} copyLabel="Copy Prompt" />
     </div>
   ))}
 </Guide>

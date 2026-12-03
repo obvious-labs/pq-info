@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { priorities } from '../data/priorities';
-  import { toneClass } from '../data/types';
+  import { toneClass, type Priority } from '../data/types';
+
+  let { priorities }: { priorities: Priority[] } = $props();
 
   const roles = ['All', 'Infra', 'Backend', 'Client', 'Security'] as const;
   let role: (typeof roles)[number] = $state('All');
@@ -21,12 +22,12 @@
       <span class="p-badge {toneClass(p.tone)}">{p.pri}</span>
       <div>
         <h3 class="p-title">{p.title}</h3>
-        <p class="p-desc">{@html p.desc}</p>
-        <div class="p-delta">{@html p.delta}</div>
+        <p class="p-desc">{@html p.descHtml}</p>
+        <div class="p-delta">{@html p.deltaHtml}</div>
       </div>
       <div class="p-meta">
         <div>{p.meta}</div>
-        <a href="/systems/#{p.link.sys}" class="quiet-link">{p.link.label}</a>
+        <a href={p.link.href} class="quiet-link">{p.link.label}</a>
       </div>
     </article>
   {/each}

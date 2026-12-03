@@ -2,17 +2,20 @@
 import Hero from '../components/Hero.astro';
 import VectorBrowser from '../components/VectorBrowser.svelte';
 import Guide from '../layouts/Guide.astro';
+import { getVectors } from '../lib/data';
+
+const vectors = await getVectors();
 ---
 
 <Guide
   screen="compromise"
   title="Compromise vectors — Post Quantum"
-  description="How five real post-quantum compromise scenarios play out — recorded traffic decryption, token forgery, VPN capture, update hijacks and more."
+  description="How five compromise scenarios would play out — recorded traffic decryption, token and update forgery, static RSA key recovery, public-key-encrypted archives — and why symmetric cryptography holds."
 >
   <Hero
     kicker="Chapter 05 · Failure Modes"
     title="What breaks when a primitive fails"
     lead="Select a primitive family to see what an attacker can do if it breaks, what stays unaffected, and which change mitigates it."
   />
-  <VectorBrowser client:load />
+  <VectorBrowser client:load vectors={vectors} />
 </Guide>

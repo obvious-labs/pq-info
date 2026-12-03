@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { systems } from '../data/systems';
-  import { toneClass } from '../data/types';
+  import { toneClass, type SystemBlueprint } from '../data/types';
   import { activeSystem } from '../lib/stores';
   import CodeBlock from './CodeBlock.svelte';
 
-  const ids = new Set(systems.map((s) => s.id));
+  let { systems }: { systems: SystemBlueprint[] } = $props();
+  const ids = $derived(new Set(systems.map((s) => s.id)));
 
   function fromHash() {
     const h = location.hash.slice(1);
@@ -44,16 +44,23 @@
   <div>
     {#each systems as s}
       <div role="tabpanel" hidden={$activeSystem !== s.id}>
-        <span class="kicker {toneClass(s.kickerTone)}">{s.kicker}</span>
-        <h2 class="view-title">{s.title}</h2>
-        <p class="view-lead">{@html s.lead}</p>
+        <span class="kicker {toneClass(s.tone)}">{s.kicker}</span>
+        <h2 class="view-title">{@html s.titleHtml}</h2>
+        <p class="view-lead">{@html s.leadHtml}</p>
+        {#if s.introHtml}<div class="view-body">{@html s.introHtml}</div>{/if}
         <CodeBlock label={s.code.label} code={s.code.text} />
+        {#if s.explainHtml}
+          <div class="view-body view-explain">
+            <h3 class="view-subhead">What this example does</h3>
+            {@html s.explainHtml}
+          </div>
+        {/if}
         {#if s.notes.length}
           <div class="notes-cols">
             {#each s.notes as n}
               <div>
                 <h4 class="note-heading {toneClass(n.tone)}">{n.heading}</h4>
-                <p class="note-copy">{@html n.body}</p>
+                <p class="note-copy">{@html n.bodyHtml}</p>
               </div>
             {/each}
           </div>

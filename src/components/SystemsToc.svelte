@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { systems } from '../data/systems';
-  import { toneClass } from '../data/types';
+  import { toneClass, type Tone } from '../data/types';
   import { activeSystem } from '../lib/stores';
+
+  let { systems }: { systems: { id: string; label: string; pri: string; tone: Tone }[] } = $props();
 
   function select(e: MouseEvent, id: string) {
     e.preventDefault();

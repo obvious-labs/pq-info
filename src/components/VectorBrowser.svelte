@@ -1,18 +1,19 @@
 <script lang="ts">
-  import { vectors } from '../data/vectors';
-  import { dotClass, toneClass } from '../data/types';
+  import { dotClass, toneClass, type Vector } from '../data/types';
 
-  let active = $state(vectors[0].id);
+  let { vectors }: { vectors: Vector[] } = $props();
+  let active = $state('');
+  const current = $derived(active || vectors[0]?.id);
 </script>
 
-<div class="vector-tabs" role="tablist">
+<div class="vector-tabs" role="tablist" style:--tabs={vectors.length}>
   {#each vectors as v}
     <button
       type="button"
       role="tab"
       class="vector-tab"
-      class:active={active === v.id}
-      aria-selected={active === v.id}
+      class:active={current === v.id}
+      aria-selected={current === v.id}
       onclick={() => (active = v.id)}
     >
       <span class="p-tag {toneClass(v.tone)}"><span class={dotClass(v.tone)}></span>{v.tag}</span>
@@ -23,7 +24,32 @@
 </div>
 
 {#each vectors as v}
-  <div role="tabpanel" hidden={active !== v.id}>
-    {@html v.body}
+  <div role="tabpanel" hidden={current !== v.id}>
+    <span class="kicker {toneClass(v.tone)}">{v.kicker}</span>
+    <h2 class="vector-headline">{v.headline}</h2>
+    <p class="vector-intro">{@html v.introHtml}</p>
+
+    {#if v.steps.length}
+      <div class="steps-three">
+        {#each v.steps as s}
+          <div>
+            {#if s.kicker}<span class="kicker {toneClass(s.tone)}">{s.kicker}</span>{/if}
+            <h4 class="note-heading">{s.heading}</h4>
+            <p class="note-copy">{@html s.bodyHtml}</p>
+          </div>
+        {/each}
+      </div>
+    {/if}
+
+    {#if v.notes.length}
+      <div class="notes-cols">
+        {#each v.notes as n}
+          <div>
+            <h4 class="note-heading {toneClass(n.tone)}">{n.heading}</h4>
+            <p class="note-copy">{@html n.bodyHtml}</p>
+          </div>
+        {/each}
+      </div>
+    {/if}
   </div>
 {/each}

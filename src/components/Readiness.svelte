@@ -2,12 +2,12 @@
   import { onMount } from 'svelte';
   import { initChecks, readiness } from '../lib/stores';
 
-  // Server-rendered value, shown until the browser state loads.
-  let { initial = null }: { initial?: number | null } = $props();
+  // ids: every checklist item. initial: server-rendered value, shown until the browser state loads.
+  let { ids, initial = null }: { ids: string[]; initial?: number | null } = $props();
   let mounted = $state(false);
 
   onMount(() => {
-    initChecks(false);
+    initChecks(ids, false);
     mounted = true;
   });
 
