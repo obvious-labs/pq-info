@@ -42,7 +42,7 @@ KMS, ACM, Secrets Manager, STS, IAM and S3 accept hybrid key exchange on standar
 
 ## Which SDKs {warn}
 
-On by default: Go (1.24+), Rust (crates published after August 2025), Node.js (22.20+ or 24.5+), Kotlin on Linux, and the AWS CLI v2 on Linux (2.34.54+). Python, Ruby, PHP and .NET follow the system OpenSSL, so they need 3.5+. The Java default client follows the JDK (27+), or use the CRT client above. C++ needs the CRT client built in. On macOS and Windows the result depends on the operating system's TLS library.
+On by default: Go (1.24+), Rust (crates published after August 2025), Node.js (22.20+ or 24.5+), Kotlin on Linux, and the AWS CLI v2 on Linux (2.34.54+). Python, Ruby, PHP and .NET follow the system OpenSSL, so they need 3.5+. The Java default client follows the JDK (27, or 25.0.5 and later), or use the CRT client above. C++ needs the CRT client built in. On macOS and Windows the result depends on the operating system's TLS library.
 
 ## Verify with CloudTrail
 

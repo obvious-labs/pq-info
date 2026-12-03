@@ -103,7 +103,7 @@ with the file name. Page introductions (the large text under each title) are in
 
   ````markdown
   ```nginx title="NGINX"
-  ssl_ecdh_curve X25519MLKEM768:X25519:secp256r1;
+  ssl_ecdh_curve X25519MLKEM768/X25519:secp256r1;
   ```
 
   ```yaml title="Envoy"

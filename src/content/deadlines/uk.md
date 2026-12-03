@@ -6,7 +6,7 @@ sourced: "primary"
 source: { label: "NCSC PQC migration timelines", href: "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines" }
 ---
 
-Guidance for all organisations, with the strongest expectation on critical national infrastructure.
+Guidance for all organisations, with the strongest expectation on critical national infrastructure. The NCSC accepts hybrid schemes as an interim measure.
 
 ## By 2028
 

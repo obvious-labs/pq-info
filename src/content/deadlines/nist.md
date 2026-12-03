@@ -6,7 +6,7 @@ sourced: "primary"
 source: { label: "NIST IR 8547", href: "https://csrc.nist.gov/pubs/ir/8547/final" }
 ---
 
-Applies to RSA, ECDSA, EdDSA, and finite-field and elliptic-curve Diffie-Hellman at every key size; larger keys get no extension. NIST recommends `ML-KEM-768` as the default parameter set, and will accept hybrid key establishment and dual signatures in validated modules when at least one component is a NIST-approved scheme.
+Applies to RSA, ECDSA, EdDSA, and finite-field and elliptic-curve Diffie-Hellman at every key size; larger keys get no extension. NIST describes hybrids as temporary measures. NIST recommends `ML-KEM-768` as the default parameter set, and will accept hybrid key establishment and dual signatures in validated modules when at least one component is a NIST-approved scheme.
 
 ## After 2030
 

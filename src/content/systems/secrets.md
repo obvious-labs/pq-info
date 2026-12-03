@@ -52,7 +52,7 @@ Bitnami sealed-secrets wraps each secret with RSA-OAEP under a 4096-bit RSA key 
 
 ## PGP
 
-OpenPGP has a post-quantum standard (RFC 9980) and GnuPG 2.5 can encrypt to composite ML-KEM keys, with `--require-pqc-encryption` to refuse anything else. Both sides need current software, so for partner exchanges agree the key type explicitly.
+OpenPGP has a post-quantum standard (RFC 9980), but there are two formats in the field. GnuPG 2.5 encrypts to composite Kyber keys in its own LibrePGP format, with `--require-pqc-encryption` to refuse anything else, and reads RFC 9980 keys only from 2.5.23 with `--allow-9980`. rpgp implements RFC 9980; OpenPGP.js has no post-quantum release. Both sides need current and compatible software, so for partner exchanges agree the key type and format explicitly.
 
 ## Cloud KMS asymmetric keys
 

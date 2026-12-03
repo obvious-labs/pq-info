@@ -8,4 +8,4 @@ core: true
 guides: ["audit/prompts", "audit/probes"]
 ---
 
-Catalog every TLS config, SSH key and library, JWT call, certificate and issuer, signing key, and public-key-encrypted backup across application and IaC repositories. Everything below depends on this list being complete.
+Catalog every TLS config, SSH key and library, JWT call, certificate and issuer, signing key, and public-key-encrypted backup across application and IaC repositories. CycloneDX 1.6 and later has a CBOM format if you want the result machine-readable. Everything below depends on this list being complete.

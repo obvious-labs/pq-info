@@ -22,30 +22,33 @@ env:
 
 ```yaml title="Envoy"
 # Envoy 1.40+ includes X25519MLKEM768 in its default curves.
-# On earlier versions, set it explicitly:
+# On 1.33 to 1.39, set it explicitly:
 common_tls_context:
   tls_params:
     ecdh_curves: [X25519MLKEM768, X25519, P-256]
 ```
 
 ```hcl title="SPIRE"
-# SPIRE server 1.14.3+: require a post-quantum key exchange
+# SPIRE 1.14.3+: require X25519MLKEM768. Set it in server.conf and agent.conf.
 server {
+  experimental { require_pq_kem = true }
+}
+agent {
   experimental { require_pq_kem = true }
 }
 ```
 
 - The `COMPLIANCE_POLICY` variable goes on the `istiod` deployment. It limits the mesh to TLS 1.3 with the hybrid group, so a workload or gateway that cannot do that stops connecting. Istio marks it experimental: try it outside production first.
 - The `tls_params` block is for Envoy that you configure yourself, or for versions before 1.40. It is the same preference list as on the Edge & Proxy TLS page, with classical groups kept as a fallback.
-- The SPIRE setting makes connections to the SPIRE server require a post-quantum key exchange. It sits under `experimental`, so expect the name to change.
+- The SPIRE setting requires the hybrid group on the server's listeners and on the agent's connections to it, and overrides any other TLS version or curve setting. The option is older than 1.14.3, but before that release it used a draft Kyber group. It sits under `experimental`, so expect the name to change.
 
 ## Control plane {safe}
 
-Kubernetes 1.33 and later are built with Go 1.24+, so the API server, kubelet and `kubectl` negotiate `X25519MLKEM768` by default. Mixed versions fall back silently: a 1.33 client talking to a 1.32 API server shares no post-quantum group and uses classical `X25519`. Upgrade both ends before counting the control plane as done.
+Kubernetes 1.33 and later are built with Go 1.24+, so the API server, kubelet and `kubectl` negotiate `X25519MLKEM768` by default. Mixed versions fall back silently: 1.32 was first built with Go 1.23, which only knew a draft Kyber group, so a 1.33 client talking to such an API server uses classical `X25519`. Patch releases change the Go version, so check the build (`kubectl version -o yaml` shows `goVersion` for client and server) before counting the control plane as done.
 
 ## Linkerd
 
-Linkerd 2.19+ uses ML-KEM-768 hybrid key exchange by default between meshed pods. Nothing to configure; confirm the version.
+Linkerd 2.19+ uses ML-KEM-768 hybrid key exchange by default between meshed pods. Nothing to configure; confirm the version. Consul is opt-in: its post-quantum TLS guide sets the curve list to `X25519MLKEM768`, `X25519` with TLS 1.3.
 
 ## Measure it
 
@@ -57,4 +60,4 @@ Workload certificates, service-account tokens and cluster CA certificates remain
 
 ## Overlay encryption
 
-Cilium's WireGuard and IPsec transparent encryption document no post-quantum option. Treat it as a classical layer and rely on the mesh or application TLS inside it.
+Cilium's WireGuard and IPsec transparent encryption and Calico's WireGuard encryption document no post-quantum option. Treat it as a classical layer and rely on the mesh or application TLS inside it.

@@ -1,5 +1,5 @@
 ---
-order: 7
+order: 11
 title: "Provider commitments"
 who: "Dates large vendors have set for themselves"
 sourced: "primary"

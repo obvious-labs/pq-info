@@ -35,16 +35,16 @@ Clients can only verify with keys they already hold. Release a version that carr
 
 ## Updater frameworks do not do this for you {warn}
 
-Tauri's updater, Sparkle and minisign verify Ed25519 only, and none documents a post-quantum option. Add the second check in your own code, as above, on top of the framework's signature.
+Tauri's updater, Sparkle and minisign verify Ed25519 only, Electron's updater relies on platform code signing, and none documents a post-quantum option. The TUF specification allows any signature scheme but names only RSA, Ed25519 and ECDSA. Add the second check in your own code, as above, on top of the framework's signature.
 
 ## Platform code signing
 
-Windows production signing is scheduled to become post-quantum by default in 2027. Android 17 adds APK Signature Scheme v3.2, a hybrid of a classical signer and `ML-DSA-65` or `ML-DSA-87`; keep the classical block for older devices. Apple has announced nothing for code signing or notarization.
+Windows production signing is scheduled to become post-quantum by default in 2027. Android 17 adds APK Signature Scheme v3.2, a hybrid of a classical signer and `ML-DSA-65` or `ML-DSA-87`; keep the classical block for older devices. Apple has announced nothing for code signing or notarization. On Linux, RPM 6.0 can verify post-quantum OpenPGP signatures.
 
 ## Containers and artifacts
 
-Sigstore's public instance, cosign and Notation sign with RSA or ECDSA today; Sigstore's ML-DSA identifiers are experimental and for private deployments only. Docker Content Trust is being retired. Record these as classical in your inventory and pin images by digest so a forged signature alone cannot substitute content.
+Sigstore's public instance, cosign and Notation sign with RSA or ECDSA today; cosign's ML-DSA support is an open, experimental work item with nothing released. Docker Content Trust shuts down on 8 December 2026. Record these as classical in your inventory and pin images by digest so a forged signature alone cannot substitute content.
 
 ## Firmware and decade-long roots
 
-For keys that must outlast the hardware, consider the hash-based schemes: SLH-DSA (FIPS 205), or LMS/XMSS (SP 800-208), which national-security guidance requires for firmware signing.
+For keys that must outlast the hardware, consider the hash-based schemes: SLH-DSA (FIPS 205), or LMS/XMSS (SP 800-208), which NSA's CNSA 2.0 approves for firmware and software signing. NSA also approves ML-DSA-87 for all signing, and advises starting now with LMS or XMSS where the design allows, because validated implementations have been available longer. Platform support is arriving: TPM 2.0 version 185 adds ML-KEM and ML-DSA, and Microsoft has published post-quantum Secure Boot requirements for Windows 27H2, off by default.
