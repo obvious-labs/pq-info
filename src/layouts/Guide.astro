@@ -44,11 +44,15 @@ const ogImage = new URL('/og.png', Astro.site).href;
       rel="stylesheet"
     />
     <script is:inline>
-      // apply the saved theme before first paint
-      try {
-        var t = localStorage.getItem('pq-theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
+      // before first paint: the saved choice, else the system setting
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('pq-theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
     </script>
     <slot name="head" />
   </head>

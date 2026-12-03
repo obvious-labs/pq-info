@@ -630,13 +630,18 @@
 /* ---- Field guide layout: sidebar + content column ---- */
 :root,
 html[data-theme="light"] {
-  --sidebar-w: 288px;
+  --sidebar-w: 264px;
 }
 
+/* sidebar + content as one centred composition */
 .screen {
   display: grid;
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  column-gap: clamp(48px, 6vw, 112px);
   align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-inline: clamp(32px, 5vw, 96px);
 }
 
 .sidebar {
@@ -647,7 +652,7 @@ html[data-theme="light"] {
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  padding: 40px 0 32px;
+  padding: 80px 0 40px;
 }
 
 .sidebar-head {
@@ -844,7 +849,48 @@ html[data-theme="light"] {
   transition: width 0.3s ease;
 }
 
-.sidebar-foot .theme-toggle { align-self: flex-start; }
+/* light / dark switch */
+.theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-tertiary);
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+}
+
+.theme-switch button {
+  appearance: none;
+  background: none;
+  border: none;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-tertiary);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-switch button:hover { color: var(--fg); }
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.theme-switch button:focus-visible {
+  outline: 2px solid var(--fg-tertiary);
+  outline-offset: 2px;
+}
 
 /* content column */
 .content {
@@ -855,9 +901,10 @@ html[data-theme="light"] {
 }
 
 .page {
-  max-width: 1000px;
-  margin: 0;
-  padding: 72px 64px 112px;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 80px 0 128px;
 }
 
 h1 {
@@ -875,9 +922,10 @@ h1 {
 
 /* chapter footer */
 .foot {
-  max-width: 1000px;
-  margin: 0;
-  padding: 0 64px 48px;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 0 64px;
   display: block;
 }
 
@@ -935,7 +983,7 @@ h1 {
 }
 
 @media (max-width: 960px) {
-  .screen { display: block; }
+  .screen { display: block; max-width: none; padding-inline: 0; }
 
   .sidebar {
     position: sticky;
