@@ -17,6 +17,10 @@ export interface Chapter {
 export const OBVIOUS_URL =
   'https://obvious.ai/?utm_source=pq.info&utm_medium=referral&utm_campaign=pq_field_guide&utm_content=logo';
 
+/** The "Authored by" credit in the sidebar. */
+export const OBVIOUS_AUTHOR_URL =
+  'https://obvious.ai/?utm_source=pq.info&utm_medium=referral&utm_campaign=pq_field_guide&utm_content=authored_by';
+
 export const REPO_URL = 'https://github.com/obvious-labs/pq-info';
 /** Files open in GitHub's editor; content folders open as a file list. */
 export const editUrl = (path: string) => `${REPO_URL}/${path.endsWith('/') ? 'tree' : 'edit'}/main/${path}`;

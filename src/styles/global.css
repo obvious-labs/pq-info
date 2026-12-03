@@ -1350,3 +1350,8 @@ html[data-theme="dark"] {
 
 /* let wide children (tab rows, code) scroll instead of widening the column */
 .split-layout > * { min-width: 0; }
+
+/* sidebar credits */
+.review-link { display: inline-flex; align-items: center; gap: 4px; width: fit-content; text-decoration: none; transition: color 0.15s ease; }
+.review-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.contribute-link { gap: 8px; }

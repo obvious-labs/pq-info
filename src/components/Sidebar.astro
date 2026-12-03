@@ -1,7 +1,8 @@
 ---
 import { ArrowUpRight, BadgeCheck, Bot, ScanSearch } from '@lucide/svelte';
-import { agentPages, chapters, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
+import { agentPages, chapters, OBVIOUS_AUTHOR_URL, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import { getChecklistIds, getDeadlines, getSystems, getVectors } from '../lib/data';
+import GitHubMark from './GitHubMark.astro';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
 import SystemsToc from './SystemsToc.svelte';
@@ -75,10 +76,14 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
     </nav>
     <div class="sidebar-foot">
       <div class="review">
-        <span class="review-label">Reviewed by</span>
-        <span class="review-name">Mythos 5.2 (Red Team)</span>
+        <span class="review-label">Authored by</span>
+        <a href={OBVIOUS_AUTHOR_URL} class="review-name review-link">The Obvious Team<ArrowUpRight size={13} aria-hidden="true" /></a>
       </div>
-      <a href={REPO_URL} class="contribute-link">Contribute on GitHub<ArrowUpRight size={14} aria-hidden="true" /></a>
+      <div class="review">
+        <span class="review-label">Reviewed by</span>
+        <span class="review-name">Mythos 5.2 (Red Team Level)</span>
+      </div>
+      <a href={REPO_URL} class="contribute-link"><GitHubMark size={15} />Contribute on GitHub</a>
       <Readiness client:load ids={checklistIds} initial={readiness} />
       <ThemeToggle client:load />
     </div>
