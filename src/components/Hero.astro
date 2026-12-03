@@ -1,6 +1,6 @@
 ---
 interface Props {
-  kicker: string;
+  kicker?: string;
   title: string;
   lead: string;
 }
@@ -8,7 +8,7 @@ const { kicker, title, lead } = Astro.props;
 ---
 
 <div class="hero">
-  <span class="kicker">{kicker}</span>
+  {kicker && <span class="kicker">{kicker}</span>}
   <h1>{title}</h1>
   <p class="lead">{lead}</p>
 </div>

@@ -1,13 +1,13 @@
 <script lang="ts">
   import { priorities } from '../data/priorities';
-  import { dotClass, toneClass } from '../data/types';
+  import { toneClass } from '../data/types';
 
   const roles = ['All', 'Infra', 'Backend', 'Client', 'Security'] as const;
   let role: (typeof roles)[number] = $state('All');
 </script>
 
 <div class="toolbar" id="migration-order">
-  <h2 class="toolbar-title">Migration Order</h2>
+  <h2 class="toolbar-title">What to migrate first</h2>
   <div class="text-filters" role="group" aria-label="Filter by role">
     {#each roles as r}
       <button type="button" class="filter-link" class:active={role === r} aria-pressed={role === r} onclick={() => (role = r)}>{r}</button>
@@ -18,10 +18,7 @@
 <div>
   {#each priorities as p}
     <article class="priority-row" hidden={role !== 'All' && p.role !== role}>
-      <div>
-        <span class="p-tag {toneClass(p.tone)}"><span class={dotClass(p.tone)}></span>{p.tag}</span>
-        <span class="p-window">{p.window}</span>
-      </div>
+      <span class="p-badge {toneClass(p.tone)}">{p.pri}</span>
       <div>
         <h3 class="p-title">{p.title}</h3>
         <p class="p-desc">{@html p.desc}</p>

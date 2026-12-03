@@ -2,10 +2,10 @@
 import '../styles/global.css';
 import ChapterFooter from '../components/ChapterFooter.astro';
 import Sidebar from '../components/Sidebar.astro';
-import type { Screen } from '../lib/chapters';
+import type { PageId } from '../lib/chapters';
 
 interface Props {
-  screen: Screen;
+  screen: PageId;
   title: string;
   description: string;
   readiness?: number | null;
@@ -40,15 +40,19 @@ const ogImage = new URL('/og.png', Astro.site).href;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
-      // apply the saved theme before first paint
-      try {
-        var t = localStorage.getItem('pq-theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
-      } catch (e) {}
+      // before first paint: the saved choice, else the system setting
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('pq-theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
     </script>
     <slot name="head" />
   </head>
