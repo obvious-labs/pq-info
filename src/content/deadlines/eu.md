@@ -14,7 +14,7 @@ Every member state has a national roadmap and has started planning and pilots fo
 
 ## 31 Dec 2030
 
-The transition for high-risk use cases is complete, and quantum-safe software and firmware upgrades are enabled by default.
+The transition for high-risk use cases is complete, and quantum-safe software and firmware upgrades are enabled by default. For high-risk use cases, quantum-vulnerable public-key mechanisms are no longer used on their own after this date.
 
 ## 31 Dec 2035
 

@@ -43,12 +43,20 @@ With HMAC, any service holding the secret can mint tokens. Use it only where iss
 
 ## Tokens that others verify {warn}
 
-ML-DSA for JWTs is standardized in RFC 9964: `alg` values `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87`, with JWK key type `AKP`. Library support is uneven: panva `jose` has it from 6.1.0, while `jsonwebtoken`, `golang-jwt` and PyJWT do not list it. If you issue tokens to third parties, publish a second JWKS key with the new algorithm, let verifiers opt in, and keep the token out of cookies.
+ML-DSA for JWTs is standardized in RFC 9964: `alg` values `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87`, with JWK key type `AKP`. Library support is uneven: panva `jose` has it from 6.1.0 (on Node.js 24.7+), while `jsonwebtoken`, `golang-jwt`, PyJWT and Nimbus JOSE+JWT have not released it. If you issue tokens to third parties, publish a second JWKS key with the new algorithm, let verifiers opt in, and keep the token out of cookies.
 
 ## Make room for larger tokens
 
 Raise proxy header buffers (`large_client_header_buffers 4 16k;` in NGINX), and add an algorithm or version field to webhook signature headers now so a second signature can be introduced without breaking receivers.
 
+## Encrypted tokens (JWE)
+
+A JWE encrypted with `RSA-OAEP` or `ECDH-ES` is data encrypted to a public key, so it is exposed to record-now, decrypt-later wherever the token is logged or stored. JOSE has no post-quantum key agreement standard yet. Inside one trust boundary use symmetric key management (`dir` or `A256KW`); otherwise keep sensitive claims out of the token.
+
+## Passkeys and WebAuthn
+
+Passkeys sign with elliptic-curve keys. That is a forgery risk only, with nothing to decrypt later, and the fix belongs to authenticator vendors. Support is at an early stage: 1Password can create ML-DSA passkeys, Yubico has a post-quantum key in public beta, and the FIDO Alliance's list of allowed algorithms that includes ML-DSA is still a review draft. Nothing to change yet; add it to the vendor register.
+
 ## External OIDC (Okta / Google / Entra)
 
-No major identity provider has announced post-quantum token signing. Exchange the external ID token immediately for an internal `HS256` session. A short token lifetime does not stop forgery if the provider's signing key itself is recovered, so ask each provider for its signing-key rotation schedule and its post-quantum plan.
+As of December 2026, Google and Microsoft Entra advertise `RS256` only for ID tokens, and we found no announcement of post-quantum token signing from the large hosted identity providers. Among self-hosted ones, authentik 2026.11 can sign tokens with ML-DSA and Keycloak is tracking it. Exchange the external ID token immediately for an internal `HS256` session. A short token lifetime does not stop forgery if the provider's signing key itself is recovered, so ask each provider for its signing-key rotation schedule and its post-quantum plan.

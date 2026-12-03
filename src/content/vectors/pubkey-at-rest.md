@@ -5,10 +5,10 @@ tone: "urgent"
 title: "Public-Key Archives"
 sub: "PGP · age · SOPS · JWE"
 kicker: "Data Encrypted to RSA or Elliptic-Curve Public Keys"
-headline: "Stored ciphertext is a recording that never expires"
+headline: "Stored ciphertext is a recording that does not expire"
 ---
 
-Backups, secrets files and exported data encrypted to a public key carry everything an attacker needs inside the file: the wrapped data key sits next to the ciphertext, protected only by RSA or an elliptic-curve exchange. Anyone holding a copy can wait.
+Backups, secrets files and exported data encrypted to a public key carry everything an attacker needs inside the file: the wrapped data key sits next to the ciphertext, protected only by RSA or an elliptic-curve exchange. Anyone holding a copy can keep it, so its protection has to last as long as the data matters.
 
 ## Step 1 :: The copy already exists
 
@@ -16,11 +16,11 @@ Encrypted backups in object storage, SOPS and sealed-secrets files in Git, PGP-e
 
 ## Step 2 :: Recipient key recovery
 
-The file header names the recipient public key (`age1…`, a PGP key ID, an `RSA-OAEP` or `ECDH-ES` JWE header). Recovering that one private key unwraps the data key for every file ever encrypted to it.
+The file header names the recipient public key (`age1…`, a PGP key ID, an `RSA-OAEP` or `ECDH-ES` JWE header). Recovering that one private key would unwrap the data key for every file ever encrypted to it.
 
 ## Step 3 :: Exposed data
 
-Unlike a TLS session, there is no handshake to upgrade later. Whatever was in the archive on the day it was copied is exposed: database dumps, credentials, customer records.
+Unlike a TLS session, there is no handshake to upgrade later. Whatever was in the archive on the day it was copied would be exposed: database dumps, credentials, customer records.
 
 ### Mitigation: symmetric wrapping or post-quantum recipients {safe}
 

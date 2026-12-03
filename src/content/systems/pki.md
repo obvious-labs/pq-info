@@ -15,7 +15,7 @@ Certificates are the long-lead item. The change depends on certificate authoriti
 ```sh title="Internal ML-DSA CA"
 # Internal root CA with an ML-DSA-65 key (OpenSSL 3.5+)
 openssl req -x509 -new -newkey mldsa65 -keyout internal-ca.key -out internal-ca.crt \
-  -nodes -subj "/CN=Internal Post-Quantum mTLS CA" -days 365
+  -noenc -subj "/CN=Internal Post-Quantum mTLS CA" -days 365
 
 # Confirm a peer authenticates with it
 openssl s_client -connect svc.internal:443 -CAfile internal-ca.crt -brief </dev/null
@@ -27,13 +27,13 @@ openssl s_client -connect svc.internal:443 -CAfile internal-ca.crt -brief </dev/
 certbot certonly --preferred-profile shortlived --new-key -d example.com
 ```
 
-- `openssl req` creates a self-signed root certificate with an ML-DSA-65 key, valid for a year. `-nodes` leaves the private key unencrypted on disk, which is fine for a trial. A real CA key belongs in an HSM or KMS.
+- `openssl req` creates a self-signed root certificate with an ML-DSA-65 key, valid for a year. `-noenc` leaves the private key unencrypted on disk, which is fine for a trial. A real CA key belongs in an HSM or KMS.
 - `openssl s_client` connects to a service while trusting only that CA. `Signature type: mldsa65` in the output shows the peer authenticated with an ML-DSA key.
-- The `certbot` command requests Let's Encrypt's short-lived profile and a new key at every renewal. A shorter life limits how long a compromised or forged certificate is useful, and frequent automated renewal is what makes a later algorithm switch routine.
+- The `certbot` command requests Let's Encrypt's short-lived profile and a new key at every renewal. A new key is Certbot's default; `--new-key` overrides an earlier `--reuse-key`. `--preferred-profile` falls back to the default profile if the CA does not offer this one, and `--required-profile` fails instead. A shorter life limits how long a compromised or forged certificate is useful, and frequent automated renewal is what makes a later algorithm switch routine.
 
 ## What supports ML-DSA in TLS 1.3 {warn}
 
-OpenSSL 3.5+, Go 1.27+, rustls 0.23.44+ with aws-lc-rs, and Chrome 150+ for roots an administrator installs. Envoy and the meshes built on it do not yet. Both ends of every connection need support, so test your exact versions and keep a classical chain available during the rollout.
+OpenSSL 3.5+, Go 1.27+, rustls 0.23.44+ with aws-lc-rs, and .NET 10. Chromium says it is adding ML-DSA server keys; a third-party report puts that in Chrome 150 for roots an administrator installs, which we have not confirmed from Chrome's own documentation. Envoy and the meshes built on it do not yet. Both ends of every connection need support, so test your exact versions and keep a classical chain available during the rollout.
 
 ## Private CA software
 
@@ -45,7 +45,15 @@ Let's Encrypt's `shortlived` profile issues 160-hour certificates. A short lifet
 
 ## Public post-quantum certificates
 
-The public web is moving to Merkle Tree Certificates, not to ML-DSA in ordinary X.509: Chrome has said it has no immediate plan to add traditional post-quantum certificates to its root store. The design is still an IETF draft. Cloudflare plans to issue its first in early 2027, Let's Encrypt targets production in 2027, and Chrome plans a quantum-resistant root store in the third quarter of 2027. Until a CA you use issues them, your job is automation and inventory.
+The public web is moving to Merkle Tree Certificates, not to ML-DSA in ordinary X.509: Chrome has said it has no immediate plan to add traditional post-quantum certificates to its root store. The design is still an IETF draft. Cloudflare plans to issue its first in early 2027, Let's Encrypt targets production in 2027, and Chrome plans a quantum-resistant root store in the third quarter of 2027. Chromium's roadmap adds post-quantum options first, then requires post-quantum CAs while still accepting classical server keys, and only much later requires post-quantum server keys. In the middle stage a CA can issue a post-quantum-signed certificate for the key you already have, so a site with automated issuance moves without changing its servers. Until a CA you use issues them, your job is automation and inventory.
+
+## Classical keys you create in the meantime {warn}
+
+Roots and other long-lived keys made today will still be in service when the algorithms change. Where ML-DSA is not yet an option, NSA's December 2026 advisory asks for RSA-3072 or P-384 as the base size for roots, and lists smaller curves such as P-256 and Ed25519 among the algorithms to find and replace. That guidance is written for national security systems. For everyone else it is a cheap precaution on new long-lived keys, not a reason to re-issue short-lived leaf certificates.
+
+## DNSSEC and email signing
+
+Neither has a standard yet. DNSSEC has an algorithm number assigned for ML-DSA-44 from an individual draft, with only test zones signed, and the DKIM working group's draft successor lists ML-DSA-44. Record your DNSSEC and DKIM keys in the inventory as classical signatures with no migration path today.
 
 ## SSH certificates
 

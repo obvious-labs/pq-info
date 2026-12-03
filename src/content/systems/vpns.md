@@ -36,7 +36,7 @@ proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768
 - `wg set` applies the key to a running interface without a restart. Both ends need the same key or the handshake fails, so change them together.
 - The `PresharedKey` line makes it permanent in the configuration file. Note the difference: `wg set` takes a file path, the configuration file takes the key itself.
 - `wg show all preshared-keys` prints `(none)` beside any peer that does not have one.
-- The strongSwan proposal reads left to right: AES-256-GCM, a SHA-384 PRF, X25519, and one additional key exchange using ML-KEM-768. Both gateways need to support it.
+- The strongSwan proposal reads left to right: AES-256-GCM, a SHA-384 PRF, X25519, and one additional key exchange using ML-KEM-768. Both gateways need to support it, and strongSwan needs a plugin that provides ML-KEM: `ml`, `botan`, `wolfssl`, or `openssl` built on OpenSSL 3.5+ (from 6.0.2).
 
 ## Static keys and Rosenpass {warn}
 
@@ -48,7 +48,11 @@ Tailscale 1.106+ adds an ephemeral ML-KEM-768 step to the WireGuard handshake au
 
 ## IPsec / IKEv2
 
-RFC 9370 lets IKEv2 add key exchanges, and strongSwan 6.0+ and Libreswan 5.4+ support ML-KEM with it. AWS Site-to-Site VPN accepts post-quantum additional key exchanges as of November 2026. Azure VPN Gateway and Google Cloud VPN document classical groups only; with those, use RFC 8784 pre-shared keys if both ends support them and keep PQ-TLS inside the tunnel.
+RFC 9370 lets IKEv2 add key exchanges, and strongSwan 6.0+ and Libreswan 5.4+ support ML-KEM with it. Libreswan 5.4 needs NSS 3.118.1 or later. AWS Site-to-Site VPN has accepted ML-KEM additional key exchanges on IKEv2 since November 2026; it is opt-in and existing tunnels do not change. Cloudflare's IPsec tunnels have supported ML-KEM since April 2026. Azure VPN Gateway and Google Cloud VPN document classical groups only; with those, use RFC 8784 pre-shared keys if both ends support them and keep PQ-TLS inside the tunnel.
+
+## OpenVPN
+
+OpenVPN's control channel is TLS, so a server and client both built on OpenSSL 3.5+ negotiate `X25519MLKEM768` by default; `tls-groups X25519MLKEM768:X25519` makes it explicit. OpenVPN Connect v3 does not use OpenSSL 3.5 and stays classical. A `tls-crypt` key adds what OpenVPN's manual calls "poor-man's" post-quantum security: it holds only while that shared key stays secret and has no forward secrecy.
 
 ## Inside the tunnel
 

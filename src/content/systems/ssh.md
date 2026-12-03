@@ -33,7 +33,15 @@ HostKey /etc/ssh/ssh_host_ed25519_key
 
 ## Check clients before enforcing {warn}
 
-A hybrid-only list locks out OpenSSH clients older than 8.5 and any library without these algorithms. Before removing `curve25519-sha256`, confirm CI workers on `golang.org/x/crypto/ssh` (v0.38.0+, built with Go 1.24+) and Python Paramiko (5.1.0+ with a `cryptography` build that exposes ML-KEM) are current. Add the hybrid algorithms first, watch the logs, then remove the classical ones.
+A hybrid-only list locks out OpenSSH clients older than 8.5 and any library without these algorithms. Add the hybrid algorithms first, watch the logs, then remove the classical ones.
+
+## Client and library versions {warn}
+
+Minimum versions with a hybrid key exchange: PuTTY 0.78 (`sntrup761`) and 0.83 (ML-KEM), WinSCP 6.5, Dropbear 2025.87, libssh 0.12, AsyncSSH 2.18, Apache MINA SSHD 2.15 and JSch 0.2.22. `golang.org/x/crypto/ssh` (v0.38.0+, built with Go 1.24+) and Paramiko (5.1.0+ with a `cryptography` build that exposes ML-KEM) support ML-KEM only, so keep `mlkem768x25519-sha256` in the list for them. libssh2 and the Node.js `ssh2` package have no released support as of December 2026: anything built on them, including many deployment tools and editors, needs the classical fallback or a different client.
+
+## Hosted Git
+
+GitHub.com has accepted `sntrup761x25519-sha512` since September 2025 and `mlkem768x25519-sha256` since October 2026 (GitHub Enterprise Server 3.19 and 3.24). GitLab.com and Bitbucket Cloud negotiated `mlkem768x25519-sha256` when probed on 3 December 2026. Azure DevOps and AWS CodeCommit offered only classical Diffie-Hellman. Your client decides, so an old Git client or CI image still connects classically to a host that supports hybrid.
 
 ## Let OpenSSH tell you
 
@@ -45,4 +53,4 @@ Run `sudo sshd -T | grep kexalgorithms` on every host to confirm no drop-in file
 
 ## Host and user keys {warn}
 
-Key exchange protects the session; the keys that authenticate it are separate. OpenSSH 10.6 enabled a hybrid signature type, `ssh-mldsa44-ed25519`, for host keys, user keys and (from 10.6p2) certificate authorities. Earlier versions have only RSA and elliptic-curve keys. Inventory every host and user key now, move to short-lived SSH certificates so a re-key is one change, and add hybrid keys as your fleet and clients reach 10.6.
+Key exchange protects the session; the keys that authenticate it are separate. OpenSSH 10.6 enabled a hybrid signature type, `ssh-mldsa44-ed25519`, for host keys, user keys and (from 10.6p2) certificate authorities. It was experimental in 10.4 under a different name, and keys made then must be regenerated. Earlier versions have only RSA and elliptic-curve keys. Inventory every host and user key now, move to short-lived SSH certificates so a re-key is one change, and add hybrid keys as your fleet and clients reach 10.6.

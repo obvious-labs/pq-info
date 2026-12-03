@@ -2,13 +2,13 @@
 order: 1
 tag: "Retroactive"
 tone: "urgent"
-title: "ECDH / DH Falls"
+title: "If ECDH / DH Breaks"
 sub: "X25519 · P-256 · DH"
-kicker: "Elliptic-Curve & Finite-Field Diffie-Hellman Breaks"
-headline: "Recorded sessions are decrypted offline"
+kicker: "If Elliptic-Curve or Finite-Field Diffie-Hellman Were Broken"
+headline: "Recorded sessions could be decrypted offline"
 ---
 
-An attacker with saved packet captures (`.pcap`) recovers the ephemeral private key from the recorded handshake, derives the session key, and decrypts the archived payload offline.
+No public technique does this today. If one appeared, an attacker with saved packet captures (`.pcap`) could recover the ephemeral private key from a recorded handshake, derive the session key, and decrypt the archived payload offline. This is the one scenario that reaches back in time, which is why key exchange is the first thing to change.
 
 ## Step 1 :: Traffic capture
 
@@ -16,11 +16,11 @@ During a classical `X25519` TLS 1.3 or SSH handshake, ephemeral public keys `g^a
 
 ## Step 2 :: Key recovery
 
-The adversary computes the private scalar `a` from the archived plaintext `g^a`, reconstructs the shared secret `g^(ab)`, and derives the exact AES-256 session key offline.
+With a break of the underlying problem, the adversary would compute the private scalar `a` from the archived `g^a`, reconstruct the shared secret `g^(ab)`, and derive the AES-256 session key offline.
 
 ## Step 3 :: Exposed data
 
-Decrypting old SSH and HTTPS sessions exposes every unrotated credential sent inside them: production DB passwords, `.env` files, API keys, and customer PII.
+Decrypting old SSH and HTTPS sessions would expose every unrotated credential sent inside them: production DB passwords, `.env` files, API keys, and customer PII.
 
 ### Mitigation: hybrid key exchange {safe}
 

@@ -2,29 +2,29 @@
 order: 2
 tag: "Real-Time Forgery"
 tone: "warn"
-title: "Signatures Fall"
+title: "If Signatures Break"
 sub: "RSA · ECDSA · Ed25519"
-kicker: "RSA, ECDSA & Ed25519 Signatures Break"
-headline: "Private signing keys are derived from public keys"
+kicker: "If RSA, ECDSA or Ed25519 Signatures Were Broken"
+headline: "Signing keys could be derived from public keys"
 ---
 
-A signature break does not decrypt recorded traffic that used post-quantum key exchange. It lets an attacker compute a private signing key from a published public key and forge signatures on live requests. Nothing needs to be recorded in advance, so the only defense is to have migrated before the break arrives.
+A signature break does not decrypt recorded traffic that used post-quantum key exchange. It would let an attacker compute a private signing key from a published public key and forge signatures on live requests. Nothing needs to be recorded in advance, so nothing signed today is at risk later; the protection is to have a replacement ready before such a break, if one comes.
 
 ## Vector A · No MITM Needed :: JWT forgery from JWKS {urgent}
 
-The attacker downloads your public key from `/.well-known/jwks.json`, computes the private key offline, and mints valid `RS256`/`ES256` admin session tokens directly against your API.
+The attacker would download your public key from `/.well-known/jwks.json`, compute the private key offline, and mint valid `RS256`/`ES256` admin session tokens directly against your API.
 
 ## Vector B · Supply Chain :: Signed update forgery {urgent}
 
-The attacker extracts the hardcoded `Ed25519` public key from your desktop/CLI binary, derives the private signing key, and signs a malicious update manifest served via DNS/CDN hijack.
+The attacker would extract the hardcoded `Ed25519` public key from your desktop/CLI binary, derive the private signing key, and sign a malicious update manifest, which still has to be delivered through a DNS or CDN hijack.
 
 ## Vector C · Active Network MITM :: Live TLS / SSH interception {warn}
 
-The attacker derives your TLS leaf certificate's private key from the public certificate, or a host key from `known_hosts`, and actively intercepts live connections to impersonate your server.
+The attacker would derive your TLS leaf certificate's private key from the public certificate, or a host key from `known_hosts`, and would then need a position on the network path to impersonate your server.
 
 ### Recorded PQ-TLS traffic stays encrypted {safe}
 
-Even if an attacker recovers your classical ECDSA certificate private key tomorrow, they still cannot decrypt yesterday's recorded `X25519MLKEM768` TLS session. The certificate key only signed the transcript; it never encrypted the traffic.
+Even if an attacker recovered your classical ECDSA certificate private key, they still could not decrypt yesterday's recorded `X25519MLKEM768` TLS session. The certificate key only signed the transcript; it never encrypted the traffic.
 
 ### Action
 

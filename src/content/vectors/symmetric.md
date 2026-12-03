@@ -12,7 +12,7 @@ Shor's algorithm breaks RSA and elliptic curves by exploiting the periodic algeb
 
 ## Grover's Bound :: 2^256 → 2^128 Serial Steps {safe}
 
-Unstructured quantum search achieves at most a quadratic speedup and requires `2^128` strictly sequential quantum evaluations, which is physically infeasible on any timescale.
+Unstructured quantum search achieves at most a quadratic speedup and requires `2^128` strictly sequential quantum evaluations, which is far beyond any machine anyone knows how to build.
 
 ## Hashes & HMAC :: SHA-256 and HMAC {safe}
 
