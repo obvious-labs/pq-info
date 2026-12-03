@@ -1,5 +1,5 @@
 ---
-import Hero from '../components/Hero.astro';
+import HomeToc from '../components/HomeToc.astro';
 import Notes from '../components/Notes.svelte';
 import PriorityList from '../components/PriorityList.svelte';
 import ToneIcon from '../components/ToneIcon.svelte';
@@ -26,10 +26,12 @@ const asNotes = (parts: typeof update.parts) => parts.map((p) => ({ heading: p.h
     })();
   </script>
 
-  <Hero
-    title="The post-quantum readiness field guide"
-    lead="A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change."
-  />
+  <!-- on phones the table of contents comes straight after the title -->
+  <div class="hero home-hero">
+    <h1>The post-quantum readiness field guide</h1>
+    <HomeToc />
+    <p class="lead">A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change.</p>
+  </div>
 
   <div class="axioms" id="principles">
     {principles.parts.map((p) => (

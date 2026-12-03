@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import '../styles/global.css';
 import ChapterFooter from '../components/ChapterFooter.astro';
+import PagePager from '../components/PagePager.astro';
 import Sidebar from '../components/Sidebar.astro';
 import type { PageId } from '../lib/chapters';
 
@@ -29,6 +30,7 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
@@ -67,6 +69,13 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
           t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
         document.documentElement.setAttribute('data-theme', t);
+        // the browser's address bar follows the page background
+        var paint = function () {
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'dark' ? '#0a0a0a' : '#ffffff');
+        };
+        paint();
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       })();
     </script>
     <slot name="head" />
@@ -76,6 +85,7 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
       <Sidebar screen={screen} readiness={readiness} />
       <div class="content">
         <main class="page">
+          {edition && <PagePager screen={screen} />}
           <slot />
         </main>
         {edition && <ChapterFooter screen={screen} />}

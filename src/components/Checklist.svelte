@@ -37,8 +37,8 @@
     <div class="score-item-val">{groupPct('auth')}%</div>
     <div class="score-item-label">Signatures, Tokens &amp; Certificates</div>
   </div>
-  <div style="margin-left:auto; align-self:flex-end">
-    <button type="button" class="filter-link" style="margin-right:16px" onclick={markCore}>Mark P0/P1 Done</button>
+  <div class="score-actions">
+    <button type="button" class="filter-link" onclick={markCore}>Mark P0/P1 Done</button>
     <button type="button" class="filter-link" onclick={reset}>Reset</button>
   </div>
 </div>
