@@ -1,0 +1,20 @@
+---
+import Checklist from '../components/Checklist.svelte';
+import Hero from '../components/Hero.astro';
+import Guide from '../layouts/Guide.astro';
+import { defaultChecks, percent } from '../lib/stores';
+---
+
+<Guide
+  screen="checklist"
+  title="Migration checklist — Post Quantum"
+  description="Twelve concrete post-quantum changes across network transit, tokens and signatures, and storage — with commands, owners and readiness scoring."
+  readiness={percent(defaultChecks())}
+>
+  <Hero
+    kicker="Chapter 02 · Checklist"
+    title="Migration checklist"
+    lead="Twelve changes across network transit, tokens and signatures, and storage."
+  />
+  <Checklist client:load />
+</Guide>

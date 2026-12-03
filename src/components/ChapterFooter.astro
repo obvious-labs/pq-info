@@ -1,0 +1,29 @@
+---
+import { chapters, type Screen } from '../lib/chapters';
+
+interface Props {
+  screen: Screen;
+}
+const i = chapters.findIndex((c) => c.screen === Astro.props.screen);
+const prev = chapters[i - 1];
+const next = chapters[i + 1];
+const total = String(chapters.length).padStart(2, '0');
+---
+
+<footer class="foot">
+  <nav class="foot-nav" aria-label="Chapter">
+    {prev ? (
+      <a href={prev.href} class="foot-link foot-prev">
+        <span class="foot-dir">← Previous</span>
+        <span class="foot-title">{prev.num} {prev.title}</span>
+      </a>
+    ) : <span />}
+    {next ? (
+      <a href={next.href} class="foot-link foot-next">
+        <span class="foot-dir">Next →</span>
+        <span class="foot-title">{next.num} {next.title}</span>
+      </a>
+    ) : <span />}
+  </nav>
+  <div class="colophon">Post Quantum · A migration field guide · Chapter {chapters[i].num} of {total}</div>
+</footer>
