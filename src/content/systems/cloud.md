@@ -8,7 +8,7 @@ title: "Cloud Load Balancers & CDNs"
 codeLabel: "AWS, Google Cloud, Azure, Akamai, Cloudflare"
 ---
 
-Managed front ends differ on two questions: whether hybrid key exchange is on without you asking, and whether it covers the hop from the provider to your origin. Check both for every provider in the path.
+Managed front ends differ on whether hybrid key exchange is on without you asking, and on whether it covers the hop from the provider to your origin. Check both for every provider in the path.
 
 Use this page when a provider terminates TLS for you. Nothing here changes your application: every entry is a setting on a load balancer or CDN. There is one block per provider, and its comment says whether hybrid key exchange is already on or has to be requested.
 
@@ -43,7 +43,7 @@ gcloud compute ssl-policies update SSL_POLICY_NAME --post-quantum-key-exchange E
 ```
 
 - The Terraform block is an ordinary HTTPS listener. The only line that matters is `ssl_policy`: this policy offers the hybrid group on TLS 1.3 and keeps TLS 1.2 for older clients. Set it wherever listeners are created outside the console, since those paths still default to the 2016 policy.
-- API Gateway takes two settings, a security policy and an endpoint access mode. Start with `BASIC` and move to `STRICT` once you have confirmed that clients still connect.
+- API Gateway takes a security policy and an endpoint access mode. Start with `BASIC` and move to `STRICT` once you have confirmed that clients still connect.
 - The `gcloud` command does not change behaviour on a load balancer where the feature is already on. It records the setting on the SSL policy, so it shows up in configuration review and cannot drift.
 - The Azure, Akamai and Cloudflare entries are console settings, written as comments. Two of them concern the origin leg: Akamai's is off until you add the behavior, and Cloudflare's only takes effect when your origin offers the hybrid group, which is the Edge & Proxy TLS page.
 

@@ -30,7 +30,7 @@ openssl s_client -connect db.internal:5432 -starttls postgres \
   -groups X25519MLKEM768 </dev/null 2>/dev/null | grep "Negotiated TLS1.3 group"
 ```
 
-- PostgreSQL takes three lines. `ssl = on` enables TLS. `ssl_min_protocol_version` requires TLS 1.3, the only version with hybrid groups, and refuses older drivers, so check your clients first. `ssl_groups` is the preference list, hybrid first. A reload applies them.
+- For PostgreSQL, `ssl = on` enables TLS. `ssl_min_protocol_version` requires TLS 1.3, the only version with hybrid groups, and refuses older drivers, so check your clients first. `ssl_groups` is the preference list, hybrid first. A reload applies them.
 - The Redis line is the same list in `redis.conf`.
 - `SET GLOBAL` in MySQL lasts until the next restart. Use `SET PERSIST` to keep it.
 - The `openssl s_client` command connects the way a PostgreSQL driver does (`-starttls postgres`) and offers only the hybrid group. A printed `Negotiated TLS1.3 group` line means the server supports it, and no output means the handshake failed. Change the port and the `-starttls` option for other databases.

@@ -10,7 +10,7 @@ codeLabel: "Istio 1.27+, Envoy, SPIRE"
 
 East-west traffic carries the same credentials and data as north-south traffic, and a mesh makes the key exchange a single setting. The control plane and the mesh sidecars are separate TLS stacks: check both.
 
-A cluster has two things to check: the mesh that encrypts pod-to-pod traffic, and the control plane (API server, etcd, kubelets), which the notes below cover. The sample is about the mesh, at three levels: one switch for the whole mesh, the setting on an individual proxy, and the identity system that issues workload certificates.
+Check both the mesh that encrypts pod-to-pod traffic and the control plane (API server, etcd, kubelets), which the notes below cover. The sample is about the mesh: one switch for the whole mesh, the setting on an individual proxy, and the identity system that issues workload certificates.
 
 ```yaml
 # Istio 1.27+: enforce TLS 1.3 with X25519MLKEM768 mesh-wide (marked experimental).

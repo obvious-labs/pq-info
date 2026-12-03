@@ -1,9 +1,26 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { dotClass, toneClass, type Vector } from '../data/types';
 
   let { vectors }: { vectors: Vector[] } = $props();
   let active = $state('');
   const current = $derived(active || vectors[0]?.id);
+
+  // "/compromise/#<id>" opens that scenario
+  function fromHash() {
+    const h = location.hash.slice(1);
+    if (vectors.some((v) => v.id === h)) active = h;
+  }
+  onMount(() => {
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  });
+
+  function select(id: string) {
+    active = id;
+    history.replaceState(null, '', '#' + id);
+  }
 </script>
 
 <div class="vector-tabs" role="tablist" style:--tabs={vectors.length}>
@@ -14,7 +31,7 @@
       class="vector-tab"
       class:active={current === v.id}
       aria-selected={current === v.id}
-      onclick={() => (active = v.id)}
+      onclick={() => select(v.id)}
     >
       <span class="p-tag {toneClass(v.tone)}"><span class={dotClass(v.tone)}></span>{v.tag}</span>
       <div class="vector-tab-title">{v.title}</div>

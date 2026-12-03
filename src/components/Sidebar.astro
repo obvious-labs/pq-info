@@ -37,10 +37,7 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
             <li class:list={['toc-item', { 'is-active': active }]}>
               <a href={c.href} class="toc-link" aria-current={active ? 'page' : undefined}>
                 <span class="toc-num">{c.num}</span>
-                <span class="toc-text">
-                  <span class="toc-title">{c.title}</span>
-                  <span class="toc-desc">{c.sub}</span>
-                </span>
+                <span class="toc-title">{c.title}</span>
               </a>
               {active && sections.length > 0 && (
                 <ol class="toc-sub">
@@ -60,10 +57,7 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
           <li class:list={['toc-item', { 'is-active': u.id === screen }]}>
             <a href={u.href} class="toc-link" aria-current={u.id === screen ? 'page' : undefined}>
               <span class="toc-num" aria-hidden="true">↳</span>
-              <span class="toc-text">
-                <span class="toc-title">{u.title}</span>
-                <span class="toc-desc">{u.sub}</span>
-              </span>
+              <span class="toc-title">{u.title}</span>
             </a>
           </li>
         ))}

@@ -17,12 +17,23 @@ export interface Priority {
   link: { href: string; label: string };
 }
 
+export interface GuideLink {
+  /** Where it leads, e.g. "Systems". */
+  kind: string;
+  label: string;
+  href: string;
+}
+
 export interface CheckItem {
   /** File name in src/content/checklist/. Saved progress is keyed by it. */
   id: string;
   title: string;
   descHtml: string;
   cmd: string | null;
+  /** The command, syntax-highlighted. */
+  cmdHtml: string | null;
+  /** Other parts of the guide that cover this item. */
+  guides: GuideLink[];
   owner: string;
   group: 'base' | 'hndl' | 'auth';
   /** P0/P1 work: the items to finish first. */
@@ -55,7 +66,7 @@ export interface SystemBlueprint {
   leadHtml: string;
   /** Remaining intro paragraphs before the code. */
   introHtml: string;
-  code: { label: string; text: string };
+  code: { label: string; text: string; html: string };
   /** Walk-through of the code sample. */
   explainHtml: string;
   notes: SystemNote[];
@@ -94,6 +105,8 @@ export interface Deadline {
 export interface CodeSample {
   label: string;
   code: string;
+  /** The code, syntax-highlighted. */
+  html: string;
 }
 
 export interface AgentPrompt extends CodeSample {

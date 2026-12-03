@@ -339,10 +339,41 @@
   }
 
   .check-cmd {
+    margin: 0;
     font-family: var(--font-mono);
     font-size: 12px;
+    line-height: 1.6;
+    color: var(--fg-secondary);
+    white-space: pre-wrap;
+  }
+
+  .check-guides {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 18px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .check-guides-label,
+  .check-guide-kind {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--fg-tertiary);
   }
+
+  .check-guide {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong, currentColor);
+    text-underline-offset: 3px;
+  }
+
+  .check-guide:hover { text-decoration-color: currentColor; }
+  .check-guide-kind { margin-right: 6px; display: inline-block; text-decoration: none; }
 
   /* Systems Layout */
   .split-layout {
@@ -755,19 +786,11 @@ html[data-theme="light"] {
   line-height: 21px;
 }
 
-.toc-text { display: flex; flex-direction: column; }
-
 .toc-title {
   font-size: 14px;
   font-weight: 500;
   line-height: 21px;
   color: var(--fg-secondary);
-}
-
-.toc-desc {
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--fg-tertiary);
 }
 
 .toc-item.is-active > .toc-link {
@@ -1202,3 +1225,30 @@ h1 {
 .view-body li::marker { color: var(--fg-tertiary); }
 .view-explain { margin-top: 28px; }
 .view-subhead { font-size: 13.5px; font-weight: 600; color: var(--fg); margin: 0 0 12px; }
+
+/* Syntax highlighting (Shiki css-variables theme, see src/lib/highlight.ts).
+   Greys carry most tokens; green and amber are the guide's highlight colours,
+   and blue is used only here, for keywords. */
+:root,
+html[data-theme="light"] {
+  --shiki-foreground: var(--fg);
+  --shiki-token-comment: var(--fg-tertiary);
+  --shiki-token-punctuation: var(--fg-secondary);
+  --shiki-token-parameter: var(--fg);
+  --shiki-token-function: var(--fg);
+  --shiki-token-keyword: #2a5bd7;
+  --shiki-token-string: var(--safe);
+  --shiki-token-string-expression: var(--safe);
+  --shiki-token-constant: var(--warn);
+  --shiki-token-link: #2a5bd7;
+}
+html[data-theme="dark"] {
+  --shiki-token-keyword: #7ea6ff;
+  --shiki-token-link: #7ea6ff;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --shiki-token-keyword: #7ea6ff;
+    --shiki-token-link: #7ea6ff;
+  }
+}

@@ -64,6 +64,8 @@ export interface ParsedBody {
   intro: string;
   /** Contents of the first fenced code block, if any. */
   code: string | null;
+  /** Language named on that code block's fence, if any. */
+  lang: string | null;
   /** Prose between the code block and the first heading. */
   after: string;
   sections: Section[];
@@ -78,6 +80,7 @@ export function parseBody(body: string): ParsedBody {
   const after: string[] = [];
   const sections: Section[] = [];
   let code: string[] | null = null;
+  let lang: string | null = null;
   let fence: string | null = null;
   let capturing = false;
   let current: Section | null = null;
@@ -92,7 +95,7 @@ export function parseBody(body: string): ParsedBody {
   };
 
   for (const line of body.split('\n')) {
-    const f = line.match(/^(`{3,})/);
+    const f = line.match(/^(`{3,})\s*([\w-]*)/);
     if (fence) {
       if (f && f[1].length >= fence.length && line.trim() === f[1]) {
         fence = null;
@@ -105,6 +108,7 @@ export function parseBody(body: string): ParsedBody {
       fence = f[1];
       if (code === null && !current) {
         code = [];
+        lang = f[2] || null;
         capturing = true;
       }
       continue;
@@ -120,5 +124,5 @@ export function parseBody(body: string): ParsedBody {
     else after.push(line);
   }
   close();
-  return { intro: intro.join('\n').trim(), code: code ? code.join('\n') : null, after: after.join('\n').trim(), sections };
+  return { intro: intro.join('\n').trim(), code: code ? code.join('\n') : null, lang, after: after.join('\n').trim(), sections };
 }

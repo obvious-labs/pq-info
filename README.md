@@ -3,15 +3,15 @@
 A post-quantum readiness field guide for engineering teams migrating to
 post-quantum cryptography. Live at https://pq.info.
 
-Six chapters and a utility page:
+Chapters and utility pages:
 
 | Path | Contents |
 |------|----------|
-| `/` | The nine changes to make first, ranked P0–P3, and what changed in December 2026 |
-| `/checklist/` | Twenty-item migration checklist in five phases, with readiness scoring |
+| `/` | The changes to make first, ranked P0–P3, and what changed in December 2026 |
+| `/checklist/` | Migration checklist in phases, with readiness scoring and links to the relevant guides |
 | `/systems/` | Copy-ready configurations by system (proxies, cloud load balancers, SSH, runtimes, cloud SDKs, databases, secrets, Kubernetes, VPNs, signing, JWTs, PKI) |
 | `/audit/` | CLI endpoint probes and coding-agent audit prompts |
-| `/compromise/` | How five compromise scenarios would play out |
+| `/compromise/` | How compromise scenarios would play out |
 | `/deadlines/` | Dates set by governments and large vendors, with sources |
 | `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
 | `/badges/` | Utility: "post-quantum ready" badges with embed code |
@@ -43,6 +43,7 @@ src/
 ├── lib/data.ts                # loads the Markdown collections for the pages
 ├── lib/markdown.ts            # body parsing and inline Markdown rendering
 ├── lib/chapters.ts            # chapter list, sidebar sections and the Utilities list
+├── lib/highlight.ts           # build-time syntax highlighting (Shiki)
 ├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
 └── styles/global.css
 public/                        # og.png, favicon.svg, robots.txt, sitemap.xml
@@ -100,6 +101,13 @@ Conventions:
 - Prose supports `` `code` ``, `**bold**`, `*emphasis*` and `[links](url)`.
 - A checklist item's file name is its id. Visitors' saved progress is keyed by
   it, so do not rename a checklist file; add a new one instead.
+- Every checklist item lists the pages that cover it in `guides:`, for example
+  `guides: ["systems/tls", "vectors/ecdh", "audit/probes"]`. A reference is
+  `systems/<file name>`, `vectors/<file name>`, `audit/probes`,
+  `audit/prompts`, `deadlines` or `ssl-check`; an unknown one fails the build.
+- Name the language on a code fence (` ```sh `, ` ```nginx `, …) to get syntax
+  highlighting. Token colours are the `--shiki-token-*` variables in
+  `src/styles/global.css`.
 - `deadlines/` entries set `sourced: primary` only when the dates were read on
   the issuing body's own page; otherwise `reported`.
 - When you change a version number or identifier, check it against the

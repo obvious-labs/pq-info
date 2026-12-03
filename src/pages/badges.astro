@@ -1,8 +1,16 @@
 ---
 import CodeBlock from '../components/CodeBlock.svelte';
+import { highlight } from '../lib/highlight';
 import Hero from '../components/Hero.astro';
 import { BADGE_ALT, badges, badgeSrc, embedHtml, embedMarkdown } from '../data/badges';
 import Guide from '../layouts/Guide.astro';
+
+const embeds = await Promise.all(
+  badges.map(async (b) => ({
+    html: await highlight(embedHtml(b), 'html'),
+    markdown: await highlight(embedMarkdown(b), 'markdown'),
+  })),
+);
 ---
 
 <Guide
@@ -13,7 +21,7 @@ import Guide from '../layouts/Guide.astro';
   <Hero
     kicker="Utility · Badges"
     title="Post-quantum ready badges"
-    lead="Three badges for sites and projects that have moved to post-quantum key exchange. Each comes in a light and a dark version and links back to pq.info."
+    lead="Badges for sites and projects that have moved to post-quantum key exchange. Each comes in a light and a dark version and links back to pq.info."
   />
 
   <div class="toolbar" id="self-attested">
@@ -37,7 +45,7 @@ import Guide from '../layouts/Guide.astro';
     </div>
   </div>
 
-  {badges.map((b) => (
+  {badges.map((b, i) => (
     <section class="badge-section" id={b.id}>
       <div class="toolbar">
         <h2 class="toolbar-title">{b.name}</h2>
@@ -51,8 +59,8 @@ import Guide from '../layouts/Guide.astro';
           <img src={badgeSrc(b, true)} alt={BADGE_ALT} width={b.width} height={b.height} />
         </div>
       </div>
-      <CodeBlock client:visible label="HTML" code={embedHtml(b)} />
-      <CodeBlock client:visible label="Markdown" code={embedMarkdown(b)} style="margin-top:0" />
+      <CodeBlock client:visible label="HTML" code={embedHtml(b)} html={embeds[i].html} />
+      <CodeBlock client:visible label="Markdown" code={embedMarkdown(b)} html={embeds[i].markdown} style="margin-top:0" />
       <p class="badge-hint">
         On a dark background, use <code>{b.id}-dark.svg</code> instead.
       </p>

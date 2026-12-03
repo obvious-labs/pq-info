@@ -1,7 +1,8 @@
 // Loads the Markdown collections in src/content/ and shapes them for the pages.
 // Build-time only: islands receive the results as props.
 import { getCollection } from 'astro:content';
-import type { AgentPrompt, CodeSample, Deadline, Phase, Priority, SystemBlueprint, Vector, VectorCard } from '../data/types';
+import type { AgentPrompt, CodeSample, Deadline, GuideLink, Phase, Priority, SystemBlueprint, Vector, VectorCard } from '../data/types';
+import { highlight } from './highlight';
 import { blocks, inline, parseBody, prose } from './markdown';
 
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
@@ -31,26 +32,58 @@ export async function getPhases(): Promise<Phase[]> {
   for (const it of items) {
     if (!phases.some((p) => p.id === it.data.phase)) throw new Error(`src/content: checklist/${it.id} names unknown phase "${it.data.phase}"`);
   }
-  return phases.map((p) => ({
-    id: `phase-${p.id}`,
-    title: p.data.title,
-    tone: p.data.tone,
-    note: (p.body ?? '').trim(),
-    items: items
-      .filter((it) => it.data.phase === p.id)
-      .map((it) => {
-        const parsed = parseBody(it.body ?? '');
-        return {
-          id: it.id,
-          title: it.data.title,
-          descHtml: prose(need(parsed.intro, 'a description', `checklist/${it.id}`)),
-          cmd: parsed.code,
-          owner: it.data.owner,
-          group: it.data.group,
-          core: it.data.core,
-        };
-      }),
-  }));
+  const guide = await guideResolver();
+  return Promise.all(
+    phases.map(async (p) => ({
+      id: `phase-${p.id}`,
+      title: p.data.title,
+      tone: p.data.tone,
+      note: (p.body ?? '').trim(),
+      items: await Promise.all(
+        items
+          .filter((it) => it.data.phase === p.id)
+          .map(async (it) => {
+            const parsed = parseBody(it.body ?? '');
+            return {
+              id: it.id,
+              title: it.data.title,
+              descHtml: prose(need(parsed.intro, 'a description', `checklist/${it.id}`)),
+              cmd: parsed.code,
+              cmdHtml: parsed.code === null ? null : await highlight(parsed.code, parsed.lang),
+              guides: it.data.guides.map((ref) => guide(ref, `checklist/${it.id}`)),
+              owner: it.data.owner,
+              group: it.data.group,
+              core: it.data.core,
+            };
+          }),
+      ),
+    })),
+  );
+}
+
+/** Pages a checklist item can point at besides a blueprint or a scenario. */
+const fixedGuides: Record<string, GuideLink> = {
+  'audit/probes': { kind: 'Audit', label: 'Endpoint probes', href: '/audit/#probes' },
+  'audit/prompts': { kind: 'Audit', label: 'Coding-agent prompts', href: '/audit/#agent-prompts' },
+  deadlines: { kind: 'Chapter', label: 'Deadlines', href: '/deadlines/' },
+  'ssl-check': { kind: 'Utility', label: 'SSL Check', href: '/ssl-check/' },
+};
+
+/**
+ * Turns a checklist item's `guides` references into links:
+ * "systems/<id>", "vectors/<id>", or a key of fixedGuides.
+ * An unknown reference fails the build.
+ */
+async function guideResolver(): Promise<(ref: string, from: string) => GuideLink> {
+  const systems = new Map((await getCollection('systems')).map((e) => [e.id, e.data.label]));
+  const vectors = new Map((await getCollection('vectors')).map((e) => [e.id, e.data.title]));
+  return (ref, from) => {
+    const [dir, id] = ref.split('/');
+    if (fixedGuides[ref]) return fixedGuides[ref];
+    if (dir === 'systems' && systems.has(id)) return { kind: 'Systems', label: systems.get(id)!, href: `/systems/#${id}` };
+    if (dir === 'vectors' && vectors.has(id)) return { kind: 'Compromise', label: vectors.get(id)!, href: `/compromise/#${id}` };
+    throw new Error(`src/content: ${from} names unknown guide "${ref}"`);
+  };
 }
 
 /** Checklist item ids in display order (the sidebar readiness meter needs only these). */
@@ -59,8 +92,10 @@ export async function getChecklistIds(): Promise<string[]> {
 }
 
 export async function getSystems(): Promise<SystemBlueprint[]> {
-  return (await getCollection('systems')).sort(byOrder).map((e) => {
+  const entries = (await getCollection('systems')).sort(byOrder);
+  return Promise.all(entries.map(async (e) => {
     const parsed = parseBody(e.body ?? '');
+    const text = need(parsed.code, 'a code block', `systems/${e.id}`);
     const [lead, ...rest] = need(parsed.intro, 'a lead paragraph', `systems/${e.id}`).split(/\n{2,}/);
     return {
       id: e.id,
@@ -72,11 +107,11 @@ export async function getSystems(): Promise<SystemBlueprint[]> {
       titleHtml: inline(e.data.title),
       leadHtml: prose(lead),
       introHtml: blocks(rest.join('\n\n')),
-      code: { label: e.data.codeLabel, text: need(parsed.code, 'a code block', `systems/${e.id}`) },
+      code: { label: e.data.codeLabel, text, html: await highlight(text, parsed.lang) },
       explainHtml: blocks(parsed.after),
       notes: parsed.sections.map((s) => ({ heading: s.heading, tone: s.tone, bodyHtml: prose(s.body) })),
     };
-  });
+  }));
 }
 
 export async function getVectors(): Promise<Vector[]> {
@@ -117,20 +152,25 @@ export async function getDeadlines(): Promise<Deadline[]> {
 }
 
 export async function getProbes(): Promise<CodeSample[]> {
-  return (await getCollection('probes')).sort(byOrder).map((e, i) => ({
-    label: `${i + 1}. ${e.data.label}`,
-    code: need(parseBody(e.body ?? '').code, 'a code block', `probes/${e.id}`),
+  const entries = (await getCollection('probes')).sort(byOrder);
+  return Promise.all(entries.map(async (e, i) => {
+    const parsed = parseBody(e.body ?? '');
+    const code = need(parsed.code, 'a code block', `probes/${e.id}`);
+    return { label: `${i + 1}. ${e.data.label}`, code, html: await highlight(code, parsed.lang) };
   }));
 }
 
 export async function getPrompts(): Promise<AgentPrompt[]> {
-  return (await getCollection('prompts')).sort(byOrder).map((e, i) => {
+  const entries = (await getCollection('prompts')).sort(byOrder);
+  return Promise.all(entries.map(async (e, i) => {
     const parsed = parseBody(e.body ?? '');
+    const code = need(parsed.code, 'a prompt in a code block', `prompts/${e.id}`);
     return {
       title: `${pad(i + 1)} · ${e.data.title}`,
       descHtml: prose(need(parsed.intro, 'a description', `prompts/${e.id}`)),
       label: e.data.label,
-      code: need(parsed.code, 'a prompt in a code block', `prompts/${e.id}`),
+      code,
+      html: await highlight(code, parsed.lang),
     };
-  });
+  }));
 }

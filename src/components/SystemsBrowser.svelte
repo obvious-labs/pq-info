@@ -48,7 +48,7 @@
         <h2 class="view-title">{@html s.titleHtml}</h2>
         <p class="view-lead">{@html s.leadHtml}</p>
         {#if s.introHtml}<div class="view-body">{@html s.introHtml}</div>{/if}
-        <CodeBlock label={s.code.label} code={s.code.text} />
+        <CodeBlock label={s.code.label} code={s.code.text} html={s.code.html} />
         {#if s.explainHtml}
           <div class="view-body view-explain">
             <h3 class="view-subhead">What this example does</h3>

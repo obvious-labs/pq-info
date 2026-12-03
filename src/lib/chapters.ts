@@ -6,7 +6,6 @@ export interface Chapter {
   screen: Screen;
   num: string;
   title: string;
-  sub: string;
   href: string;
   /** Repo file holding most of this chapter's content ("Edit this page"). */
   source: string;
@@ -23,16 +22,16 @@ export const editUrl = (path: string) => `${REPO_URL}/${path.endsWith('/') ? 'tr
 
 export const chapters: Chapter[] = [
   {
-    screen: 'priority', num: '01', title: 'Priorities', sub: 'What to migrate first', href: '/', source: 'src/pages/index.astro',
+    screen: 'priority', num: '01', title: 'Priorities', href: '/', source: 'src/pages/index.astro',
     sections: [
-      { id: 'principles', label: 'Three principles' },
+      { id: 'principles', label: 'Principles' },
       { id: 'december-2026', label: 'December 2026 update' },
       { id: 'migration-order', label: 'What to migrate first' },
       { id: 'sources', label: 'Sources' },
     ],
   },
   {
-    screen: 'checklist', num: '02', title: 'Checklist', sub: 'Twenty changes, scored', href: '/checklist/', source: 'src/content/checklist/',
+    screen: 'checklist', num: '02', title: 'Checklist', href: '/checklist/', source: 'src/content/checklist/',
     sections: [
       { id: 'phase-a', label: 'A · Inventory' },
       { id: 'phase-b', label: 'B · Transit key exchange' },
@@ -42,29 +41,28 @@ export const chapters: Chapter[] = [
     ],
   },
   // systems lists its blueprints through the SystemsToc island instead
-  { screen: 'systems', num: '03', title: 'Systems', sub: 'Copy-ready configurations', href: '/systems/', source: 'src/content/systems/', sections: [] },
+  { screen: 'systems', num: '03', title: 'Systems', href: '/systems/', source: 'src/content/systems/', sections: [] },
   {
-    screen: 'audit', num: '04', title: 'Audit & Agents', sub: 'Check live endpoints', href: '/audit/', source: 'src/pages/audit.astro',
+    screen: 'audit', num: '04', title: 'Audit & Agents', href: '/audit/', source: 'src/pages/audit.astro',
     sections: [
       { id: 'probes', label: 'Endpoint probes' },
       { id: 'agent-prompts', label: 'Coding-agent prompts' },
     ],
   },
-  { screen: 'compromise', num: '05', title: 'Compromise Vectors', sub: 'How failures play out', href: '/compromise/', source: 'src/content/vectors/', sections: [] },
+  { screen: 'compromise', num: '05', title: 'Compromise Vectors', href: '/compromise/', source: 'src/content/vectors/', sections: [] },
   // deadlines lists its sections from the content files (see pages/deadlines.astro)
-  { screen: 'deadlines', num: '06', title: 'Deadlines', sub: 'Dates set by governments and vendors', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
+  { screen: 'deadlines', num: '06', title: 'Deadlines', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
 ];
 
 export interface Utility {
   id: UtilityId;
   title: string;
-  sub: string;
   href: string;
   source: string;
 }
 
 /** Standalone tools, listed in their own sidebar section. */
 export const utilities: Utility[] = [
-  { id: 'ssl-check', title: 'SSL Check', sub: 'Test a live hostname', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
-  { id: 'badges', title: 'Badges', sub: 'PQ-ready marks to embed', href: '/badges/', source: 'src/pages/badges.astro' },
+  { id: 'ssl-check', title: 'SSL Check', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
+  { id: 'badges', title: 'Badges', href: '/badges/', source: 'src/pages/badges.astro' },
 ];

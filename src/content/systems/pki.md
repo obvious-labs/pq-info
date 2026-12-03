@@ -10,7 +10,7 @@ codeLabel: "Internal ML-DSA-65 CA (OpenSSL 3.5+) and short-lived public certific
 
 Every certificate you hold today is an RSA or elliptic-curve signature. Internally, where you control both trust stores, you can issue `ML-DSA-65` certificates now on stacks that support them. For public sites no CA can issue a post-quantum certificate yet: keep ECDSA leaves with `X25519MLKEM768` key exchange, shorten lifetimes, and be ready to switch.
 
-Certificates are the long-lead item. The change depends on certificate authorities, browsers and libraries as well as on you. There is no recorded-traffic risk, which is why this ranks last, but the lead time is why you start now. The sample shows the two things you can do today: a post-quantum CA for internal services where you control both ends, and shorter-lived public certificates.
+Certificates are the long-lead item. The change depends on certificate authorities, browsers and libraries as well as on you. There is no recorded-traffic risk, which is why this ranks last, but the lead time is why you start now. The sample shows what you can do today: a post-quantum CA for internal services where you control both ends, and shorter-lived public certificates.
 
 ```sh
 # Internal root CA with an ML-DSA-65 key (OpenSSL 3.5+)

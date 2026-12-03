@@ -10,7 +10,7 @@ codeLabel: "age 1.3+ and SOPS 3.12+"
 
 A file encrypted to an RSA or elliptic-curve public key carries its own wrapped key. Anyone who copies the file can keep it until that key can be recovered, so this is the same exposure as recorded network traffic, without a handshake you can upgrade later.
 
-This page is about files, not connections: encrypted backups, secrets committed to Git, and anything else encrypted to a public key and then stored. There are two jobs. Change what new files are encrypted to, and find the files already written. The sample does them in order: a new key, the tool configuration, re-encryption, and a search.
+This page is about files, not connections: encrypted backups, secrets committed to Git, and anything else encrypted to a public key and then stored. Change what new files are encrypted to, and find the files already written. The sample does them in order: a new key, the tool configuration, re-encryption, and a search.
 
 ```sh
 # age 1.4+ generates hybrid post-quantum keys (ML-KEM-768 + X25519) by default

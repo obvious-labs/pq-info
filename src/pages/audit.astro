@@ -26,7 +26,7 @@ const prompts = await getPrompts();
   <div class="notes-cols">
     {probes.map((p) => (
       <div>
-        <CodeBlock client:visible label={p.label} code={p.code} style="margin:24px 0 0; border-top:none; padding-top:0" />
+        <CodeBlock client:visible label={p.label} code={p.code} html={p.html} style="margin:24px 0 0; border-top:none; padding-top:0" />
       </div>
     ))}
   </div>
@@ -42,7 +42,7 @@ const prompts = await getPrompts();
     <div style={`margin-top:${i === 0 ? 32 : 48}px`}>
       <h3 class="p-title">{p.title}</h3>
       <p class="p-desc" set:html={p.descHtml} />
-      <CodeBlock client:visible label={p.label} code={p.code} copyLabel="Copy Prompt" />
+      <CodeBlock client:visible label={p.label} code={p.code} html={p.html} copyLabel="Copy Prompt" />
     </div>
   ))}
 </Guide>

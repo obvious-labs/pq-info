@@ -10,7 +10,7 @@ codeLabel: "Same-Boundary JWT Verification (TypeScript / Node)"
 
 An `ML-DSA-65` signature is 3,309 bytes raw (~4.4 KB Base64), which exceeds the 4 KB cookie limit on its own and crowds default 8 KB header buffers. For tokens issued and verified inside your own backend boundary, switch to 256-bit `HS256` HMAC. For tokens that others verify, plan for ML-DSA.
 
-Tokens are short-lived, so there is nothing stored to decrypt later. The risk is forgery, once a signing key can be recovered from the public key you publish. There are two cases with different answers. For tokens your own services both issue and verify, move to symmetric signing now. For tokens that third parties verify, you need a public-key signature, which means waiting for ML-DSA support and making room for its size. The sample is the first case.
+Tokens are short-lived, so there is nothing stored to decrypt later. The risk is forgery, once a signing key can be recovered from the public key you publish. The answer depends on who verifies the token. For tokens your own services both issue and verify, move to symmetric signing now. For tokens that third parties verify, you need a public-key signature, which means waiting for ML-DSA support and making room for its size. The sample is the first case.
 
 ```ts
 const HMAC_SECRET = Buffer.from(process.env.JWT_HMAC_256_HEX!, 'hex'); // 32 bytes

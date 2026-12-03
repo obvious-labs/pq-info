@@ -10,7 +10,7 @@ codeLabel: "AWS SDK for Java v2, and verifying with CloudTrail"
 
 Every call to KMS, Secrets Manager or S3 carries keys, secrets or data. AWS serves hybrid key exchange on these endpoints; whether a call uses it depends on the SDK and the TLS library underneath it.
 
-This is the App Runtimes page applied to one destination: your cloud provider's API. The endpoints already accept hybrid key exchange. The work is on your side, getting the SDK to offer it and then using the provider's audit log to prove it did. The sample has those three parts: a client setting, a log filter, and an operating system setting for SDKs that use the system OpenSSL.
+This is the App Runtimes page applied to one destination: your cloud provider's API. The endpoints already accept hybrid key exchange. The work is on your side, getting the SDK to offer it and then using the provider's audit log to prove it did. The sample covers each: a client setting, a log filter, and an operating system setting for SDKs that use the system OpenSSL.
 
 ```java
 // AWS SDK for Java v2: the CRT HTTP client (aws-crt-client 2.30.22+).
@@ -29,7 +29,7 @@ sudo update-crypto-policies --set DEFAULT:PQ
 ```
 
 - The Java lines swap the SDK's default HTTP client for the CRT client and turn post-quantum TLS on, then pass that client to the KMS client. From 2.35.11 the flag is already the default; setting it states the intent and covers older versions.
-- The CloudWatch Logs filter matches CloudTrail events with three conditions: the call went to KMS, it came from your code and not from an AWS service acting for you (`invokedBy` is absent), and the recorded key exchange does not contain `MLKEM`. Every match is a caller to fix. An empty result is the goal.
+- The CloudWatch Logs filter matches CloudTrail events where the call went to KMS, it came from your code and not from an AWS service acting for you (`invokedBy` is absent), and the recorded key exchange does not contain `MLKEM`. Every match is a caller to fix. An empty result is the goal.
 - `update-crypto-policies` changes the system-wide policy on Amazon Linux so that anything using the system OpenSSL, such as the Python SDK, offers the hybrid group. It affects every process on the host.
 
 ## Which endpoints {safe}

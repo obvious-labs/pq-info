@@ -10,7 +10,7 @@ codeLabel: "/etc/ssh/sshd_config"
 
 OpenSSH added `mlkem768x25519-sha256` in 9.9 and made it the default in 10.0. `sntrup761x25519-sha512@openssh.com` has been available since 8.5 and the default since 9.0. CIS/STIG hardening templates routinely overwrite `KexAlgorithms` with classical curves.
 
-This applies to every `sshd` you run: bastions, servers, Git hosts, and the machines that automation logs in to. The configuration below is the end state, in which a client that cannot do hybrid key exchange is refused. Reach it in two steps: confirm what your clients negotiate today, using the notes below, then enforce.
+This applies to every `sshd` you run: bastions, servers, Git hosts, and the machines that automation logs in to. The configuration below is the end state, in which a client that cannot do hybrid key exchange is refused. To get there, confirm what your clients negotiate today, using the notes below, then enforce.
 
 ```sshconfig
 # Enforce hybrid post-quantum key exchange only

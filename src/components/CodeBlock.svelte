@@ -2,9 +2,10 @@
   let {
     label,
     code,
+    html = undefined,
     copyLabel = 'Copy',
     style = undefined,
-  }: { label: string; code: string; copyLabel?: string; style?: string } = $props();
+  }: { label: string; code: string; /** highlighted markup for `code` */ html?: string; copyLabel?: string; style?: string } = $props();
 
   let copied = $state(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -22,5 +23,5 @@
     <span>{label}</span>
     <button type="button" class="copy-action" onclick={copy}>{copied ? 'Copied' : copyLabel}</button>
   </div>
-  <pre class="code-pre">{code}</pre>
+  <pre class="code-pre">{#if html}{@html html}{:else}{code}{/if}</pre>
 </div>

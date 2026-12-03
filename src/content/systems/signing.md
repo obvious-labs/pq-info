@@ -10,7 +10,7 @@ codeLabel: "Dual-Signature Updater Verification (Rust)"
 
 Protect desktop apps and CLI self-updaters against signature forgery by requiring both a classical `Ed25519` and a FIPS 204 `ML-DSA-65` signature to pass. Start early: the verifying key ships inside every installed copy, so this is the slowest key you own to replace.
 
-This applies if you ship software that updates itself or that other people verify: desktop apps, CLIs, agents, firmware. A signature cannot be recorded now and broken later, but the key that checks it lives inside every installed copy, so the change takes as long as your slowest user takes to update. The sample is the whole idea in four lines. The real work is around it: creating and guarding a second key, signing with it in the release pipeline, and shipping a version that knows the new key.
+This applies if you ship software that updates itself or that other people verify: desktop apps, CLIs, agents, firmware. A signature cannot be recorded now and broken later, but the key that checks it lives inside every installed copy, so the change takes as long as your slowest user takes to update. The sample is the whole idea. The real work is around it: creating and guarding a second key, signing with it in the release pipeline, and shipping a version that knows the new key.
 
 ```rust
 pub fn verify_update_manifest(payload: &[u8], sigs: &Sigs) -> Result<(), Error> {

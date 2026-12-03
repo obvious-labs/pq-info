@@ -10,13 +10,13 @@ const phases = await getPhases();
 <Guide
   screen="checklist"
   title="Migration checklist — Post Quantum"
-  description="Twenty concrete post-quantum changes: inventory, transit key exchange, public-key-encrypted data, tokens, signatures and certificates — with commands, owners and readiness scoring."
+  description="Concrete post-quantum changes: inventory, transit key exchange, public-key-encrypted data, tokens, signatures and certificates — with commands, owners and readiness scoring."
   readiness={0}
 >
   <Hero
     kicker="Chapter 02 · Checklist"
     title="Migration checklist"
-    lead="Twenty changes in five phases, starting with the inventory: you cannot migrate what you have not found. Nothing is ticked until you tick it, and progress is saved on this device."
+    lead="Start with the inventory: you cannot migrate what you have not found. Nothing is ticked until you tick it, and progress is saved on this device."
   />
   <Checklist client:load phases={phases} />
 </Guide>

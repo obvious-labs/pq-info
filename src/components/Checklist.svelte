@@ -54,7 +54,13 @@
         <div>
           <div class="check-title">{offsets[pi] + ii + 1}. {item.title}</div>
           <p class="check-desc">{@html item.descHtml}</p>
-          {#if item.cmd}<div class="check-cmd">{item.cmd}</div>{/if}
+          {#if item.cmdHtml}<pre class="check-cmd">{@html item.cmdHtml}</pre>{/if}
+          <div class="check-guides">
+            <span class="check-guides-label">Guides</span>
+            {#each item.guides as g}
+              <a href={g.href} class="check-guide"><span class="check-guide-kind">{g.kind}</span>{g.label}</a>
+            {/each}
+          </div>
         </div>
         <div class="p-meta">{item.owner}</div>
       </label>

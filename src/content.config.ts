@@ -35,6 +35,8 @@ export const collections = {
       owner: z.string(),
       group: z.enum(['base', 'hndl', 'auth']),
       core: z.boolean().default(false),
+      /** Related pages: "systems/<id>", "vectors/<id>", "audit/probes", "audit/prompts", "deadlines", "ssl-check". */
+      guides: z.array(z.string()).min(1),
     }),
   }),
   systems: defineCollection({
