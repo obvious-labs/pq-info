@@ -4,15 +4,17 @@ import { agentPages, chapters, editUrl, REPO_URL, utilities, type PageId } from 
 
 interface Props {
   screen: PageId;
+  /** the file "Edit this page" opens, when it is not the chapter's */
+  source?: string;
 }
 const i = chapters.findIndex((c) => c.screen === Astro.props.screen);
 const chapter = chapters[i];
 const utility = [...utilities, ...agentPages].find((u) => u.id === Astro.props.screen);
-const markdown = `/${(chapter?.href ?? utility?.href ?? '/').replace(/^\/|\/$/g, '') || 'index'}.md`;
+const markdown = `/${Astro.url.pathname.replace(/^\/|\/$/g, '') || 'index'}.md`;
 const prev = chapters[i - 1];
 const next = chapters[i + 1];
 const total = String(chapters.length).padStart(2, '0');
-const source = chapter?.source ?? utility?.source;
+const source = Astro.props.source ?? chapter?.source ?? utility?.source;
 ---
 
 <footer class="foot">

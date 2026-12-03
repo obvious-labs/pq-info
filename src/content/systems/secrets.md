@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Data Encrypted to Public Keys"
 title: "age, SOPS, PGP, Sealed Secrets & Key Wrapping"
 codeLabel: "age 1.3+ and SOPS 3.12+"
+seoTitle: "Post-quantum age, SOPS, PGP and Sealed Secrets"
+description: "Move backups and secrets in Git to post-quantum or symmetric recipients with age and SOPS, and find files still encrypted to RSA or elliptic-curve keys."
 ---
 
 A file encrypted to an RSA or elliptic-curve public key carries its own wrapped key. Anyone who copies the file can keep it until that key can be recovered, so this is the same exposure as recorded network traffic, without a handshake you can upgrade later.

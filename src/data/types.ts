@@ -62,6 +62,12 @@ export interface SystemBlueprint {
   tone: Tone;
   kicker: string;
   titleHtml: string;
+  /** The title without Markdown, for headings outside the page and structured data. */
+  titleText: string;
+  seoTitle: string;
+  description: string;
+  /** The source file's last commit date (YYYY-MM-DD). */
+  modified: string;
   /** First paragraph, shown large. */
   leadHtml: string;
   /** Remaining intro paragraphs before the code. */

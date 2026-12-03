@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Software Supply Chain"
 title: "Auto-Updaters & Release Signing (`Ed25519 + ML-DSA-65`)"
 codeLabel: "Dual-Signature Updater Verification (Rust)"
+seoTitle: "Post-quantum release signing: Ed25519 + ML-DSA-65"
+description: "Require both an Ed25519 and an ML-DSA-65 signature in auto-updaters, so a forged classical signature cannot ship an update."
 ---
 
 Protect desktop apps and CLI self-updaters against signature forgery by requiring both a classical `Ed25519` and a FIPS 204 `ML-DSA-65` signature to pass. Start early: the verifying key ships inside every installed copy, so this is the slowest key you own to replace.

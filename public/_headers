@@ -39,3 +39,5 @@
   Link: </badges.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
 /agents/
   Link: </agents.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+/systems/:id/
+  Link: </systems/:id.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"

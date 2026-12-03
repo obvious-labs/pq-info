@@ -3,15 +3,18 @@
 import { ChevronLeft, ChevronRight } from '@lucide/svelte';
 import { pageOrder, type PageId } from '../lib/chapters';
 
+type Link = { title: string; href: string } | null;
 interface Props {
   screen: PageId;
+  /** overrides the page order, as on the system pages */
+  pager?: { prev: Link; next: Link };
 }
 const i = pageOrder.findIndex((p) => p.id === Astro.props.screen);
-const prev = i > 0 ? pageOrder[i - 1] : null;
-const next = i >= 0 ? pageOrder[i + 1] : null;
+const prev = Astro.props.pager ? Astro.props.pager.prev : i > 0 ? pageOrder[i - 1] : null;
+const next = Astro.props.pager ? Astro.props.pager.next : i >= 0 ? pageOrder[i + 1] ?? null : null;
 ---
 
-{i >= 0 && (
+{(prev || next) && (
   <nav class="page-pager" aria-label="Previous and next page">
     {prev ? (
       <a href={prev.href} class="pager-link pager-prev" rel="prev">

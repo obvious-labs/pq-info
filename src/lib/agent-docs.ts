@@ -92,7 +92,7 @@ export async function getDocs(): Promise<Doc[]> {
     path: 'index',
     page: '/',
     title: 'Post-quantum readiness field guide: priorities',
-    summary: 'Principles, what changed in December 2026, the changes to make first ranked P0 to P3, and sources.',
+    summary: 'Principles, what changed in December 2026, the changes to make first ranked P0 to P3, common questions, and sources.',
     group: 'Guide',
     body: [
       'A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change.',
@@ -105,6 +105,7 @@ export async function getDocs(): Promise<Doc[]> {
               `### ${p.data.pri} · ${p.data.title}\n\n- Owner: ${p.data.meta}\n- Change: ${p.data.delta}\n- Guide: ${mdHref(p.data.link.href)}\n\n${clean(p.body ?? '')}`,
           )
           .join('\n\n'),
+      `## ${section('faq').data.title}\n\n` + clean(section('faq').body ?? '', { demote: true }),
       `## Sources\n\n${section('sources').data.note}.\n\n` + clean(section('sources').body ?? '', { demote: true }),
     ].join('\n\n'),
   });
@@ -162,7 +163,7 @@ export async function getDocs(): Promise<Doc[]> {
   for (const s of systems) {
     docs.push({
       path: `systems/${s.id}`,
-      page: `/systems/#${s.id}`,
+      page: `/systems/${s.id}/`,
       title: `${s.data.label}: ${s.data.title.replace(/`/g, '')}`,
       summary: `${s.data.pri}. ${s.data.kicker}.`,
       group: 'Systems',
@@ -352,7 +353,7 @@ const agentsDoc = (reviewedOn: string) => `Everything on pq.info is available wi
 - ${SITE}/.well-known/search?q=<query>: search the guide with keywords or a question. It returns the most relevant sections as Markdown.
 - ${SITE}/data/checklist.json: the checklist as data, with stable item ids.
 
-The HTML pages carry the same text. The Systems page shows one system at a time, but every system is in the page source.
+The HTML pages carry the same text. Each system has its own page, such as ${SITE}/systems/ssh/.
 
 The endpoints are described in ${SITE}/openapi.json and listed in ${SITE}/.well-known/api-catalog.
 

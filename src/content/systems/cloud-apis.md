@@ -6,6 +6,8 @@ tone: "warn"
 kicker: "Calls to Your Cloud Provider"
 title: "AWS Service Endpoints & SDK Clients"
 codeLabel: "AWS SDK for Java v2, and verifying with CloudTrail"
+seoTitle: "Post-quantum TLS for AWS SDKs, KMS and S3"
+description: "Which AWS endpoints accept hybrid ML-KEM key exchange, which SDKs offer it by default, and a CloudTrail filter that finds callers still on classical TLS."
 ---
 
 Every call to KMS, Secrets Manager or S3 carries keys, secrets or data. AWS serves hybrid key exchange on these endpoints; whether a call uses it depends on the SDK and the TLS library underneath it.

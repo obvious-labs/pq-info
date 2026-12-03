@@ -78,11 +78,11 @@ with the file name. Page introductions (the large text under each title) are in
 
 | Folder | One file per | Body |
 |--------|--------------|------|
-| `home/` | Section of the home page (principles, update, sources) | `## Heading` parts; sources are `- ` lists of links |
+| `home/` | Section of the home page (principles, update, common questions, sources) | `## Heading` parts; sources are `- ` lists of links |
 | `priorities/` | Row in "What to migrate first" on the home page | Description |
 | `phases/` | Checklist phase (`a.md` … `e.md`) | The short note shown beside the phase title |
 | `checklist/` | Checklist item | Description, then an optional code block for the command |
-| `systems/` | Blueprint on the Systems page | Lead paragraph, more intro, the code sample, a `- ` walk-through of it, then `## Heading` notes |
+| `systems/` | System page, at `/systems/<file name>/` | Lead paragraph, more intro, the code sample, a `- ` walk-through of it, then `## Heading` notes |
 | `vectors/` | Section of the Compromise Vectors page | Intro, `## Kicker :: Heading` steps, `### Heading` notes |
 | `deadlines/` | Authority or group of dates | Intro, then one `## Date` section per milestone |
 | `probes/` | Command-line probe on the Audit page | One code block |
@@ -95,7 +95,7 @@ with the file name. Page introductions (the large text under each title) are in
 - A heading can carry a tone, which gives it an icon and a colour:
   `## Heading {urgent}`, `{warn}` or `{safe}`.
 - Prose supports `` `code` ``, `**bold**`, `*emphasis*` and `[links](url)`.
-  Link to other pages of the guide with site paths such as `/systems/#ssh`.
+  Link to other pages of the guide with site paths such as `/systems/ssh/`.
 - Name the language on every code fence (` ```sh `, ` ```nginx `, ` ```yaml `)
   to get syntax highlighting. Use ` ```text ` when no language fits.
 - A blueprint whose sample covers several products gets one code block per
@@ -124,13 +124,18 @@ with the file name. Page introductions (the large text under each title) are in
 
 1. Create `src/content/systems/<id>.md`. Copy an existing file for the front
    matter: `order`, `label` (the sidebar name), `pri` (`P0`–`P3`), `tone`,
-   `kicker`, `title` and `codeLabel`.
-2. Write the body in the order the table above gives.
+   `kicker`, `title`, `codeLabel`, and for search, `seoTitle` (up to 70
+   characters, the words someone would search for) and `description` (up to
+   170 characters).
+2. Write the body in the order the table above gives. Make the first paragraph
+   a direct answer: what to change and from which version. Search engines and
+   AI answer engines quote it.
 3. Add `systems/<id>` to the `guides:` of the checklist items it supports.
+4. Render its social preview image: `node scripts/make-og-systems.cjs`.
 
-The blueprint then appears on the Systems page, in the sidebar, in
-`/llms.txt`, as `/systems/<id>.md`, and in the `pq-migrate` skill's
-references. There is nothing else to register.
+The blueprint then gets its page at `/systems/<id>/` and appears in the
+systems list, the sidebar, the sitemap, `/llms.txt`, as `/systems/<id>.md`,
+and in the `pq-migrate` skill's references. There is nothing else to register.
 
 ### Adding a checklist item
 
@@ -142,9 +147,11 @@ is permanent.
 
 ### Adding a page
 
-Add the `.astro` file in `src/pages/`, then list it in `src/lib/chapters.ts`
-(sidebar), in `getDocs()` in `src/lib/agent-docs.ts` (its Markdown edition), in
-`public/_headers` and in `public/sitemap.xml`.
+Add the `.astro` file in `src/pages/`, with a `title` and `description`
+written for search. Then list it in `src/lib/chapters.ts` (sidebar and
+sitemap), its source files in `pageSources` in `src/lib/seo.ts` (its
+"Updated" date), in `getDocs()` in `src/lib/agent-docs.ts` (its Markdown
+edition), and in `public/_headers`.
 
 ## Before you open a pull request
 
@@ -155,4 +162,6 @@ Add the `.astro` file in `src/pages/`, then list it in `src/lib/chapters.ts`
 
 The skill instructions in `src/skills/` and the badge generator in
 `scripts/make-badges.py` follow the same rules. The social preview image is
-`public/og.png`, rendered from `scripts/og/og.html` by `scripts/make-og.cjs`.
+`public/og.png`, rendered from `scripts/og/og.html` by `scripts/make-og.cjs`;
+the system pages' images in `public/og/systems/` come from
+`scripts/make-og-systems.cjs`.

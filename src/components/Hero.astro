@@ -5,10 +5,12 @@ interface Props {
   lead: string;
 }
 const { kicker, title, lead } = Astro.props;
+const updated = Astro.locals.updated;
 ---
 
 <div class="hero">
   {kicker && <span class="kicker">{kicker}</span>}
   <h1>{title}</h1>
   <p class="lead">{lead}</p>
+  {updated && <p class="updated">Updated <time datetime={updated.iso}>{updated.text}</time></p>}
 </div>

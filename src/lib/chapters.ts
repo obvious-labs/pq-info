@@ -32,6 +32,7 @@ export const chapters: Chapter[] = [
       { id: 'principles', label: 'Principles' },
       { id: 'december-2026', label: 'December 2026 update' },
       { id: 'migration-order', label: 'What to migrate first' },
+      { id: 'questions', label: 'Common questions' },
       { id: 'sources', label: 'Sources' },
     ],
   },
@@ -45,8 +46,8 @@ export const chapters: Chapter[] = [
       { id: 'phase-e', label: 'E · Baseline & regression gates' },
     ],
   },
-  // systems lists its blueprints through the SystemsToc island instead
-  { screen: 'systems', num: '03', title: 'Systems', href: '/systems/', source: 'src/content/systems/', sections: [] },
+  // the sidebar lists the system pages instead (Sidebar.astro)
+  { screen: 'systems', num: '03', title: 'Systems', href: '/systems/', source: 'src/pages/systems/index.astro', sections: [] },
   {
     screen: 'audit', num: '04', title: 'Audit & Agents', href: '/audit/', source: 'src/pages/audit.astro',
     sections: [

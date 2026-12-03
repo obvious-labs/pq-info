@@ -1,11 +1,19 @@
 ---
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+// fonts are served from pq.info, not a third party
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter-tight/wght.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import '../styles/global.css';
 import ChapterFooter from '../components/ChapterFooter.astro';
 import PagePager from '../components/PagePager.astro';
 import Sidebar from '../components/Sidebar.astro';
 import type { PageId } from '../lib/chapters';
+import { longDate } from '../lib/modified';
+import { pageCrumb, pageModified, schemaGraph, SITE_NAME } from '../lib/seo';
 
 interface Props {
   screen: PageId;
@@ -14,15 +22,44 @@ interface Props {
   readiness?: number | null;
   /** false for pages with no Markdown edition or chapter footer (the 404 page) */
   edition?: boolean;
+  /** the main heading, for structured data; defaults to the title */
+  headline?: string;
+  /** YYYY-MM-DD; defaults to the newest commit among the page's sources */
+  modified?: string;
+  /** a social preview image under public/, instead of og.png */
+  image?: string;
+  /** breadcrumbs after the chapter, for pages below it */
+  crumbs?: { name: string; href: string }[];
+  /** file the "Edit this page" link opens; defaults to the chapter's */
+  source?: string;
+  /** previous and next for the top pager; defaults to the page order */
+  pager?: { prev: { title: string; href: string } | null; next: { title: string; href: string } | null };
+  faq?: { q: string; a: string }[];
 }
-const { screen, title, description, readiness = null, edition = true } = Astro.props;
+const { screen, title, description, readiness = null, edition = true, headline = title, image = 'og.png', crumbs = [], source, pager, faq } = Astro.props;
+const modified = Astro.props.modified ?? pageModified(screen);
+// the hero shows it (src/components/Hero.astro)
+Astro.locals.updated = edition ? { iso: modified, text: longDate(modified) } : null;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 // the Markdown edition of this page (src/lib/agent-docs.ts)
 const markdown = `/${Astro.url.pathname.replace(/^\/|\/$/g, '') || 'index'}.md`;
 // The image's URL carries a hash of its contents: social platforms cache
 // previews by URL, so a changed image needs a changed URL to be fetched again.
-const ogVersion = createHash('sha256').update(readFileSync('public/og.png')).digest('hex').slice(0, 8);
-const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
+const ogVersion = createHash('sha256').update(readFileSync(`public/${image}`)).digest('hex').slice(0, 8);
+const ogImage = new URL(`/${image}?v=${ogVersion}`, Astro.site).href;
+const schema = edition
+  ? schemaGraph({
+      url,
+      title,
+      headline,
+      description,
+      modified,
+      image: ogImage,
+      crumbs: screen === 'priority' ? crumbs : [pageCrumb(screen), ...crumbs],
+      type: screen === 'priority' && !crumbs.length ? 'home' : screen === 'ssl-check' ? 'app' : 'article',
+      faq,
+    })
+  : null;
 ---
 
 <!doctype html>
@@ -35,7 +72,7 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Post Quantum" />
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:url" content={url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -54,12 +91,6 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
     <meta name="agent:method" content="GET" />
     <meta name="agent:documentation" content="https://pq.info/agents.md" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
     <script is:inline>
       // before first paint: the saved choice, else the system setting
       (function () {
@@ -78,6 +109,7 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
         new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
       })();
     </script>
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <slot name="head" />
   </head>
   <body>
@@ -85,10 +117,10 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
       <Sidebar screen={screen} readiness={readiness} />
       <div class="content">
         <main class="page">
-          {edition && <PagePager screen={screen} />}
+          {edition && <PagePager screen={screen} pager={pager} />}
           <slot />
         </main>
-        {edition && <ChapterFooter screen={screen} />}
+        {edition && <ChapterFooter screen={screen} source={source} />}
       </div>
     </div>
   </body>

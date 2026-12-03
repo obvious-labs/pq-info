@@ -41,9 +41,9 @@ npm run dev
 
 | Path | Contents | Edit in |
 |------|----------|---------|
-| `/` | Principles, what changed in December 2026, the changes to make first ranked P0–P3, sources | `src/content/home/`, `src/content/priorities/` |
+| `/` | Principles, what changed in December 2026, the changes to make first ranked P0–P3, common questions, sources | `src/content/home/`, `src/content/priorities/` |
 | `/checklist/` | Every change, in phases, with readiness scoring and links to the guides | `src/content/checklist/`, `src/content/phases/` |
-| `/systems/` | Configuration by system: proxies, cloud load balancers, SSH, runtimes, cloud SDKs, databases, secrets, Kubernetes, VPNs, signing, JWTs, PKI | `src/content/systems/` |
+| `/systems/`, `/systems/<id>/` | One page per system: proxies, cloud load balancers, SSH, runtimes, cloud SDKs, databases, secrets, Kubernetes, VPNs, signing, JWTs, PKI | `src/content/systems/` |
 | `/audit/` | Command-line endpoint probes and coding-agent audit prompts | `src/content/probes/`, `src/content/prompts/` |
 | `/compromise/` | What an attacker can do when each family of algorithms breaks | `src/content/vectors/` |
 | `/deadlines/` | Dates set by governments and large vendors, with sources | `src/content/deadlines/` |
@@ -62,24 +62,32 @@ src/
 ├── content.config.ts         # front matter schemas: a missing field fails the build
 ├── pages/                    # one .astro file per page, plus the generated .md, .txt, .json and .zip routes
 ├── layouts/Guide.astro       # page shell: head and meta tags, sidebar, footer
-├── components/               # Sidebar, ChapterFooter, CodeBlock (tabs and copy), Notes, Checklist, SystemsBrowser, …
+├── components/               # Sidebar, ChapterFooter, CodeBlock (tabs and copy), Notes, Checklist, SystemIndex, …
 ├── lib/
 │   ├── data.ts               # loads the content for the pages
 │   ├── markdown.ts           # parses content bodies; renders inline Markdown
 │   ├── highlight.ts          # build-time syntax highlighting (Shiki)
 │   ├── chapters.ts           # chapter list and sidebar sections
+│   ├── seo.ts                # structured data (JSON-LD) and each page's source files
+│   ├── modified.ts           # last-changed dates from git, for pages and the sitemap
 │   ├── agent-docs.ts         # Markdown editions, llms.txt, checklist JSON, skill archive
 │   └── stores.ts             # checklist progress and theme
 ├── skills/                   # agent skill instructions; references are generated at build
 └── styles/global.css
-public/                       # og.png, favicon, robots.txt, sitemap.xml, _headers, badges/
+public/                       # og.png, og/systems/, favicon, robots.txt, _headers, badges/
 functions/_middleware.js      # /.well-known/search (Functions run only for /api/* and this)
 functions/api/ssl-check.js    # Cloudflare Pages Function behind the SSL check
-scripts/                      # badge and social-preview generators
+scripts/                      # badge and social-preview image generators
 ```
 
 A few things that are not obvious from the tree:
 
+- **Search metadata.** Each page sets its `<title>` and description. Each
+  system's come from `seoTitle` and `description` in its front matter. The
+  layout adds JSON-LD (site, publisher, article, breadcrumbs, and the home
+  page's FAQ) and an "Updated" date: the date of the last commit to the page's
+  source files, listed in `src/lib/seo.ts`. `/sitemap.xml` is generated with
+  the same dates. Fonts are bundled from npm, not loaded from Google.
 - **Checklist progress and theme** are stored in the visitor's browser
   (`localStorage` keys `pq-checklist` and `pq-theme`). Nothing is sent to a
   server.
