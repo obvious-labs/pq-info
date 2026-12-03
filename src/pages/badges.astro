@@ -1,0 +1,61 @@
+---
+import CodeBlock from '../components/CodeBlock.svelte';
+import Hero from '../components/Hero.astro';
+import { BADGE_ALT, badges, badgeSrc, embedHtml, embedMarkdown } from '../data/badges';
+import Guide from '../layouts/Guide.astro';
+---
+
+<Guide
+  screen="badges"
+  title="Post-quantum ready badges — Post Quantum"
+  description="Self-attested post-quantum ready badges for your website, docs or README, in light and dark versions with copy-ready embed code."
+>
+  <Hero
+    kicker="Utility · Badges"
+    title="Post-quantum ready badges"
+    lead="Three badges for sites and projects that have moved to post-quantum key exchange. Each comes in a light and a dark version and links back to this page."
+  />
+
+  <div class="toolbar" id="self-attested">
+    <h2 class="toolbar-title">What the badge says</h2>
+  </div>
+  <div class="notes-cols" style="margin:24px 0 72px">
+    <div>
+      <h3 class="note-heading">Self-attested</h3>
+      <p class="note-copy">
+        The badge is your own statement. pq.info does not test, verify or certify the sites that display it, and the
+        badge says so on its face.
+      </p>
+    </div>
+    <div>
+      <h3 class="note-heading">When to use it</h3>
+      <p class="note-copy">
+        A reasonable bar: your public hostnames negotiate hybrid post-quantum key exchange
+        (the <a href="/ssl-check/" class="text-link">SSL Check</a> reports PQ YES) and you have worked
+        through the <a href="/checklist/" class="text-link">checklist</a>.
+      </p>
+    </div>
+  </div>
+
+  {badges.map((b) => (
+    <section class="badge-section" id={b.id}>
+      <div class="toolbar">
+        <h2 class="toolbar-title">{b.name}</h2>
+        <span class="toolbar-note">{b.width} × {b.height} · {b.use}</span>
+      </div>
+      <div class="badge-previews">
+        <div class="badge-tile badge-tile-light">
+          <img src={badgeSrc(b)} alt={BADGE_ALT} width={b.width} height={b.height} />
+        </div>
+        <div class="badge-tile badge-tile-dark">
+          <img src={badgeSrc(b, true)} alt={BADGE_ALT} width={b.width} height={b.height} />
+        </div>
+      </div>
+      <CodeBlock client:visible label="HTML" code={embedHtml(b)} />
+      <CodeBlock client:visible label="Markdown" code={embedMarkdown(b)} style="margin-top:0" />
+      <p class="badge-hint">
+        On a dark background, use <code>{b.id}-dark.svg</code> instead.
+      </p>
+    </section>
+  ))}
+</Guide>

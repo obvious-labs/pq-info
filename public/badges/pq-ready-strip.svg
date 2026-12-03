@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="28" viewBox="0 0 272 28" role="img" aria-label="Post-quantum ready (self-attested)"><title>Post-quantum ready (self-attested)</title>
+<rect x="0.5" y="0.5" width="271" height="27" fill="#ffffff" stroke="#111111"/>
+<rect width="34" height="28" fill="#111111"/>
+<text x="17" y="18.5" text-anchor="middle" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#ffffff" textLength="16">PQ</text>
+<text x="44" y="18" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#111111" textLength="124">POST-QUANTUM READY</text>
+<rect x="177" y="11" width="6" height="6" fill="#157f4b"/>
+<text x="190" y="17.5" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#6b6b6b" textLength="72">SELF-ATTESTED</text>
+</svg>
