@@ -40,7 +40,12 @@ function clean(src: string, opts: { demote?: boolean } = {}): string {
   return src
     .split('\n')
     .map((line) => {
-      if (/^`{3,}/.test(line)) fence = !fence;
+      if (/^`{3,}/.test(line)) {
+        fence = !fence;
+        // a tab of a multi-system sample: name it, then a plain fence
+        const t = line.match(/^(`{3,}[\w-]*)\s+title="([^"]*)"/);
+        return t ? `**${t[2]}**\n\n${t[1]}` : line;
+      }
       if (fence) return line;
       let l = line.replace(/^(#{2,3}\s+.*?)\s*\{(urgent|warn|safe)\}\s*$/, '$1').replace(/^(#{2,3}\s+.*?) :: /, '$1: ');
       if (opts.demote) l = l.replace(/^(#{2,3})\s/, '#$1 ');

@@ -12,19 +12,25 @@ AES-256 disk volumes and database snapshots do not need re-encryption. Focus on 
 
 Database connections are internal and long-lived, and they are often left out of TLS reviews, although they carry credentials and every row you read. The setting is on the server. Clients follow once their TLS library offers the hybrid group, which is the App Runtimes page. Each block below is a different server: use the one you run.
 
-```ini
-# PostgreSQL 18+ with OpenSSL 3.5+. The default is X25519:prime256v1,
-# so the hybrid group is NOT offered until you set this.
+```ini title="PostgreSQL"
+# postgresql.conf, PostgreSQL 18+ with OpenSSL 3.5+. The default is
+# X25519:prime256v1, so the hybrid group is NOT offered until you set this.
 ssl = on
 ssl_min_protocol_version = 'TLSv1.3'
 ssl_groups = 'X25519MLKEM768:X25519:prime256v1'
+```
 
-# Redis 8.12+ (earlier versions and Valkey use the OpenSSL defaults)
+```text title="Redis"
+# redis.conf, Redis 8.12+ (earlier versions and Valkey use the OpenSSL defaults)
 tls-groups X25519MLKEM768:X25519:prime256v1
+```
 
-# MySQL 26.7+ with OpenSSL 3.5+
+```sql title="MySQL"
+-- MySQL 26.7+ with OpenSSL 3.5+
 SET GLOBAL tls_kex = 'X25519MLKEM768:secp256r1';
+```
 
+```sh title="Verify"
 # Check any of them from a client machine
 openssl s_client -connect db.internal:5432 -starttls postgres \
   -groups X25519MLKEM768 </dev/null 2>/dev/null | grep "Negotiated TLS1.3 group"

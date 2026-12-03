@@ -12,16 +12,20 @@ A file encrypted to an RSA or elliptic-curve public key carries its own wrapped 
 
 This page is about files, not connections: encrypted backups, secrets committed to Git, and anything else encrypted to a public key and then stored. Change what new files are encrypted to, and find the files already written. The sample does them in order: a new key, the tool configuration, re-encryption, and a search.
 
-```sh
+```sh title="age"
 # age 1.4+ generates hybrid post-quantum keys (ML-KEM-768 + X25519) by default
 # and warns on legacy keys. On 1.3, add -pq.
 age-keygen -o key.txt                # recipient starts with age1pq1...
 age -r age1pq1... -o backup.tar.age backup.tar
+```
 
-# SOPS 3.12+ accepts the same recipients in .sops.yaml
+```yaml title="SOPS"
+# .sops.yaml, SOPS 3.12+: the same recipients as age
 creation_rules:
   - age: age1pq1...
+```
 
+```sh title="Existing files"
 # Re-encrypt existing SOPS files to the new recipient, then remove the old one
 sops updatekeys secrets.enc.yaml
 

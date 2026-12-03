@@ -12,8 +12,8 @@ Managed front ends differ on whether hybrid key exchange is on without you askin
 
 Use this page when a provider terminates TLS for you. Nothing here changes your application: every entry is a setting on a load balancer or CDN. There is one block per provider, and its comment says whether hybrid key exchange is already on or has to be requested.
 
-```hcl
-# AWS ALB / NLB: opt-in. The console defaults to this policy, but the CLI,
+```hcl title="AWS ALB / NLB"
+# Opt-in. The console defaults to this policy, but the CLI,
 # CloudFormation and CDK still default to ELBSecurityPolicy-2016-08.
 resource "aws_lb_listener" "https" {
   port            = 443
@@ -21,25 +21,40 @@ resource "aws_lb_listener" "https" {
   ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   certificate_arn = aws_acm_certificate.default.arn
 }
+```
 
-# AWS API Gateway: REST APIs only, opt-in.
-#   security policy   SecurityPolicy_TLS13_1_2_PQ_2025_09
-#   endpoint access   BASIC first, then STRICT
+```text title="AWS API Gateway"
+# REST APIs only, opt-in.
+security policy   SecurityPolicy_TLS13_1_2_PQ_2025_09
+endpoint access   BASIC first, then STRICT
+```
 
-# AWS CloudFront: on by default for viewers on every security policy.
+```text title="AWS CloudFront"
+# On by default for viewers on every security policy. Nothing to set.
+```
 
-# Google Cloud load balancers: on by default since October 2026.
+```sh title="Google Cloud"
+# On by default for load balancers since October 2026.
 # To make it explicit on an SSL policy:
 gcloud compute ssl-policies update SSL_POLICY_NAME --post-quantum-key-exchange ENABLED
+```
 
-# Azure Front Door (Standard/Premium): on by default.
-#   Per custom domain: "TLS key exchange policy" = Standard, Enhanced or Custom
+```text title="Azure Front Door"
+# Standard/Premium: on by default.
+# Per custom domain:
+TLS key exchange policy = Standard, Enhanced or Custom
+```
 
-# Akamai: client-to-edge on by default on Enhanced TLS. The origin leg is opt-in:
-#   add the behavior "Post Quantum Cryptography (PQC) to Origin"
+```text title="Akamai"
+# Client-to-edge: on by default on Enhanced TLS.
+# The origin leg is opt-in: add the behavior
+Post Quantum Cryptography (PQC) to Origin
+```
 
-# Cloudflare: visitor leg on by default; origin leg automatic when the origin supports it.
-#   To require it: SSL/TLS > Overview > Compliance requirements = Post-quantum hybrid
+```text title="Cloudflare"
+# Visitor leg on by default; origin leg automatic when the origin supports it.
+# To require it:
+SSL/TLS > Overview > Compliance requirements = Post-quantum hybrid
 ```
 
 - The Terraform block is an ordinary HTTPS listener. The only line that matters is `ssl_policy`: this policy offers the hybrid group on TLS 1.3 and keeps TLS 1.2 for older clients. Set it wherever listeners are created outside the console, since those paths still default to the 2016 policy.

@@ -59,6 +59,14 @@ export interface Section {
   body: string;
 }
 
+export interface CodeSample {
+  /** Tab name, from `title="…"` on the fence. */
+  title: string | null;
+  /** Language named on the fence. */
+  lang: string | null;
+  code: string;
+}
+
 export interface ParsedBody {
   /** Prose before the first code block or heading. */
   intro: string;
@@ -66,6 +74,11 @@ export interface ParsedBody {
   code: string | null;
   /** Language named on that code block's fence, if any. */
   lang: string | null;
+  /**
+   * The first code block and any that follow it directly (blank lines only in
+   * between). Several blocks become tabs, one per system.
+   */
+  codes: CodeSample[];
   /** Prose between the code block and the first heading. */
   after: string;
   sections: Section[];
@@ -81,6 +94,9 @@ export function parseBody(body: string): ParsedBody {
   const sections: Section[] = [];
   let code: string[] | null = null;
   let lang: string | null = null;
+  const codes: { title: string | null; lang: string | null; lines: string[] }[] = [];
+  // true from the first code block until the first prose line after it
+  let inGroup = false;
   let fence: string | null = null;
   let capturing = false;
   let current: Section | null = null;
@@ -95,20 +111,24 @@ export function parseBody(body: string): ParsedBody {
   };
 
   for (const line of body.split('\n')) {
-    const f = line.match(/^(`{3,})\s*([\w-]*)/);
+    const f = line.match(/^(`{3,})\s*([\w-]*)(?:\s+title="([^"]*)")?/);
     if (fence) {
       if (f && f[1].length >= fence.length && line.trim() === f[1]) {
         fence = null;
         capturing = false;
-      } else if (capturing) code!.push(line);
+      } else if (capturing) codes[codes.length - 1].lines.push(line);
       else if (current) bodyLines.push(line);
       continue;
     }
     if (f) {
       fence = f[1];
-      if (code === null && !current) {
-        code = [];
-        lang = f[2] || null;
+      if (!current && (code === null || inGroup)) {
+        codes.push({ title: f[3] ?? null, lang: f[2] || null, lines: [] });
+        if (code === null) {
+          code = codes[0].lines;
+          lang = f[2] || null;
+        }
+        inGroup = true;
         capturing = true;
       }
       continue;
@@ -119,10 +139,14 @@ export function parseBody(body: string): ParsedBody {
       current = { level: h[1].length, heading: h[2], tone: (h[3] as Tone) ?? null, body: '' };
       continue;
     }
+    if (line.trim()) inGroup = false;
     if (current) bodyLines.push(line);
     else if (code === null) intro.push(line);
     else after.push(line);
   }
   close();
-  return { intro: intro.join('\n').trim(), code: code ? code.join('\n') : null, lang, after: after.join('\n').trim(), sections };
+  return { intro: intro.join('\n').trim(), code: code ? code.join('\n') : null,
+    lang,
+    codes: codes.map((c) => ({ title: c.title, lang: c.lang, code: c.lines.join('\n') })),
+    after: after.join('\n').trim(), sections };
 }

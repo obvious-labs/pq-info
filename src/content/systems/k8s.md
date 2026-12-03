@@ -12,19 +12,23 @@ East-west traffic carries the same credentials and data as north-south traffic, 
 
 Check both the mesh that encrypts pod-to-pod traffic and the control plane (API server, etcd, kubelets), which the notes below cover. The sample is about the mesh: one switch for the whole mesh, the setting on an individual proxy, and the identity system that issues workload certificates.
 
-```yaml
+```yaml title="Istio"
 # Istio 1.27+: enforce TLS 1.3 with X25519MLKEM768 mesh-wide (marked experimental).
 # Set on istiod; in ambient mode set it on ztunnel as well.
 env:
   - name: COMPLIANCE_POLICY
     value: pqc
+```
 
+```yaml title="Envoy"
 # Envoy 1.40+ includes X25519MLKEM768 in its default curves.
 # On earlier versions, set it explicitly:
 common_tls_context:
   tls_params:
     ecdh_curves: [X25519MLKEM768, X25519, P-256]
+```
 
+```hcl title="SPIRE"
 # SPIRE server 1.14.3+: require a post-quantum key exchange
 server {
   experimental { require_pq_kem = true }

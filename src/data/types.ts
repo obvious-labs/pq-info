@@ -66,7 +66,8 @@ export interface SystemBlueprint {
   leadHtml: string;
   /** Remaining intro paragraphs before the code. */
   introHtml: string;
-  code: { label: string; text: string; html: string };
+  /** The sample: one tab per system when the file has several code blocks. */
+  code: { label: string; tabs: CodeTab[] };
   /** Walk-through of the code sample. */
   explainHtml: string;
   notes: SystemNote[];
@@ -112,4 +113,12 @@ export interface CodeSample {
 export interface AgentPrompt extends CodeSample {
   title: string;
   descHtml: string;
+}
+
+export interface CodeTab {
+  /** Tab name; null when the sample is a single block. */
+  name: string | null;
+  code: string;
+  /** The code, syntax-highlighted. */
+  html: string;
 }

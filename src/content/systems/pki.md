@@ -12,7 +12,7 @@ Every certificate you hold today is an RSA or elliptic-curve signature. Internal
 
 Certificates are the long-lead item. The change depends on certificate authorities, browsers and libraries as well as on you. There is no recorded-traffic risk, which is why this ranks last, but the lead time is why you start now. The sample shows what you can do today: a post-quantum CA for internal services where you control both ends, and shorter-lived public certificates.
 
-```sh
+```sh title="Internal ML-DSA CA"
 # Internal root CA with an ML-DSA-65 key (OpenSSL 3.5+)
 openssl req -x509 -new -newkey mldsa65 -keyout internal-ca.key -out internal-ca.crt \
   -nodes -subj "/CN=Internal Post-Quantum mTLS CA" -days 365
@@ -20,8 +20,10 @@ openssl req -x509 -new -newkey mldsa65 -keyout internal-ca.key -out internal-ca.
 # Confirm a peer authenticates with it
 openssl s_client -connect svc.internal:443 -CAfile internal-ca.crt -brief </dev/null
 #   Signature type: mldsa65
+```
 
-# Public sites: Let's Encrypt short-lived profile (160 hours), new key each renewal
+```sh title="Public certificates"
+# Let's Encrypt short-lived profile (160 hours), new key each renewal
 certbot certonly --preferred-profile shortlived --new-key -d example.com
 ```
 

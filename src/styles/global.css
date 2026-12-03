@@ -1371,3 +1371,28 @@ html[data-theme="dark"] {
 .note-heading.text-warn svg { color: var(--warn); }
 .note-heading.text-safe svg { color: var(--safe); }
 .foot-next .foot-dir { align-self: flex-end; }
+
+/* code samples with one tab per system */
+.code-tabbed .code-bar { padding: 0 8px 0 6px; align-items: stretch; }
+.code-tabs { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.code-tabs::-webkit-scrollbar { display: none; }
+.code-tab {
+  appearance: none;
+  flex: none;
+  padding: 11px 12px 10px;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-tertiary);
+  cursor: pointer;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+.code-tab:hover { color: var(--fg); }
+.code-tab[aria-selected="true"] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--fg); }
+.code-tab:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; border-radius: 4px; }
+.code-tabbed .copy-action { align-self: center; }
+
+/* let wide children (tab rows, code) scroll instead of widening the column */
+.split-layout > * { min-width: 0; }

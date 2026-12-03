@@ -116,7 +116,6 @@ export async function getSystems(): Promise<SystemBlueprint[]> {
   const entries = (await getCollection('systems')).sort(byOrder);
   return Promise.all(entries.map(async (e) => {
     const parsed = parseBody(e.body ?? '');
-    const text = need(parsed.code, 'a code block', `systems/${e.id}`);
     const [lead, ...rest] = need(parsed.intro, 'a lead paragraph', `systems/${e.id}`).split(/\n{2,}/);
     return {
       id: e.id,
@@ -128,7 +127,15 @@ export async function getSystems(): Promise<SystemBlueprint[]> {
       titleHtml: inline(e.data.title),
       leadHtml: prose(lead),
       introHtml: blocks(rest.join('\n\n')),
-      code: { label: e.data.codeLabel, text, html: await highlight(text, parsed.lang) },
+      code: {
+        label: e.data.codeLabel,
+        tabs: await Promise.all(
+          need(parsed.codes.length ? parsed.codes : null, 'a code block', `systems/${e.id}`).map(async (c) => {
+            if (parsed.codes.length > 1 && !c.title) throw new Error(`src/content: systems/${e.id} has several code blocks; each needs title="…"`);
+            return { name: parsed.codes.length > 1 ? c.title : null, code: c.code, html: await highlight(c.code, c.lang) };
+          }),
+        ),
+      },
       explainHtml: blocks(parsed.after),
       notes: parsed.sections.map((s) => ({ heading: s.heading, tone: s.tone, bodyHtml: prose(s.body) })),
     };

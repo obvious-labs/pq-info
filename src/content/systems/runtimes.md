@@ -12,22 +12,30 @@ Ensure your application containers offer `X25519MLKEM768` when acting as TLS cli
 
 This covers outbound connections, where your code is the TLS client. In most cases there is nothing to configure. You need a recent enough runtime or base image, and no pinned group list overriding its default. The sample is a reference list, not a single file: find the lines for each runtime you ship.
 
-```text
+```go title="Go"
 // Go 1.24+: on by default. Leave CurvePreferences unset; a custom list
 // that omits tls.X25519MLKEM768 turns it off.
 tlsCfg := &tls.Config{MinVersion: tls.VersionTLS13}
+```
 
-// Rust: rustls 0.23.27+ with the aws-lc-rs provider prefers it by default.
-// The ring provider has no post-quantum support.
+```text title="Rust"
+# rustls 0.23.27+ with the aws-lc-rs provider prefers it by default.
+# The ring provider has no post-quantum support.
+```
 
-// Java: JDK 27+ prefers it by default (JEP 527).
-//   -Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1   to set explicitly
+```sh title="Java"
+# JDK 27+ prefers it by default (JEP 527). To set it explicitly:
+-Djdk.tls.namedGroups=X25519MLKEM768,x25519,secp256r1
+```
 
+```sh title="Node.js"
 # Node.js bundles its own OpenSSL; the base image's version does not matter.
 node -p process.versions.openssl   # needs 3.5+: Node 22.20+, 24.5+, 25, 26
+```
 
-# Python, Ruby, PHP, .NET on Linux: use the system OpenSSL. 3.5+ offers the
-# hybrid group by default. Base images with OpenSSL 3.5:
+```ini title="Python, Ruby, PHP, .NET"
+# These use the system OpenSSL. 3.5+ offers the hybrid group by default.
+# Base images with OpenSSL 3.5:
 #   Debian 13 (trixie) · Ubuntu 25.10 / 26.04 · Alpine 3.22+ · RHEL 10.1+
 # Debian 12 (bookworm) and Ubuntu 24.04 ship OpenSSL 3.0: no hybrid.
 

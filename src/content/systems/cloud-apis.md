@@ -12,18 +12,22 @@ Every call to KMS, Secrets Manager or S3 carries keys, secrets or data. AWS serv
 
 This is the App Runtimes page applied to one destination: your cloud provider's API. The endpoints already accept hybrid key exchange. The work is on your side, getting the SDK to offer it and then using the provider's audit log to prove it did. The sample covers each: a client setting, a log filter, and an operating system setting for SDKs that use the system OpenSSL.
 
-```java
-// AWS SDK for Java v2: the CRT HTTP client (aws-crt-client 2.30.22+).
+```java title="AWS SDK for Java v2"
+// The CRT HTTP client (aws-crt-client 2.30.22+).
 // From 2.35.11 it prefers post-quantum TLS by default.
 SdkAsyncHttpClient http = AwsCrtAsyncHttpClient.builder()
     .postQuantumTlsEnabled(true)
     .build();
 KmsAsyncClient kms = KmsAsyncClient.builder().httpClient(http).build();
+```
 
-// CloudWatch Logs filter: KMS calls from your own code that did NOT use ML-KEM
-// { ($.eventSource = "kms.amazonaws.com") && ($.userIdentity.invokedBy NOT EXISTS)
-//   && (($.tlsDetails.keyExchange != "*MLKEM*") || ($.tlsDetails.keyExchange NOT EXISTS)) }
+```text title="CloudWatch Logs filter"
+# KMS calls from your own code that did NOT use ML-KEM
+{ ($.eventSource = "kms.amazonaws.com") && ($.userIdentity.invokedBy NOT EXISTS)
+  && (($.tlsDetails.keyExchange != "*MLKEM*") || ($.tlsDetails.keyExchange NOT EXISTS)) }
+```
 
+```sh title="Amazon Linux"
 # Amazon Linux 2023.12+: let the system OpenSSL offer the hybrid group
 sudo update-crypto-policies --set DEFAULT:PQ
 ```

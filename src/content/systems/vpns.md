@@ -9,20 +9,25 @@ codeLabel: "WireGuard pre-shared key · strongSwan 6.0+"
 
 WireGuard's `Noise_IKpsk2` handshake includes a 256-bit `PresharedKey` slot specifically designed to add post-quantum resistance on top of Curve25519. IPsec gateways can add an ML-KEM exchange to IKEv2.
 
-A VPN tunnel can be recorded like any other traffic, and everything inside it inherits its protection. WireGuard has no algorithm negotiation, so its handshake cannot be upgraded in place. You add a secret that both ends mix into the handshake instead. IPsec does negotiate, so it gets a hybrid proposal. The sample covers WireGuard first, then one strongSwan line.
+A VPN tunnel can be recorded like any other traffic, and everything inside it inherits its protection. WireGuard has no algorithm negotiation, so its handshake cannot be upgraded in place. You add a secret that both ends mix into the handshake instead. IPsec does negotiate, so it gets a hybrid proposal. The samples cover WireGuard, then strongSwan.
 
-```sh
+```sh title="WireGuard"
 wg genpsk > /etc/wireguard/pq.psk && chmod 600 /etc/wireguard/pq.psk
 
 # Apply to a running interface (takes a file path):
 wg set wg0 peer <PEER_PUBLIC_KEY> preshared-key /etc/wireguard/pq.psk
 
-# Or in /etc/wireguard/wg0.conf under [Peer] (takes the base64 key itself):
-PresharedKey = <contents of pq.psk>
-
 # Verify every peer has one:
 wg show all preshared-keys
+```
 
+```ini title="wg0.conf"
+# To make it permanent, /etc/wireguard/wg0.conf (takes the base64 key itself):
+[Peer]
+PresharedKey = <contents of pq.psk>
+```
+
+```text title="strongSwan"
 # strongSwan 6.0+ (swanctl.conf): X25519 plus an additional ML-KEM-768 exchange
 proposals = aes256gcm16-prfsha384-x25519-ke1_mlkem768
 ```
