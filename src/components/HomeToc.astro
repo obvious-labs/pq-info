@@ -1,0 +1,29 @@
+---
+// The home page's table of contents. Phones only: wider screens have the sidebar.
+import { ChevronRight } from '@lucide/svelte';
+import { agentPages, chapters, utilities } from '../lib/chapters';
+
+const groups = [
+  { label: 'Chapters', pages: chapters.map((c) => ({ num: c.num, title: c.title, href: c.href === '/' ? '#migration-order' : c.href })) },
+  { label: 'Utilities and agents', pages: [...utilities, ...agentPages].map((u) => ({ num: null, title: u.title, href: u.href })) },
+];
+---
+
+<nav class="home-toc" aria-label="All pages">
+  {groups.map((g) => (
+    <section>
+      <h2 class="home-toc-label">{g.label}</h2>
+      <ol class="home-toc-list">
+        {g.pages.map((p) => (
+          <li>
+            <a href={p.href} class="home-toc-link">
+              {p.num && <span class="home-toc-num">{p.num}</span>}
+              <span class="home-toc-title">{p.title}</span>
+              <ChevronRight size={16} aria-hidden="true" class="home-toc-arrow" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</nav>

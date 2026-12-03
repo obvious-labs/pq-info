@@ -1,6 +1,6 @@
 ---
 import StarButton from './StarButton.svelte';
-import { ArrowUpRight, BadgeCheck, Bot, ScanSearch } from '@lucide/svelte';
+import { ArrowUpRight, BadgeCheck, Bot, Menu, ScanSearch, X } from '@lucide/svelte';
 import { agentPages, chapters, OBVIOUS_AUTHOR_URL, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import { getChecklistIds, getDeadlines, getSystems, getVectors } from '../lib/data';
 import GitHubMark from './GitHubMark.astro';
@@ -29,7 +29,10 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
       <a href="/" class="brand-title">Post Quantum</a>
       <span class="brand-sub">Readiness field guide</span>
     </div>
-    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar-body">Contents</button>
+    <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar-body" aria-label="Open menu">
+      <span class="toggle-icon toggle-open"><Menu size={22} aria-hidden="true" /></span>
+      <span class="toggle-icon toggle-close"><X size={22} aria-hidden="true" /></span>
+    </button>
   </div>
   <div class="sidebar-body" id="sidebar-body">
     <nav class="toc" aria-label="Contents">
@@ -100,9 +103,20 @@ const systemsToc = (await getSystems()).map(({ id, label, pri, tone }) => ({ id,
     if (!sidebar || !toggle) return;
     sidebar.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Close' : 'Contents';
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    // the page behind the open drawer does not scroll
+    document.documentElement.classList.toggle('nav-open', open);
+    if (open) sidebar.querySelector('.sidebar-body')?.scrollTo(0, 0);
   }
   toggle?.addEventListener('click', () => setOpen(!sidebar?.classList.contains('is-open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar?.classList.contains('is-open')) {
+      setOpen(false);
+      toggle?.focus();
+    }
+  });
+  // leaving the phone layout with the drawer open
+  matchMedia('(min-width: 961px)').addEventListener('change', (e) => e.matches && setOpen(false));
   document.addEventListener('pq:close-sidebar', () => setOpen(false));
 
   // scroll-spy for in-page sections

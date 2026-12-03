@@ -1,0 +1,29 @@
+---
+// Previous and next page, at the top of the page on phones.
+import { ChevronLeft, ChevronRight } from '@lucide/svelte';
+import { pageOrder, type PageId } from '../lib/chapters';
+
+interface Props {
+  screen: PageId;
+}
+const i = pageOrder.findIndex((p) => p.id === Astro.props.screen);
+const prev = i > 0 ? pageOrder[i - 1] : null;
+const next = i >= 0 ? pageOrder[i + 1] : null;
+---
+
+{i >= 0 && (
+  <nav class="page-pager" aria-label="Previous and next page">
+    {prev ? (
+      <a href={prev.href} class="pager-link pager-prev" rel="prev">
+        <ChevronLeft size={16} aria-hidden="true" />
+        <span class="sr-only">Previous: </span>{prev.title}
+      </a>
+    ) : <span />}
+    {next && (
+      <a href={next.href} class="pager-link pager-next" rel="next">
+        <span class="sr-only">Next: </span>{next.title}
+        <ChevronRight size={16} aria-hidden="true" />
+      </a>
+    )}
+  </nav>
+)}

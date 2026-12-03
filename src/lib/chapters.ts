@@ -76,3 +76,9 @@ export const utilities: Utility[] = [
 export const agentPages: Utility[] = [
   { id: 'agents', title: 'Skills & Markdown', href: '/agents/', source: 'src/pages/agents.astro' },
 ];
+
+/** Every page in reading order: the chapters, then the utilities and agent pages. */
+export const pageOrder = [
+  ...chapters.map((c) => ({ id: c.screen as PageId, title: `${c.num} ${c.title}`, href: c.href })),
+  ...[...utilities, ...agentPages].map((u) => ({ id: u.id as PageId, title: u.title, href: u.href })),
+];
