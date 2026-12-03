@@ -1,0 +1,13 @@
+---
+import Hero from '../components/Hero.astro';
+import Guide from '../layouts/Guide.astro';
+---
+
+<Guide screen="priority" title="Page not found — Post Quantum" description="This page does not exist." edition={false}>
+  <Hero
+    kicker="404"
+    title="Page not found"
+    lead="This address has no page. Use the sidebar to find what you were looking for, or start from the home page."
+  />
+  <p><a class="button" href="/">Go to the home page</a></p>
+</Guide>

@@ -73,6 +73,7 @@ src/
 ├── skills/                   # agent skill instructions; references are generated at build
 └── styles/global.css
 public/                       # og.png, favicon, robots.txt, sitemap.xml, _headers, badges/
+functions/_middleware.js      # Markdown for `Accept: text/markdown`, and /.well-known/search
 functions/api/ssl-check.js    # Cloudflare Pages Function behind the SSL check
 scripts/                      # badge and social-preview generators
 ```
@@ -89,7 +90,11 @@ A few things that are not obvious from the tree:
   `/llms-full.txt`, every page as `/<page>.md`, `/data/checklist.json`, and the
   skill archive at `/downloads/pq-readiness-skills.zip`. All of these are built
   from `src/content/` by `src/lib/agent-docs.ts`, so editing the content updates
-  them too.
+  them too. A page requested with `Accept: text/markdown` returns its Markdown
+  edition, and `/.well-known/search?q=` searches the guide; both are in
+  `functions/_middleware.js`. The skills are listed in
+  `/.well-known/agent-skills/index.json` and the endpoints in `/openapi.json`
+  and `/.well-known/api-catalog`. Unknown paths return a real 404.
 - **Links** in the sidebar logo and the "Authored by" credit go to obvious.ai
   with UTM parameters (`src/lib/chapters.ts`). Old single-page links such as
   `/#checklist` redirect to the right page.

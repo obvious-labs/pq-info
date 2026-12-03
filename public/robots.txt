@@ -1,6 +1,9 @@
 # pq.info welcomes crawlers and agents, including AI ones.
 # Markdown editions of every page are listed in https://pq.info/llms.txt
+# Content Signals (https://contentsignals.org): the guide may be indexed for
+# search, used as input to answers, and used for training, under CC BY 4.0.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://pq.info/sitemap.xml

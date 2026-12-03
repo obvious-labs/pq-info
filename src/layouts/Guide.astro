@@ -11,8 +11,10 @@ interface Props {
   title: string;
   description: string;
   readiness?: number | null;
+  /** false for pages with no Markdown edition or chapter footer (the 404 page) */
+  edition?: boolean;
 }
-const { screen, title, description, readiness = null } = Astro.props;
+const { screen, title, description, readiness = null, edition = true } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site).href;
 // the Markdown edition of this page (src/lib/agent-docs.ts)
 const markdown = `/${Astro.url.pathname.replace(/^\/|\/$/g, '') || 'index'}.md`;
@@ -43,8 +45,12 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />
+    {edition && <link rel="alternate" type="text/markdown" href={markdown} title="This page as Markdown" />}
     <link rel="alternate" type="text/plain" href="/llms.txt" title="Index of the guide for agents (llms.txt)" />
+    <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown." />
+    <meta name="agent:endpoint" content="https://pq.info/.well-known/search?q={query}" />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:documentation" content="https://pq.info/agents.md" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -72,7 +78,7 @@ const ogImage = new URL(`/og.png?v=${ogVersion}`, Astro.site).href;
         <main class="page">
           <slot />
         </main>
-        <ChapterFooter screen={screen} />
+        {edition && <ChapterFooter screen={screen} />}
       </div>
     </div>
   </body>

@@ -348,9 +348,13 @@ const agentsDoc = (reviewedOn: string) => `Everything on pq.info is available wi
 - ${SITE}/llms.txt: index of every page, with a one-line summary of each.
 - ${SITE}/llms-full.txt: the whole guide in one Markdown file.
 - Any page as Markdown: the address is the page's path with \`.md\` on the end (\`/checklist/\` is \`/checklist.md\`, the home page is \`/index.md\`). Each system has its own file, for example ${mdUrl('systems/tls')}.
+- Content negotiation: request any page with \`Accept: text/markdown\` and you get its Markdown edition instead of HTML.
+- ${SITE}/.well-known/search?q=<query>: search the guide with keywords or a question. It returns the most relevant sections as Markdown.
 - ${SITE}/data/checklist.json: the checklist as data, with stable item ids.
 
-The HTML pages carry the same text. The Systems and Compromise pages show one panel at a time, but every panel is in the page source.
+The HTML pages carry the same text. The Systems page shows one system at a time, but every system is in the page source.
+
+The endpoints are described in ${SITE}/openapi.json and listed in ${SITE}/.well-known/api-catalog.
 
 ## Skills
 
@@ -360,7 +364,7 @@ ${SITE}/downloads/pq-readiness-skills.zip holds three agent skills in the Agent 
 - \`pq-migrate\`: plan and make the changes in priority order, using the checklist and the per-system configurations.
 - \`pq-verify\`: confirm what live endpoints negotiate and catch regressions.
 
-Unzip it into the skills directory your agent reads (for Claude Code, \`.claude/skills/\` in a project or \`~/.claude/skills/\`). The individual files are also served on their own, starting at ${SITE}/skills/README.md.
+Unzip it into the skills directory your agent reads (for Claude Code, \`.claude/skills/\` in a project or \`~/.claude/skills/\`). The individual files are also served on their own, starting at ${SITE}/skills/README.md, and listed with their digests in ${SITE}/.well-known/agent-skills/index.json.
 
 ## Check a hostname
 
@@ -390,7 +394,7 @@ export async function llmsTxt(): Promise<string> {
 
 > A field guide for engineering teams moving off RSA and elliptic-curve cryptography: what to change first, the exact configuration for each system, how to verify it, and the dates that apply. Content last reviewed ${await reviewed()}.
 
-Every page has a Markdown edition at its path plus \`.md\`. The whole guide in one file is at ${SITE}/llms-full.txt. The recommendations use hybrid key exchange (\`X25519MLKEM768\` on TLS 1.3, \`mlkem768x25519-sha256\` on SSH) with a classical fallback, and leave symmetric cryptography as it is.
+Every page has a Markdown edition at its path plus \`.md\`, also served for \`Accept: text/markdown\`. The whole guide in one file is at ${SITE}/llms-full.txt. The recommendations use hybrid key exchange (\`X25519MLKEM768\` on TLS 1.3, \`mlkem768x25519-sha256\` on SSH) with a classical fallback, and leave symmetric cryptography as it is.
 
 ## Guide
 
@@ -405,6 +409,7 @@ ${list('Systems')}
 ${list('Tools')}
 - [Checklist as JSON](${SITE}/data/checklist.json): the checklist items with ids, phases, owners, commands and guide links.
 - [Agent skills](${SITE}/downloads/pq-readiness-skills.zip): zip archive of the pq-inventory, pq-migrate and pq-verify skills.
+- [Search](${SITE}/.well-known/search?q=ssh): \`GET /.well-known/search?q=<query>\` returns the most relevant sections as Markdown.
 
 ## Optional
 

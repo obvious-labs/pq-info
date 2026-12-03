@@ -1,0 +1,70 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "pq.info",
+    "version": "1.0.0",
+    "description": "Read-only endpoints of pq.info, the post-quantum readiness field guide. No key is needed.",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "servers": [{ "url": "https://pq.info" }],
+  "paths": {
+    "/api/ssl-check": {
+      "get": {
+        "operationId": "sslCheck",
+        "summary": "Check a public hostname for hybrid ML-KEM key exchange",
+        "description": "Runs through the Qualys SSL Labs API. While status is 'scanning', wait about 6 seconds and repeat the request. Documentation: https://pq.info/ssl-check.md",
+        "parameters": [
+          { "name": "domain", "in": "query", "required": true, "description": "A bare public hostname, such as example.com.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "A result. 'status' is 'scanning', 'error' or 'ready'.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "type": "string", "enum": ["scanning", "error", "ready"] },
+                    "domain": { "type": "string" },
+                    "pq": { "type": "boolean", "description": "Every endpoint negotiates a post-quantum hybrid group." },
+                    "pqPartial": { "type": "boolean", "description": "Some endpoints do and some do not." },
+                    "pqGroups": { "type": "array", "items": { "type": "string" } },
+                    "grade": { "type": ["string", "null"] },
+                    "endpoints": { "type": "array", "items": { "type": "object" } },
+                    "error": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "The hostname is not valid." }
+        }
+      }
+    },
+    "/.well-known/search": {
+      "get": {
+        "operationId": "search",
+        "summary": "Search the guide",
+        "description": "Returns the most relevant sections of the guide as Markdown.",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "description": "Keywords or a question.", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Matching sections.", "content": { "text/markdown": { "schema": { "type": "string" } } } },
+          "400": { "description": "No query was given." }
+        }
+      }
+    },
+    "/data/checklist.json": {
+      "get": {
+        "operationId": "checklist",
+        "summary": "The readiness checklist as data",
+        "description": "Every checklist item with its id, phase, owner, command and links to the guides.",
+        "responses": {
+          "200": { "description": "The checklist.", "content": { "application/json": { "schema": { "type": "object" } } } }
+        }
+      }
+    }
+  }
+}

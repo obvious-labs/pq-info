@@ -8,6 +8,13 @@
   Access-Control-Allow-Origin: *
 /llms-full.txt
   Access-Control-Allow-Origin: *
+/openapi.json
+  Access-Control-Allow-Origin: *
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+  Access-Control-Allow-Origin: *
+/.well-known/agent-skills/*
+  Access-Control-Allow-Origin: *
 /data/*
   Access-Control-Allow-Origin: *
 /skills/*
@@ -15,7 +22,7 @@
 /downloads/*
   Access-Control-Allow-Origin: *
 /
-  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain", </.well-known/api-catalog>; rel="api-catalog", </openapi.json>; rel="service-desc"; type="application/openapi+json"
 /checklist/
   Link: </checklist.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="alternate"; type="text/plain"
 /systems/

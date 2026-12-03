@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://pq.info/api/ssl-check",
+      "service-desc": [{ "href": "https://pq.info/openapi.json", "type": "application/openapi+json" }],
+      "service-doc": [{ "href": "https://pq.info/ssl-check.md", "type": "text/markdown" }]
+    },
+    {
+      "anchor": "https://pq.info/.well-known/search",
+      "service-desc": [{ "href": "https://pq.info/openapi.json", "type": "application/openapi+json" }],
+      "service-doc": [{ "href": "https://pq.info/agents.md", "type": "text/markdown" }]
+    },
+    {
+      "anchor": "https://pq.info/data/checklist.json",
+      "service-desc": [{ "href": "https://pq.info/openapi.json", "type": "application/openapi+json" }],
+      "service-doc": [{ "href": "https://pq.info/agents.md", "type": "text/markdown" }]
+    }
+  ]
+}
