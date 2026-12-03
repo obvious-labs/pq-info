@@ -72,7 +72,7 @@ const PAGES = {
   },
   audit: {
     path: 'audit/', dir: 'audit', title: 'Audit & agent prompts — Post Quantum',
-    description: 'CLI probes for live TLS and SSH endpoints plus copy-ready prompts that turn any coding agent into a post-quantum repository auditor.',
+    description: 'Live SSL checks for any hostname, CLI probes for live TLS and SSH endpoints, plus copy-ready prompts that turn any coding agent into a post-quantum repository auditor.',
   },
   compromise: {
     path: 'compromise/', dir: 'compromise', title: 'Compromise vectors — Post Quantum',
@@ -104,6 +104,80 @@ window.addEventListener('load', function () {
   if (btn) btn.click();
 });
 </script>` : ''
+  const auditTool = meta.dir === 'audit' ? `
+<script>
+(function () {
+  var form = document.getElementById('ssl-form');
+  if (!form) return;
+  var input = document.getElementById('ssl-domain');
+  var statusEl = document.getElementById('ssl-status');
+  var resultsEl = document.getElementById('ssl-results');
+  var timer = null, tries = 0;
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML; }
+  function gradeColor(g) {
+    var c = (g || '?').charAt(0).toUpperCase();
+    if (c === 'A') return 'var(--safe)';
+    if (c === 'B' || c === 'C') return 'var(--warn)';
+    return 'var(--urgent)';
+  }
+  function fmt(iso) { try { return new Date(iso).toISOString().slice(0, 10); } catch (e) { return String(iso); } }
+
+  function show(kind, html) { statusEl.innerHTML = html; statusEl.className = 'ssl-status' + (kind === 'err' ? ' err' : ''); }
+
+  function render(r) {
+    var first = r.endpoints.filter(function (e) { return e.grade; })[0] || r.endpoints[0] || {};
+    var cert = r.cert || {};
+    var head = '';
+    if (first.grade) {
+      head += '<div class="ssl-head">'
+        + '<span class="ssl-grade" style="color:' + gradeColor(first.grade) + '">' + esc(first.grade) + '</span>'
+        + '<span class="ssl-cert">'
+        + esc(cert.issuedBy || 'unknown issuer') + ' &middot; valid to ' + esc(cert.validTo ? fmt(cert.validTo) : '?')
+        + (cert.daysLeft != null ? ' (' + cert.daysLeft + ' day' + (cert.daysLeft === 1 ? '' : 's') + ' left)' : '')
+        + '<br/>' + esc(cert.subject || r.domain) + ' &middot; ' + cert.altNames + ' SAN entr' + (cert.altNames === 1 ? 'y' : 'ies')
+        + (cert.keyAlg ? ' &middot; ' + esc(cert.keyAlg) + (cert.keySize ? ' ' + esc(cert.keySize) : '') : '')
+        + (cert.sigAlg ? ' &middot; ' + esc(cert.sigAlg) : '')
+        + '</span></div>';
+    }
+    var rows = r.endpoints.map(function (e) {
+      return '<tr><td>' + esc(e.ip || '?') + '</td>'
+        + '<td style="color:' + (e.grade ? gradeColor(e.grade) : 'var(--fg-tertiary)') + '">' + esc(e.grade || 'unrated') + '</td>'
+        + '<td>' + (e.tls && e.tls.length ? e.tls.map(esc).join(', ') : esc(e.note || 'n/a')) + '</td></tr>';
+    }).join('');
+    resultsEl.innerHTML = head
+      + '<table class="ssl-table"><thead><tr><th>Endpoint</th><th>Grade</th><th>TLS versions</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    resultsEl.hidden = false;
+  }
+
+  function poll(domain) {
+    tries++;
+    if (tries > 25) { show('err', 'Still scanning &mdash; fresh assessments can take a couple of minutes. Run the check again in a moment.'); return; }
+    fetch('/api/ssl-check?domain=' + encodeURIComponent(domain))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.status === 'ready') { render(j); show('', 'Scan complete for ' + esc(j.domain) + '.'); }
+        else if (j.status === 'scanning') { timer = setTimeout(function () { poll(domain); }, 6000); }
+        else { show('err', esc(j.error || 'Check failed.')); }
+      })
+      .catch(function () { show('err', 'Network error &mdash; try again.'); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = input.value.trim().replace(/^https?:\\/\\//, '').replace(/\\/.*$/, '');
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}$/i.test(d)) {
+      show('err', 'Enter a hostname, e.g. api.yourdomain.com');
+      return;
+    }
+    if (timer) clearTimeout(timer);
+    tries = 0;
+    resultsEl.hidden = true;
+    show('', 'Checking ' + esc(d) + ' &hellip;');
+    poll(d);
+  });
+})();
+</script>` : ''
   return `<!DOCTYPE html>
 <html lang="en" data-theme="light">
 <head>
@@ -133,7 +207,7 @@ window.addEventListener('load', function () {
 </head>
 <body id="app-root">
 ${screenHtml}
-<script src="/site.js" defer></script>${systemsTab}
+<script src="/site.js" defer></script>${systemsTab}${auditTool}
 </body>
 </html>
 `

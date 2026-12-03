@@ -10,7 +10,7 @@ Five pages:
 | `/` | The seven changes to make first, ranked P0–P4 |
 | `/checklist/` | Twelve-item migration checklist with readiness scoring |
 | `/systems/` | Copy-ready configurations by system (TLS, SSH, JWTs, runtimes, databases, VPNs, updaters, PKI) |
-| `/audit/` | CLI endpoint probes and coding-agent audit prompts |
+| `/audit/` | Live SSL checker, CLI endpoint probes and coding-agent audit prompts |
 | `/compromise/` | How five real compromise scenarios play out |
 
 ## Structure
@@ -29,6 +29,11 @@ deploy/
 ├── robots.txt
 └── sitemap.xml
 ```
+
+`functions/api/ssl-check.js` is a Cloudflare Pages Function serving
+`GET /api/ssl-check?domain=<hostname>` — it proxies the SSL Labs public API
+(cached READY results for 30 minutes) and backs the "Live SSL Check" tool on
+the audit page.
 
 The five pages are generated from the original single-file prototype by
 `build.mjs` (kept out of the deploy directory): it extracts the shared CSS and
