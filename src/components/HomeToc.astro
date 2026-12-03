@@ -4,8 +4,8 @@ import { ChevronRight } from '@lucide/svelte';
 import { agentPages, chapters, utilities } from '../lib/chapters';
 
 const groups = [
-  { label: 'Chapters', pages: chapters.map((c) => ({ num: c.num, title: c.title, blurb: c.blurb, href: c.href === '/' ? '#migration-order' : c.href })) },
-  { label: 'Utilities and agents', pages: [...utilities, ...agentPages].map((u) => ({ num: null, title: u.title, blurb: u.blurb, href: u.href })) },
+  { label: 'Chapters', pages: chapters.map((c) => ({ num: c.num, title: c.title, href: c.href === '/' ? '#migration-order' : c.href })) },
+  { label: 'Utilities and agents', pages: [...utilities, ...agentPages].map((u) => ({ num: null, title: u.title, href: u.href })) },
 ];
 ---
 
@@ -18,10 +18,7 @@ const groups = [
           <li>
             <a href={p.href} class="home-toc-link">
               {p.num && <span class="home-toc-num">{p.num}</span>}
-              <span class="home-toc-text">
-                <span class="home-toc-title">{p.title}</span>
-                <span class="home-toc-blurb">{p.blurb}</span>
-              </span>
+              <span class="home-toc-title">{p.title}</span>
               <ChevronRight size={16} aria-hidden="true" class="home-toc-arrow" />
             </a>
           </li>

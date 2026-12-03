@@ -7,8 +7,6 @@ export interface Chapter {
   screen: Screen;
   num: string;
   title: string;
-  /** one line, for the table of contents on the home page */
-  blurb: string;
   href: string;
   /** Repo file holding most of this chapter's content ("Edit this page"). */
   source: string;
@@ -29,7 +27,7 @@ export const editUrl = (path: string) => `${REPO_URL}/${path.endsWith('/') ? 'tr
 
 export const chapters: Chapter[] = [
   {
-    screen: 'priority', blurb: 'What to change first, ranked P0 to P3', num: '01', title: 'Priorities', href: '/', source: 'src/pages/index.astro',
+    screen: 'priority', num: '01', title: 'Priorities', href: '/', source: 'src/pages/index.astro',
     sections: [
       { id: 'principles', label: 'Principles' },
       { id: 'december-2026', label: 'December 2026 update' },
@@ -38,7 +36,7 @@ export const chapters: Chapter[] = [
     ],
   },
   {
-    screen: 'checklist', blurb: 'Every change in phases, with progress saved on this device', num: '02', title: 'Checklist', href: '/checklist/', source: 'src/content/checklist/',
+    screen: 'checklist', num: '02', title: 'Checklist', href: '/checklist/', source: 'src/content/checklist/',
     sections: [
       { id: 'phase-a', label: 'A · Inventory' },
       { id: 'phase-b', label: 'B · Transit key exchange' },
@@ -48,17 +46,17 @@ export const chapters: Chapter[] = [
     ],
   },
   // systems lists its blueprints through the SystemsToc island instead
-  { screen: 'systems', blurb: 'Configuration for proxies, load balancers, SSH, runtimes and PKI', num: '03', title: 'Systems', href: '/systems/', source: 'src/content/systems/', sections: [] },
+  { screen: 'systems', num: '03', title: 'Systems', href: '/systems/', source: 'src/content/systems/', sections: [] },
   {
-    screen: 'audit', blurb: 'Probes for live endpoints and prompts for coding agents', num: '04', title: 'Audit & Agents', href: '/audit/', source: 'src/pages/audit.astro',
+    screen: 'audit', num: '04', title: 'Audit & Agents', href: '/audit/', source: 'src/pages/audit.astro',
     sections: [
       { id: 'probes', label: 'Endpoint probes' },
       { id: 'agent-prompts', label: 'Coding-agent prompts' },
     ],
   },
-  { screen: 'compromise', blurb: 'What would break if each family of algorithms failed', num: '05', title: 'Compromise Vectors', href: '/compromise/', source: 'src/content/vectors/', sections: [] }, // sections come from the content files
+  { screen: 'compromise', num: '05', title: 'Compromise Vectors', href: '/compromise/', source: 'src/content/vectors/', sections: [] }, // sections come from the content files
   // deadlines lists its sections from the content files (see pages/deadlines.astro)
-  { screen: 'deadlines', blurb: 'Dates set by governments and large vendors', num: '06', title: 'Deadlines', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
+  { screen: 'deadlines', num: '06', title: 'Deadlines', href: '/deadlines/', source: 'src/content/deadlines/', sections: [] },
 ];
 
 export interface Utility {
@@ -66,18 +64,17 @@ export interface Utility {
   title: string;
   href: string;
   source: string;
-  blurb: string;
 }
 
 /** Standalone tools, listed in their own sidebar section. */
 export const utilities: Utility[] = [
-  { id: 'ssl-check', blurb: 'Test a hostname for post-quantum key exchange', title: 'SSL Check', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
-  { id: 'badges', blurb: 'Post-quantum ready badges with embed code', title: 'Badges', href: '/badges/', source: 'src/pages/badges.astro' },
+  { id: 'ssl-check', title: 'SSL Check', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
+  { id: 'badges', title: 'Badges', href: '/badges/', source: 'src/pages/badges.astro' },
 ];
 
 /** Pages for agents and other programs, in their own sidebar section. */
 export const agentPages: Utility[] = [
-  { id: 'agents', blurb: 'Agent skills and Markdown editions of the guide', title: 'Skills & Markdown', href: '/agents/', source: 'src/pages/agents.astro' },
+  { id: 'agents', title: 'Skills & Markdown', href: '/agents/', source: 'src/pages/agents.astro' },
 ];
 
 /** Every page in reading order: the chapters, then the utilities and agent pages. */
