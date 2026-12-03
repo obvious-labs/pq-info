@@ -208,7 +208,7 @@
   /* Priority Rows — Pure Typographic Hierarchy */
   .priority-row {
     display: grid;
-    grid-template-columns: 140px 1fr 200px;
+    grid-template-columns: 48px 1fr 200px;
     gap: 40px;
     padding: 36px 0;
     border-bottom: 1px solid var(--hairline);
@@ -1005,7 +1005,7 @@ h1 {
 
 /* narrower content: tighten the three-column priority rows */
 @media (max-width: 1240px) {
-  .priority-row { grid-template-columns: 120px 1fr; gap: 12px 32px; }
+  .priority-row { grid-template-columns: 48px 1fr; gap: 12px 32px; }
   .priority-row .p-meta { grid-column: 2; text-align: left; }
   .priority-row .p-meta > div { display: inline; margin-right: 16px; }
 }
@@ -1105,3 +1105,33 @@ h1 {
 }
 
 .review-name { color: var(--fg-secondary); }
+
+/* priority level badge */
+.p-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* neutral unless a tone class (text-urgent, ...) sets the colour */
+:where(.p-badge) { color: var(--fg-secondary); }
+
+.priority-row { align-items: start; }
+
+/* second sidebar section */
+.toc-label-next { margin-top: 32px; }
+
+.text-link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--fg-tertiary);
+  text-underline-offset: 3px;
+}
+
+.text-link:hover { text-decoration-color: var(--fg); }

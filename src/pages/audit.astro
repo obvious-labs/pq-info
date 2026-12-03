@@ -1,7 +1,6 @@
 ---
 import CodeBlock from '../components/CodeBlock.svelte';
 import Hero from '../components/Hero.astro';
-import SslChecker from '../components/SslChecker.svelte';
 import { probes, prompts } from '../data/audit';
 import Guide from '../layouts/Guide.astro';
 ---
@@ -9,7 +8,7 @@ import Guide from '../layouts/Guide.astro';
 <Guide
   screen="audit"
   title="Audit & agent prompts — Post Quantum"
-  description="Live SSL checks for any hostname, CLI probes for live TLS and SSH endpoints, plus copy-ready prompts that turn any coding agent into a post-quantum repository auditor."
+  description="CLI probes for live TLS and SSH endpoints, plus copy-ready prompts that turn any coding agent into a post-quantum repository auditor."
 >
   <Hero
     kicker="Chapter 04 · Audit & Agents"
@@ -21,28 +20,19 @@ import Guide from '../layouts/Guide.astro';
     <h2 class="toolbar-title">1. Live Endpoint Probes</h2>
     <span class="toolbar-note">Inspect actual negotiated handshakes</span>
   </div>
-  <div class="notes-cols" style="margin-bottom:72px">
+  <div class="notes-cols">
     {probes.map((p) => (
       <div>
         <CodeBlock client:visible label={p.label} code={p.code} style="margin:24px 0 0; border-top:none; padding-top:0" />
       </div>
     ))}
   </div>
-
-  <div class="toolbar" id="ssl-check">
-    <h2 class="toolbar-title">2. Live SSL Check</h2>
-  </div>
-  <div style="margin:24px 0 72px">
-    <p class="p-desc">
-      Check any public hostname for post-quantum readiness: whether it negotiates ML-KEM hybrid key exchange,
-      certificate issuer and expiry, per-endpoint grade, and supported TLS versions. Results come from the SSL Labs
-      API; a fresh scan can take up to a minute.
-    </p>
-    <SslChecker client:visible />
-  </div>
+  <p class="p-desc" style="margin:32px 0 72px">
+    No terminal handy? The <a href="/ssl-check/" class="text-link">SSL Check</a> utility runs the same test on any public hostname from the browser.
+  </p>
 
   <div class="toolbar" id="agent-prompts">
-    <h2 class="toolbar-title">3. Coding-Agent Prompts</h2>
+    <h2 class="toolbar-title">2. Coding-Agent Prompts</h2>
     <span class="toolbar-note">Copy and run against your repos</span>
   </div>
   {prompts.map((p, i) => (

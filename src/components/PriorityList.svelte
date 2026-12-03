@@ -1,6 +1,6 @@
 <script lang="ts">
   import { priorities } from '../data/priorities';
-  import { dotClass, toneClass } from '../data/types';
+  import { toneClass } from '../data/types';
 
   const roles = ['All', 'Infra', 'Backend', 'Client', 'Security'] as const;
   let role: (typeof roles)[number] = $state('All');
@@ -18,10 +18,7 @@
 <div>
   {#each priorities as p}
     <article class="priority-row" hidden={role !== 'All' && p.role !== role}>
-      <div>
-        <span class="p-tag {toneClass(p.tone)}"><span class={dotClass(p.tone)}></span>{p.tag}</span>
-        <span class="p-window">{p.window}</span>
-      </div>
+      <span class="p-badge {toneClass(p.tone)}">{p.pri}</span>
       <div>
         <h3 class="p-title">{p.title}</h3>
         <p class="p-desc">{@html p.desc}</p>

@@ -3,15 +3,16 @@
 A post-quantum readiness field guide for engineering teams migrating to
 post-quantum cryptography. Live at https://pq.info.
 
-Five pages:
+Five chapters and a utility page:
 
 | Path | Contents |
 |------|----------|
 | `/` | The seven changes to make first, ranked P0–P4 |
 | `/checklist/` | Twelve-item migration checklist with readiness scoring |
 | `/systems/` | Copy-ready configurations by system (TLS, SSH, JWTs, runtimes, databases, VPNs, updaters, PKI) |
-| `/audit/` | Live SSL checker, CLI endpoint probes and coding-agent audit prompts |
+| `/audit/` | CLI endpoint probes and coding-agent audit prompts |
 | `/compromise/` | How five real compromise scenarios play out |
+| `/ssl-check/` | Utility: live SSL checker with a post-quantum verdict |
 
 ## Structure
 
@@ -21,7 +22,7 @@ for the interactive parts. It builds to static HTML in `dist/`.
 ```
 src/
 ├── layouts/Guide.astro        # page shell: head/meta, sidebar, chapter footer
-├── pages/                     # one .astro file per chapter (index, checklist, systems, audit, compromise)
+├── pages/                     # one .astro file per chapter (index, checklist, systems, audit, compromise) plus ssl-check
 ├── components/
 │   ├── Sidebar.astro          # field-guide contents, mobile drawer, section scroll-spy
 │   ├── ChapterFooter.astro    # previous / next chapter
@@ -35,7 +36,7 @@ src/
 │   ├── CodeBlock.svelte       # code sample with copy button
 │   ├── Readiness.svelte, ThemeToggle.svelte
 ├── data/                      # page content: priorities, checklist, systems, vectors, audit prompts
-├── lib/chapters.ts            # chapter list and sidebar sections
+├── lib/chapters.ts            # chapter list, sidebar sections and the Utilities list
 ├── lib/stores.ts              # shared state (checklist progress, active blueprint, theme)
 └── styles/global.css
 public/                        # og.png, favicon.svg, robots.txt, sitemap.xml
@@ -51,7 +52,7 @@ The sidebar's logo mark links to Obvious with UTM parameters
 `functions/api/ssl-check.js` is a Cloudflare Pages Function serving
 `GET /api/ssl-check?domain=<hostname>` — it proxies the SSL Labs public API
 (cached READY results for 30 minutes) and backs the "Live SSL Check" tool on
-the audit page. The tool leads with a post-quantum verdict: whether the host
+the SSL Check utility page. The tool leads with a post-quantum verdict: whether the host
 negotiates ML-KEM hybrid key exchange (e.g. X25519MLKEM768), followed by
 certificate details, per-endpoint grades and TLS versions.
 

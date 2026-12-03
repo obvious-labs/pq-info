@@ -1,12 +1,12 @@
 ---
-import { chapters, OBVIOUS_URL, REPO_URL, type Screen } from '../lib/chapters';
+import { chapters, OBVIOUS_URL, REPO_URL, utilities, type PageId } from '../lib/chapters';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
 import SystemsToc from './SystemsToc.svelte';
 import ThemeToggle from './ThemeToggle.svelte';
 
 interface Props {
-  screen: Screen;
+  screen: PageId;
   /** server-rendered readiness value (the checklist page knows its defaults) */
   readiness?: number | null;
 }
@@ -23,7 +23,7 @@ const { screen, readiness = null } = Astro.props;
     <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar-body">Contents</button>
   </div>
   <div class="sidebar-body" id="sidebar-body">
-    <nav class="toc" aria-label="Chapters">
+    <nav class="toc" aria-label="Contents">
       <div class="toc-label">Contents</div>
       <ol class="toc-list">
         {chapters.map((c) => {
@@ -49,6 +49,20 @@ const { screen, readiness = null } = Astro.props;
           );
         })}
       </ol>
+      <div class="toc-label toc-label-next">Utilities</div>
+      <ul class="toc-list">
+        {utilities.map((u) => (
+          <li class:list={['toc-item', { 'is-active': u.id === screen }]}>
+            <a href={u.href} class="toc-link" aria-current={u.id === screen ? 'page' : undefined}>
+              <span class="toc-num" aria-hidden="true">↳</span>
+              <span class="toc-text">
+                <span class="toc-title">{u.title}</span>
+                <span class="toc-desc">{u.sub}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
     <div class="sidebar-foot">
       <div class="review">

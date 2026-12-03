@@ -2,10 +2,10 @@
 import '../styles/global.css';
 import ChapterFooter from '../components/ChapterFooter.astro';
 import Sidebar from '../components/Sidebar.astro';
-import type { Screen } from '../lib/chapters';
+import type { PageId } from '../lib/chapters';
 
 interface Props {
-  screen: Screen;
+  screen: PageId;
   title: string;
   description: string;
   readiness?: number | null;

@@ -1,0 +1,18 @@
+---
+import Hero from '../components/Hero.astro';
+import SslChecker from '../components/SslChecker.svelte';
+import Guide from '../layouts/Guide.astro';
+---
+
+<Guide
+  screen="ssl-check"
+  title="SSL check — Post Quantum"
+  description="Check any public hostname for post-quantum readiness: ML-KEM hybrid key exchange, certificate issuer and expiry, per-endpoint grade and supported TLS versions."
+>
+  <Hero
+    kicker="Utility · SSL Check"
+    title="Check a hostname"
+    lead="Check any public hostname for post-quantum readiness: whether it negotiates ML-KEM hybrid key exchange, certificate issuer and expiry, per-endpoint grade, and supported TLS versions. Results come from the SSL Labs API; a fresh scan can take up to a minute."
+  />
+  <SslChecker client:load />
+</Guide>

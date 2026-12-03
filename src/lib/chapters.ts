@@ -1,4 +1,6 @@
 export type Screen = 'priority' | 'checklist' | 'systems' | 'audit' | 'compromise';
+export type UtilityId = 'ssl-check';
+export type PageId = Screen | UtilityId;
 
 export interface Chapter {
   screen: Screen;
@@ -40,9 +42,21 @@ export const chapters: Chapter[] = [
     screen: 'audit', num: '04', title: 'Audit & Agents', sub: 'Check live endpoints', href: '/audit/', source: 'src/pages/audit.astro',
     sections: [
       { id: 'probes', label: 'Endpoint probes' },
-      { id: 'ssl-check', label: 'Live SSL check' },
       { id: 'agent-prompts', label: 'Coding-agent prompts' },
     ],
   },
   { screen: 'compromise', num: '05', title: 'Compromise Vectors', sub: 'How failures play out', href: '/compromise/', source: 'src/data/vectors.ts', sections: [] },
+];
+
+export interface Utility {
+  id: UtilityId;
+  title: string;
+  sub: string;
+  href: string;
+  source: string;
+}
+
+/** Standalone tools, listed in their own sidebar section. */
+export const utilities: Utility[] = [
+  { id: 'ssl-check', title: 'SSL Check', sub: 'Test a live hostname', href: '/ssl-check/', source: 'src/pages/ssl-check.astro' },
 ];
