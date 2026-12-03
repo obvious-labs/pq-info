@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Functions run for pages, the API and /.well-known/search. Static files skip them.",
-  "include": ["/*"],
-  "exclude": ["/_astro/*", "/badges/*", "/skills/*", "/downloads/*", "/data/*", "/favicon.svg", "/og.png", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/openapi.json", "/.well-known/api-catalog", "/.well-known/agent-skills/*"]
+  "description": "Functions run only for the SSL check API and the search endpoint. Pages and static files are served without them.",
+  "include": ["/api/*", "/.well-known/search"],
+  "exclude": []
 }

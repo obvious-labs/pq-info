@@ -1,52 +1,14 @@
-// Runs in front of every page (see public/_routes.json for what it skips).
+// Search for agents: GET /.well-known/search?q=... returns the most relevant
+// sections of the guide as Markdown, from /data/search-index.json.
 //
-// - Markdown negotiation: a request for a page with `Accept: text/markdown`
-//   gets the page's Markdown edition (/checklist/ -> /checklist.md).
-// - Search for agents: GET /.well-known/search?q=... returns the most relevant
-//   sections of the guide as Markdown, from /data/search-index.json.
+// public/_routes.json limits Functions to /api/* and /.well-known/search, so
+// pages and static files never run this. Markdown for `Accept: text/markdown`
+// comes from Cloudflare's Markdown for Agents setting on the zone, not from here.
 
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
-
   if (url.pathname === '/.well-known/search') return search(url, env);
-
-  const isPage = url.pathname.endsWith('/');
-  if (isPage && (request.method === 'GET' || request.method === 'HEAD') && wantsMarkdown(request.headers.get('accept'))) {
-    const path = url.pathname === '/' ? '/index.md' : url.pathname.slice(0, -1) + '.md';
-    const res = await env.ASSETS.fetch(new URL(path, url));
-    if (res.ok) {
-      const text = await res.text();
-      return new Response(request.method === 'HEAD' ? null : text, {
-        headers: {
-          'content-type': 'text/markdown; charset=utf-8',
-          'x-markdown-tokens': String(Math.ceil(text.length / 4)),
-          'content-location': path,
-          'access-control-allow-origin': '*',
-          vary: 'Accept',
-        },
-      });
-    }
-  }
-
-  const res = await next();
-  if (!isPage) return res;
-  const out = new Response(res.body, res);
-  out.headers.append('vary', 'Accept');
-  return out;
-}
-
-// True when text/markdown is acceptable and ranked at least as high as HTML.
-function wantsMarkdown(accept) {
-  if (!accept) return false;
-  const q = {};
-  for (const part of accept.split(',')) {
-    const [type, ...params] = part.trim().toLowerCase().split(';');
-    const qp = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
-    q[type.trim()] = qp ? parseFloat(qp.slice(2)) || 0 : 1;
-  }
-  const md = q['text/markdown'] ?? 0;
-  const html = q['text/html'] ?? q['text/*'] ?? 0;
-  return md > 0 && md >= html;
+  return next();
 }
 
 let indexPromise = null;

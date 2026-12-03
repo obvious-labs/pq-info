@@ -73,7 +73,7 @@ src/
 ├── skills/                   # agent skill instructions; references are generated at build
 └── styles/global.css
 public/                       # og.png, favicon, robots.txt, sitemap.xml, _headers, badges/
-functions/_middleware.js      # Markdown for `Accept: text/markdown`, and /.well-known/search
+functions/_middleware.js      # /.well-known/search (Functions run only for /api/* and this)
 functions/api/ssl-check.js    # Cloudflare Pages Function behind the SSL check
 scripts/                      # badge and social-preview generators
 ```
@@ -90,9 +90,10 @@ A few things that are not obvious from the tree:
   `/llms-full.txt`, every page as `/<page>.md`, `/data/checklist.json`, and the
   skill archive at `/downloads/pq-readiness-skills.zip`. All of these are built
   from `src/content/` by `src/lib/agent-docs.ts`, so editing the content updates
-  them too. A page requested with `Accept: text/markdown` returns its Markdown
-  edition, and `/.well-known/search?q=` searches the guide; both are in
-  `functions/_middleware.js`. The skills are listed in
+  them too. `/.well-known/search?q=` searches the guide
+  (`functions/_middleware.js`). Pages requested with `Accept: text/markdown` are
+  converted by Cloudflare's Markdown for Agents setting on the zone, so no
+  Function runs on page loads (`public/_routes.json`). The skills are listed in
   `/.well-known/agent-skills/index.json` and the endpoints in `/openapi.json`
   and `/.well-known/api-catalog`. Unknown paths return a real 404.
 - **Links** in the sidebar logo and the "Authored by" credit go to obvious.ai
@@ -121,4 +122,6 @@ npm run build
 npx wrangler pages deploy dist --project-name pq-info
 ```
 
-Custom domains and DNS are managed in the Cloudflare dashboard.
+Custom domains and DNS are managed in the Cloudflare dashboard. Markdown for
+Agents must be turned on for the pq.info zone there; it is a zone setting, not
+part of this repository.
