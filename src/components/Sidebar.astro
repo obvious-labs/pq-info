@@ -15,10 +15,10 @@ const { screen, readiness = null } = Astro.props;
 
 <aside class="sidebar" data-sidebar>
   <div class="sidebar-head">
-    <a href={OBVIOUS_URL} class="brand-mark-link" aria-label="Obvious" title="Obvious"><ObviousMark /></a>
+    <a href={OBVIOUS_URL} class="brand-mark-link" aria-label="Obvious" title="Obvious"><ObviousMark /><span class="brand-sep" aria-hidden="true">/</span></a>
     <div class="brand-block">
       <a href="/" class="brand-title">Post Quantum</a>
-      <span class="brand-sub">A migration field guide</span>
+      <span class="brand-sub">Readiness field guide</span>
     </div>
     <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-expanded="false" aria-controls="sidebar-body">Contents</button>
   </div>
@@ -51,6 +51,10 @@ const { screen, readiness = null } = Astro.props;
       </ol>
     </nav>
     <div class="sidebar-foot">
+      <div class="review">
+        <span class="review-label">Reviewed by</span>
+        <span class="review-name">Claude Mythos</span>
+      </div>
       <Readiness client:load initial={readiness} />
       <ThemeToggle client:load />
     </div>

@@ -1,7 +1,7 @@
 # pq.info — Post Quantum
 
-A practical field guide for migrating engineering teams to post-quantum
-cryptography. Live at https://pq.info.
+A post-quantum readiness field guide for engineering teams migrating to
+post-quantum cryptography. Live at https://pq.info.
 
 Five pages:
 

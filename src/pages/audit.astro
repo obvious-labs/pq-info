@@ -24,7 +24,7 @@ import Guide from '../layouts/Guide.astro';
   <div class="notes-cols" style="margin-bottom:72px">
     {probes.map((p) => (
       <div>
-        <CodeBlock client:visible label={p.label} code={p.code} style="margin:16px 0" />
+        <CodeBlock client:visible label={p.label} code={p.code} style="margin:24px 0 0; border-top:none; padding-top:0" />
       </div>
     ))}
   </div>
