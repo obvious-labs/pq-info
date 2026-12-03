@@ -494,6 +494,117 @@
     white-space: pre-wrap;
   }
 
+  /* SSL Checker */
+  .ssl-form {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0 4px;
+  }
+
+  .ssl-input {
+    flex: 1;
+    max-width: 420px;
+    background: var(--code-bg);
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--fg);
+    outline: none;
+  }
+
+  .ssl-input:focus {
+    border-color: var(--fg-tertiary);
+  }
+
+  .ssl-input::placeholder {
+    color: var(--fg-tertiary);
+  }
+
+  .ssl-btn {
+    appearance: none;
+    background: var(--fg);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 0 22px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .ssl-btn:hover {
+    opacity: 0.85;
+  }
+
+  .ssl-status {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-tertiary);
+    margin: 10px 0 0;
+    min-height: 18px;
+  }
+
+  .ssl-status.err {
+    color: var(--urgent);
+  }
+
+  .ssl-results {
+    margin-top: 24px;
+    border-top: 1px solid var(--hairline);
+    padding-top: 20px;
+  }
+
+  .ssl-head {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .ssl-grade {
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .ssl-cert {
+    font-size: 13px;
+    color: var(--fg-secondary);
+    line-height: 1.7;
+  }
+
+  .ssl-note {
+    font-size: 12.5px;
+    color: var(--fg-tertiary);
+    line-height: 1.7;
+    margin: 14px 0 0;
+  }
+
+  .ssl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .ssl-table th {
+    text-align: left;
+    color: var(--fg-tertiary);
+    font-weight: 500;
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .ssl-table td {
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--fg);
+  }
+
   .notes-cols {
     display: grid;
     grid-template-columns: 1fr 1fr;

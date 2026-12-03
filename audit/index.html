@@ -86,7 +86,7 @@
 
     <div class="toolbar">
       <h2 class="toolbar-title">2. Live SSL Check</h2>
-      <p class="p-desc">Check any public hostname: certificate issuer and expiry, per-endpoint grade, and supported TLS versions. Results come from the SSL Labs API; a fresh scan can take up to a minute.</p>
+      <p class="p-desc">Check any public hostname for post-quantum readiness: whether it negotiates ML-KEM hybrid key exchange, certificate issuer and expiry, per-endpoint grade, and supported TLS versions. Results come from the SSL Labs API; a fresh scan can take up to a minute.</p>
       <form id="ssl-form" class="ssl-form" autocomplete="off">
         <input id="ssl-domain" class="ssl-input" type="text" inputmode="url" spellcheck="false" placeholder="api.yourdomain.com" aria-label="Hostname to check" />
         <button type="submit" id="ssl-run" class="ssl-btn">Check</button>
@@ -181,27 +181,33 @@ Output a markdown table: [File:Line] | [Component] | [Current Primitive] | [Expo
   function show(kind, html) { statusEl.innerHTML = html; statusEl.className = 'ssl-status' + (kind === 'err' ? ' err' : ''); }
 
   function render(r) {
-    var first = r.endpoints.filter(function (e) { return e.grade; })[0] || r.endpoints[0] || {};
     var cert = r.cert || {};
-    var head = '';
-    if (first.grade) {
-      head += '<div class="ssl-head">'
-        + '<span class="ssl-grade" style="color:' + gradeColor(first.grade) + '">' + esc(first.grade) + '</span>'
-        + '<span class="ssl-cert">'
-        + esc(cert.issuedBy || 'unknown issuer') + ' &middot; valid to ' + esc(cert.validTo ? fmt(cert.validTo) : '?')
-        + (cert.daysLeft != null ? ' (' + cert.daysLeft + ' day' + (cert.daysLeft === 1 ? '' : 's') + ' left)' : '')
-        + '<br/>' + esc(cert.subject || r.domain) + ' &middot; ' + cert.altNames + ' SAN entr' + (cert.altNames === 1 ? 'y' : 'ies')
-        + (cert.keyAlg ? ' &middot; ' + esc(cert.keyAlg) + (cert.keySize ? ' ' + esc(cert.keySize) : '') : '')
-        + (cert.sigAlg ? ' &middot; ' + esc(cert.sigAlg) : '')
-        + '</span></div>';
-    }
+    var head = '<div class="ssl-head">'
+      + '<span class="ssl-grade" style="color:' + (r.pq ? 'var(--safe)' : 'var(--urgent)') + '">'
+      + (r.pq ? 'PQ YES' : 'PQ NO') + '</span>'
+      + '<span class="ssl-cert">'
+      + (r.pq
+        ? 'Post-quantum key exchange: supported &middot; ' + r.pqGroups.map(esc).join(', ')
+        : 'Post-quantum key exchange: not supported &middot; connections use classical key exchange only')
+      + '<br/>'
+      + (cert.issuedBy || 'Certificate details unavailable')
+      + (cert.validTo ? ' &middot; valid to ' + esc(fmt(cert.validTo)) + (cert.daysLeft != null ? ' (' + cert.daysLeft + ' day' + (cert.daysLeft === 1 ? '' : 's') + ' left)' : '') : '')
+      + (cert.keyAlg ? ' &middot; ' + esc(cert.keyAlg) + (cert.keySize ? ' ' + esc(cert.keySize) : '') : '')
+      + ' &middot; cert signature: ' + (cert.sigAlg ? esc(cert.sigAlg) + ' (classical)' : 'unknown')
+      + '</span></div>'
+      + '<p class="ssl-note">'
+      + (r.pq
+        ? 'ML-KEM hybrid key exchange protects captured traffic from harvest-now-decrypt-later collection. The certificate signature stays classical; ML-DSA certificates are not yet standard in the public web PKI.'
+        : 'This hostname still negotiates classical key exchange. Captured connections today can be decrypted retroactively once a cryptographically relevant quantum computer exists. See the Systems page for server-side configuration.')
+      + '</p>';
     var rows = r.endpoints.map(function (e) {
       return '<tr><td>' + esc(e.ip || '?') + '</td>'
+        + '<td style="color:' + (e.pq.length ? 'var(--safe)' : 'var(--urgent)') + '">' + (e.pq.length ? esc(e.pq.join(', ')) : 'classical only' + (e.classical && e.classical.length ? ' &middot; ' + esc(e.classical.slice(0, 3).join(', ')) : '')) + '</td>'
         + '<td style="color:' + (e.grade ? gradeColor(e.grade) : 'var(--fg-tertiary)') + '">' + esc(e.grade || 'unrated') + '</td>'
         + '<td>' + (e.tls && e.tls.length ? e.tls.map(esc).join(', ') : esc(e.note || 'n/a')) + '</td></tr>';
     }).join('');
     resultsEl.innerHTML = head
-      + '<table class="ssl-table"><thead><tr><th>Endpoint</th><th>Grade</th><th>TLS versions</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      + '<table class="ssl-table"><thead><tr><th>Endpoint</th><th>PQ key exchange</th><th>Grade</th><th>TLS versions</th></tr></thead><tbody>' + rows + '</tbody></table>';
     resultsEl.hidden = false;
   }
 

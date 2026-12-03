@@ -28,15 +28,29 @@ function cleanIssuer(s) {
   return s ? String(s).replace(/^\s*CN\s*=\s*/i, '').replace(/\\,/, ', ') : null;
 }
 
+const PQ_RE = /mlkem|ml-kem|kyber|sphincs|dilithium|falcon/i;
+
+function pqGroups(det) {
+  const list = (det.namedGroups && det.namedGroups.list) || [];
+  return [...new Set(list
+    .filter((g) => g.namedGroupType === 'PQC' || PQ_RE.test(g.name || ''))
+    .map((g) => g.name))];
+}
+
 function normalize(d, domain) {
   const endpoints = (d.endpoints || []).map((ep) => {
     const det = ep.details || {};
     const tls = [...new Set((det.protocols || [])
       .filter((p) => p.name === 'TLS')
       .map((p) => 'TLS ' + p.version))];
+    const classical = (det.namedGroups && det.namedGroups.list || [])
+      .filter((g) => !PQ_RE.test(g.name || '') && g.namedGroupType !== 'PQC')
+      .map((g) => g.name);
     return {
       ip: ep.ipAddress,
       grade: ep.grade || null,
+      pq: pqGroups(det),
+      classical,
       tls,
       note: ep.statusMessage || ep.statusDetailsMessage || null,
     };
@@ -47,9 +61,12 @@ function normalize(d, domain) {
   const validFrom = ms(cert.notBefore) > 0 ? new Date(ms(cert.notBefore)).toISOString() : null;
   const daysLeft = validTo ? Math.max(0, Math.ceil((ms(cert.notAfter) - Date.now()) / 86400000)) : null;
   const graded = endpoints.filter((e) => e.grade);
+  const pqEndpoints = endpoints.filter((e) => e.pq.length);
   return {
     status: 'ready',
     domain,
+    pq: pqEndpoints.length > 0,
+    pqGroups: [...new Set(endpoints.flatMap((e) => e.pq))],
     grade: graded.length ? graded.map((e) => e.grade).sort()[0] : null,
     endpoints,
     cert: {
