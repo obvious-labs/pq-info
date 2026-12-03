@@ -1,5 +1,5 @@
 ---
-import { chapters, OBVIOUS_URL, type Screen } from '../lib/chapters';
+import { chapters, OBVIOUS_URL, REPO_URL, type Screen } from '../lib/chapters';
 import ObviousMark from './ObviousMark.astro';
 import Readiness from './Readiness.svelte';
 import SystemsToc from './SystemsToc.svelte';
@@ -55,6 +55,7 @@ const { screen, readiness = null } = Astro.props;
         <span class="review-label">Reviewed by</span>
         <span class="review-name">Claude Mythos</span>
       </div>
+      <a href={REPO_URL} class="contribute-link">Contribute on GitHub <span aria-hidden="true">↗</span></a>
       <Readiness client:load initial={readiness} />
       <ThemeToggle client:load />
     </div>

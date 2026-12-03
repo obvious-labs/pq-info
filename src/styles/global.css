@@ -963,9 +963,37 @@ h1 {
 
 .colophon {
   margin-top: 40px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--fg-tertiary);
+}
+
+.colophon-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.colophon a,
+.contribute-link {
+  color: var(--fg-secondary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.colophon a:hover,
+.contribute-link:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contribute-link {
+  font-size: 13px;
 }
 
 /* the sidebar lists the system blueprints, so the in-page index is only

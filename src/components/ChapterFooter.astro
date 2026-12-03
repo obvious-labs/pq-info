@@ -1,5 +1,5 @@
 ---
-import { chapters, type Screen } from '../lib/chapters';
+import { chapters, editUrl, REPO_URL, type Screen } from '../lib/chapters';
 
 interface Props {
   screen: Screen;
@@ -25,5 +25,11 @@ const total = String(chapters.length).padStart(2, '0');
       </a>
     ) : <span />}
   </nav>
-  <div class="colophon">Post Quantum · Readiness field guide · Chapter {chapters[i].num} of {total}</div>
+  <div class="colophon">
+    <span>Post Quantum · Readiness field guide · Chapter {chapters[i].num} of {total}</span>
+    <span class="colophon-links">
+      <a href={editUrl(chapters[i].source)}>Edit this page on GitHub</a>
+      <a href={REPO_URL}>Contribute on GitHub</a>
+    </span>
+  </div>
 </footer>
