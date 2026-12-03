@@ -95,7 +95,7 @@ export async function getDocs(): Promise<Doc[]> {
     summary: 'Principles, what changed in December 2026, the changes to make first ranked P0 to P3, and sources.',
     group: 'Guide',
     body: [
-      'Treat everything that uses RSA or elliptic-curve cryptography as in scope. Key exchange goes first, because traffic recorded today can be decrypted later. Signatures and certificates cannot be attacked retroactively, but they take longest to replace, so start them now. AES-256 storage stays as it is.',
+      'A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change.',
       '## Principles\n\n' + clean(section('principles').body ?? '', { demote: true }),
       `## ${section('update').data.title}\n\n${section('update').data.note}.\n\n` + clean(section('update').body ?? '', { demote: true }),
       '## What to migrate first\n\n' +

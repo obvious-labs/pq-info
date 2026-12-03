@@ -28,7 +28,7 @@ const asNotes = (parts: typeof update.parts) => parts.map((p) => ({ heading: p.h
 
   <Hero
     title="The post-quantum readiness field guide"
-    lead="Treat everything that uses RSA or elliptic-curve cryptography as in scope. Key exchange goes first, because traffic recorded today can be decrypted later. Signatures and certificates cannot be attacked retroactively, but they take longest to replace, so start them now. AES-256 storage stays as it is."
+    lead="A guide to moving systems off RSA and elliptic-curve cryptography. Key exchange comes first, because it protects data in transit, including traffic that may be recorded now. Signatures and certificates follow; they take longer to replace. Symmetric encryption such as AES-256 does not need to change."
   />
 
   <div class="axioms" id="principles">
