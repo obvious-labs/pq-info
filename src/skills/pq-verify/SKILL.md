@@ -10,7 +10,7 @@ Confirm what an endpoint negotiates, as opposed to what its configuration says. 
 ## Choose a method
 
 - **A shell with OpenSSL 3.5+ or OpenSSH 9.9+:** run the matching probe from `references/probes.md`. Check the local tool version first (`openssl version`, `ssh -V`); an older client cannot offer the hybrid group and reports a false failure.
-- **No suitable local tools, and the hostname is public:** call the pq.info SSL Check API described in `references/ssl-check-api.md`. It works over plain HTTPS and returns JSON.
+- **No suitable local tools, and the hostname is public:** if the pq.info MCP server is connected, call its `check_host` tool. Otherwise call the pq.info SSL Check API described in `references/ssl-check-api.md`. It works over plain HTTPS and returns JSON.
 - **Internal endpoints:** probe from inside the network. The API only reaches public hostnames.
 
 ## Reading results

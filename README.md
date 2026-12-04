@@ -49,7 +49,8 @@ npm run dev
 | `/deadlines/` | Dates set by governments and large vendors, with sources | `src/content/deadlines/` |
 | `/ssl-check/` | Utility: checks a public hostname for post-quantum key exchange | `src/components/SslChecker.svelte`, `functions/api/ssl-check.js` |
 | `/badges/` | Utility: "post-quantum ready" badges with embed code | `src/pages/badges.astro`, `scripts/make-badges.py` |
-| `/agents/` | Downloadable agent skills and the machine-readable editions of the guide | `src/pages/agents.astro`, `src/skills/` |
+| `/agents/` | The MCP server, downloadable agent skills and the machine-readable editions of the guide | `src/pages/agents.astro`, `src/skills/` |
+| `/mcp` | MCP server: tools, prompts, resources and the skills, for agents | `functions/mcp.js`, `src/pages/data/mcp.json.ts` |
 
 ## How it is built
 
@@ -75,8 +76,10 @@ src/
 ├── skills/                   # agent skill instructions; references are generated at build
 └── styles/global.css
 public/                       # og.png, og/systems/, favicon, robots.txt, _headers, badges/
-functions/_middleware.js      # /.well-known/search (Functions run only for /api/* and this)
+functions/_middleware.js      # /.well-known/search (Functions run only for /api/*, /mcp and this)
 functions/api/ssl-check.js    # Cloudflare Pages Function behind the SSL check
+functions/mcp.js              # the MCP server at /mcp
+functions/_lib/               # the SSL check and the search, shared by the functions above
 scripts/                      # badge and social-preview image generators
 ```
 
@@ -101,7 +104,16 @@ A few things that are not obvious from the tree:
   them too. `/.well-known/search?q=` searches the guide
   (`functions/_middleware.js`). Pages requested with `Accept: text/markdown` are
   converted by Cloudflare's Markdown for Agents setting on the zone, so no
-  Function runs on page loads (`public/_routes.json`). The skills are listed in
+  Function runs on page loads (`public/_routes.json`).
+- **The MCP server** at `/mcp` (`functions/mcp.js`) is stateless Streamable
+  HTTP. It speaks protocol revision 2026-07-28 and the earlier revisions that
+  start with `initialize`. Its tools search the guide, return a system's
+  configuration, a page or the filtered checklist, and run the SSL check. The
+  audit prompts are its prompts, and the skills are served through the MCP
+  Skills extension (`skill://<name>/SKILL.md`, with digests). It serves only
+  what the build produced: `/data/mcp.json` lists the pages, systems, prompts
+  and skill files, and the files are read from the static site, so editing the
+  content updates it too. The skills are listed in
   `/.well-known/agent-skills/index.json` and the endpoints in `/openapi.json`
   and `/.well-known/api-catalog`. Unknown paths return a real 404.
 - **Links** in the sidebar logo and the "Authored by" credit go to obvious.ai
