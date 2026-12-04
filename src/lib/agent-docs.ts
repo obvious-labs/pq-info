@@ -252,7 +252,7 @@ export async function getDocs(): Promise<Doc[]> {
     path: 'agents',
     page: '/agents/',
     title: 'For agents',
-    summary: 'The skill archive, the Markdown and JSON editions of the guide, and how to use them.',
+    summary: 'The MCP server, the skill archive, the Markdown and JSON editions of the guide, and how to use them.',
     group: 'Tools',
     body: agentsDoc(await reviewed()),
   });
@@ -344,6 +344,17 @@ const badgesDoc = `Badges for sites and projects that have moved to post-quantum
 
 const agentsDoc = (reviewedOn: string) => `Everything on pq.info is available without a browser. Content last reviewed ${reviewedOn}.
 
+## MCP server
+
+${SITE}/mcp is a remote MCP server (Streamable HTTP, no key). It speaks protocol revision 2026-07-28 and the earlier revisions that start with \`initialize\`.
+
+- Tools: \`search_guide\` (answer a question from the guide), \`get_system_config\` (the configuration for one system), \`get_checklist\` (the checklist, filtered by phase, owner or core items), \`get_page\` (any page as Markdown) and \`check_host\` (whether a public hostname negotiates hybrid ML-KEM key exchange).
+- Prompts: the coding-agent audit prompts from ${mdUrl('audit')}.
+- Resources: every page's Markdown edition and the checklist JSON.
+- Skills: the three skills below, as \`skill://pq-inventory/SKILL.md\`, \`skill://pq-migrate/SKILL.md\` and \`skill://pq-verify/SKILL.md\`, through the MCP Skills extension (\`io.modelcontextprotocol/skills\`).
+
+Claude Code: \`claude mcp add --transport http pq-info ${SITE}/mcp\`. Other clients take the URL ${SITE}/mcp as a remote (HTTP) server.
+
 ## Read the guide
 
 - ${SITE}/llms.txt: index of every page, with a one-line summary of each.
@@ -411,6 +422,7 @@ ${list('Tools')}
 - [Checklist as JSON](${SITE}/data/checklist.json): the checklist items with ids, phases, owners, commands and guide links.
 - [Agent skills](${SITE}/downloads/pq-readiness-skills.zip): zip archive of the pq-inventory, pq-migrate and pq-verify skills.
 - [Search](${SITE}/.well-known/search?q=ssh): \`GET /.well-known/search?q=<query>\` returns the most relevant sections as Markdown.
+- [MCP server](${SITE}/agents.md): remote MCP server at ${SITE}/mcp with search, per-system configuration, the checklist, a hostname check, the audit prompts and the skills.
 
 ## Optional
 

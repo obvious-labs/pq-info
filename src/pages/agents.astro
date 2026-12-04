@@ -10,7 +10,7 @@ const zip = '/downloads/pq-readiness-skills.zip';
 const skills = [
   { name: 'pq-inventory', text: 'Finds every use of RSA and elliptic-curve cryptography in a repository and reports it as a cryptographic bill of materials, with an exposure class and a fix for each finding.' },
   { name: 'pq-migrate', text: 'Plans and makes the changes in priority order. Carries the checklist and every system configuration from this guide as references.' },
-  { name: 'pq-verify', text: 'Confirms what live endpoints negotiate, using the command-line probes or the SSL Check API, and sets up a regression check.' },
+  { name: 'pq-verify', text: 'Confirms what live endpoints negotiate, using the command-line probes, the MCP server or the SSL Check API, and sets up a regression check.' },
 ];
 
 const formats = [
@@ -26,6 +26,21 @@ const prompt = `Read https://pq.info/llms.txt, then the checklist at https://pq.
 Inventory this repository's use of RSA and elliptic-curve cryptography, and tell me which checklist items apply, in priority order, with the file and line for each. Do not change anything yet.`;
 const api = `curl -s "https://pq.info/api/ssl-check?domain=example.com"`;
 
+const mcpTools = [
+  { name: 'search_guide', text: 'Answers a question from the guide with the most relevant sections.' },
+  { name: 'get_system_config', text: 'The configuration, required versions and caveats for one system, such as tls, ssh or k8s.' },
+  { name: 'get_checklist', text: 'The migration checklist, filtered by phase, owner or core items.' },
+  { name: 'get_page', text: 'Any page of the guide as Markdown.' },
+  { name: 'check_host', text: 'Whether a public hostname negotiates hybrid ML-KEM key exchange, with its TLS versions and certificate.' },
+];
+const mcpUrl = 'https://pq.info/mcp';
+const mcpSetup = [
+  { name: 'Claude Code', code: `claude mcp add --transport http pq-info ${mcpUrl}`, lang: 'sh' },
+  { name: 'Cursor', code: JSON.stringify({ mcpServers: { 'pq-info': { url: mcpUrl } } }, null, 2), lang: 'json' },
+  { name: 'VS Code', code: JSON.stringify({ servers: { 'pq-info': { type: 'http', url: mcpUrl } } }, null, 2), lang: 'json' },
+];
+const mcpTabs = await Promise.all(mcpSetup.map(async (t) => ({ name: t.name, code: t.code, html: await highlight(t.code, t.lang) })));
+
 const code = {
   install: await highlight(install, 'sh'),
   api: await highlight(api, 'sh'),
@@ -34,14 +49,41 @@ const code = {
 
 <Guide
   screen="agents"
-  title="Post-quantum skills and Markdown for AI agents | pq.info"
-  description="Agent skills for post-quantum inventory, migration and verification, plus the whole guide as Markdown, llms.txt and JSON."
+  title="Post-quantum MCP server, skills and Markdown for AI agents | pq.info"
+  description="An MCP server and agent skills for post-quantum inventory, migration and verification, plus the whole guide as Markdown, llms.txt and JSON."
 >
   <Hero
     kicker="For agents"
     title="Skills and a guide agents can read"
-    lead="Installable skills that carry this guide into a coding agent, and every page in formats a program can read without a browser."
+    lead="An MCP server, installable skills that carry this guide into a coding agent, and every page in formats a program can read without a browser."
   />
+
+  <section class="section" id="mcp">
+    <div class="toolbar">
+      <h2 class="toolbar-title">MCP server</h2>
+      <span class="toolbar-note">Streamable HTTP · no key</span>
+    </div>
+    <p class="p-desc">
+      Connect an agent to <code>{mcpUrl}</code> and it can search the guide, read the configuration for a system, work
+      through the checklist and check a hostname while it works. The audit prompts are served as MCP prompts, and the three
+      skills below as MCP skills, for clients that support the Skills extension.
+    </p>
+    <div class="notes">
+      {mcpTools.map((t) => (
+        <div class="note">
+          <div class="note-head">
+            <h3 class="note-heading"><code>{t.name}</code></h3>
+          </div>
+          <div class="note-copy">{t.text}</div>
+        </div>
+      ))}
+    </div>
+    <CodeBlock client:visible label="Add the server" tabs={mcpTabs} />
+    <p class="p-desc">
+      In Claude and other apps that take a remote server by address, add a custom connector with the
+      URL <code>{mcpUrl}</code>. Cursor reads <code>.cursor/mcp.json</code> and VS Code reads <code>.vscode/mcp.json</code>.
+    </p>
+  </section>
 
   <section class="section" id="skills">
     <div class="toolbar">

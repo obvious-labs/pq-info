@@ -20,8 +20,8 @@ for content and [MIT](LICENSE) for code.
 - **Add coverage.** A system that has no blueprint yet, a checklist item, a
   probe, a deadline, or a compromise scenario. Open an issue first for anything
   larger than one file, so we can agree on where it goes.
-- **Improve the site.** Layout, accessibility, the SSL check function, or the
-  Markdown and skill editions for agents.
+- **Improve the site.** Layout, accessibility, the SSL check function, the MCP
+  server, or the Markdown and skill editions for agents.
 
 ## What a good change looks like
 
@@ -65,8 +65,16 @@ npm run dev
 
 The dev server prints a local address. `npm run build` writes the static site
 to `dist/`, and `npm run check` type-checks the `.astro`, `.svelte` and `.ts`
-files. The SSL check calls a Cloudflare Pages Function, so it only works on a
-deployment, not in `npm run dev`.
+files. The SSL check and the MCP server are Cloudflare Pages Functions, so they
+do not run in `npm run dev`. To try them, build and then serve `dist/` with the
+functions:
+
+```bash
+npx wrangler pages dev dist
+```
+
+The MCP server is then at `http://localhost:8788/mcp`. SSL Labs must be
+reachable for the SSL check.
 
 ## Where the content lives
 
@@ -135,7 +143,8 @@ with the file name. Page introductions (the large text under each title) are in
 
 The blueprint then gets its page at `/systems/<id>/` and appears in the
 systems list, the sidebar, the sitemap, `/llms.txt`, as `/systems/<id>.md`,
-and in the `pq-migrate` skill's references. There is nothing else to register.
+in the `pq-migrate` skill's references and in the MCP server's
+`get_system_config` tool. There is nothing else to register.
 
 ### Adding a checklist item
 
@@ -151,7 +160,7 @@ Add the `.astro` file in `src/pages/`, with a `title` and `description`
 written for search. Then list it in `src/lib/chapters.ts` (sidebar and
 sitemap), its source files in `pageSources` in `src/lib/seo.ts` (its
 "Updated" date), in `getDocs()` in `src/lib/agent-docs.ts` (its Markdown
-edition), and in `public/_headers`.
+edition, which the MCP server also serves), and in `public/_headers`.
 
 ## Before you open a pull request
 

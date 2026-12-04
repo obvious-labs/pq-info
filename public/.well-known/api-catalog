@@ -14,6 +14,10 @@
       "anchor": "https://pq.info/data/checklist.json",
       "service-desc": [{ "href": "https://pq.info/openapi.json", "type": "application/openapi+json" }],
       "service-doc": [{ "href": "https://pq.info/agents.md", "type": "text/markdown" }]
+    },
+    {
+      "anchor": "https://pq.info/mcp",
+      "service-doc": [{ "href": "https://pq.info/agents.md", "type": "text/markdown" }]
     }
   ]
 }

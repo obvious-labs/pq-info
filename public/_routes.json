@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Functions run only for the SSL check API and the search endpoint. Pages and static files are served without them.",
-  "include": ["/api/*", "/.well-known/search"],
+  "description": "Functions run only for the SSL check API, the MCP server and the search endpoint. Pages and static files are served without them.",
+  "include": ["/api/*", "/mcp", "/.well-known/search"],
   "exclude": []
 }
